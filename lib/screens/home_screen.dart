@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/drive_hours_provider.dart';
+import '../providers/active_drive_provider.dart';
 import '../providers/curriculum_provider.dart';
 import '../models/drive_log.dart';
 import '../models/curriculum.dart';
@@ -23,6 +24,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<DriveHoursProvider>();
+    final activeDrive = context.watch<ActiveDriveProvider>();
     final settings = context.watch<SettingsProvider>();
     final curriculum = context.watch<CurriculumProvider>();
     final learner = provider.currentLearner;
@@ -50,6 +52,51 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (activeDrive.isTracking) ...[
+                    Material(
+                      color: Colors.amber.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const ActiveDriveScreen(),
+                            ),
+                          );
+                          if (context.mounted) {
+                            provider.loadLearnerAndLogs(learner.learnerId);
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 10),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.directions_car,
+                                  color: Colors.amberAccent),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  activeDrive.isPaused
+                                      ? 'Drive Paused (${activeDrive.formattedTime}) — Tap to Resume'
+                                      : 'Active Drive (${activeDrive.formattedTime}) — Tap to Return',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.amberAccent,
+                                  ),
+                                ),
+                              ),
+                              const Icon(Icons.chevron_right,
+                                  color: Colors.amberAccent),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   _buildCombinedProgressCard(context, provider, curriculum, rules),
                   const SizedBox(height: 16),
                   
@@ -110,8 +157,13 @@ class HomeScreen extends StatelessWidget {
                       );
                       if (context.mounted) provider.loadLearnerAndLogs(learner.learnerId);
                     },
-                    icon: const Icon(Icons.play_arrow, size: 28),
-                    label: const Text('START DRIVE'),
+                    icon: Icon(
+                      activeDrive.isTracking ? Icons.timer : Icons.play_arrow,
+                      size: 28,
+                    ),
+                    label: Text(
+                      activeDrive.isTracking ? 'RESUME ACTIVE DRIVE' : 'START DRIVE',
+                    ),
                   ),
                   const SizedBox(height: 16),
                   OutlinedButton.icon(

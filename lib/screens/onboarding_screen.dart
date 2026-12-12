@@ -38,7 +38,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if ((prefs.getString('local_supervisor_uid') ?? '').isEmpty) {
         await prefs.setString('local_supervisor_uid', const Uuid().v4());
       }
-      _supervisorNameController.text = prefs.getString('supervisor_name') ?? 'Supervisor';
+      _supervisorNameController.text =
+          prefs.getString('supervisor_name') ?? '';
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Offline setup failed: $e')));
     } finally {
@@ -58,8 +59,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     
     setState(() => _isLoading = true);
     
+    final driveProvider = context.read<DriveHoursProvider>();
     final prefs = await SharedPreferences.getInstance();
-    final uid = prefs.getString('local_supervisor_uid') ?? const Uuid().v4();
+    final supervisorName = _supervisorNameController.text.trim();
+    final savedSupervisor = await driveProvider.addSupervisor(
+      name: supervisorName,
+      makeDefault: true,
+    );
+    final uid = savedSupervisor.supervisorId;
+    await prefs.setString('local_supervisor_uid', uid);
     final learnerId = const Uuid().v4();
     // Generate a random 4 digit code for the code
     final randomCode = (1000 + (DateTime.now().millisecondsSinceEpoch % 9000)).toString();
@@ -286,11 +294,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             controller: _learnerNameController,
             decoration: InputDecoration(
               labelText: 'Learner\'s Name',
+              hintText: 'e.g., Alex',
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               filled: true,
               fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
             ),
-            validator: (value) => value == null || value.isEmpty ? 'Required' : null,
+            textCapitalization: TextCapitalization.words,
+            validator: (value) => value == null || value.trim().isEmpty ? 'Required' : null,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _supervisorNameController,
+            decoration: InputDecoration(
+              labelText: 'Your Name (Supervising Driver)',
+              hintText: 'e.g., Mom, Dad, or Full Name',
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              filled: true,
+              fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            ),
+            textCapitalization: TextCapitalization.words,
+            validator: (value) => value == null || value.trim().isEmpty ? 'Required' : null,
           ),
           const SizedBox(height: 48),
           if (_isLoading)

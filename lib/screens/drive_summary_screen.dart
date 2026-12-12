@@ -11,6 +11,7 @@ import '../providers/drive_hours_provider.dart';
 import '../utils/time_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/weather_options.dart';
+import '../config/road_type_options.dart';
 
 class DriveSummaryScreen extends StatefulWidget {
   final DateTime startTime;
@@ -35,6 +36,8 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
   final _locationController = TextEditingController();
   final _notesController = TextEditingController();
   String _selectedWeatherId = 'clear';
+  final Set<String> _selectedRoadTypes = {};
+  String? _selectedSupervisorId;
 
   late int _dayMinutes;
   late int _nightMinutes;
@@ -49,6 +52,8 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
     _calculateInitialSplit();
     _loadPreviousLocations();
     _evaluations = Map<String, int>.from(widget.initialEvaluations ?? {});
+    _selectedSupervisorId =
+        context.read<DriveHoursProvider>().defaultSupervisor?.supervisorId;
   }
 
   @override
@@ -60,15 +65,15 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
 
   void _calculateInitialSplit() {
     final settings = context.read<SettingsProvider>();
-    bool isNight = TimeUtils.isNightTime(
-        widget.startTime, settings.nightTimeStart, settings.nightTimeEnd);
-    if (isNight) {
-      _nightMinutes = widget.durationMinutes;
-      _dayMinutes = 0;
-    } else {
-      _dayMinutes = widget.durationMinutes;
-      _nightMinutes = 0;
-    }
+    final split = TimeUtils.splitDayNightMinutes(
+      startTime: widget.startTime,
+      endTime: widget.endTime,
+      nightStart: settings.nightTimeStart,
+      nightEnd: settings.nightTimeEnd,
+      activeTotalMinutes: widget.durationMinutes,
+    );
+    _dayMinutes = split.dayMinutes;
+    _nightMinutes = split.nightMinutes;
   }
 
   Future<void> _loadPreviousLocations() async {
@@ -208,8 +213,20 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
 
     final prefs = await SharedPreferences.getInstance();
     final learnerId = prefs.getString('current_learner_id') ?? '';
-    final supervisorName = prefs.getString('supervisor_name') ?? 'Supervisor';
-    final uid = prefs.getString('local_supervisor_uid') ?? 'local_uid';
+    final supervisors = driveHoursProvider.supervisors;
+    final chosenSupervisor = supervisors.where(
+      (s) => s.supervisorId == _selectedSupervisorId,
+    );
+    final supervisorName = chosenSupervisor.isNotEmpty
+        ? chosenSupervisor.first.name
+        : (driveHoursProvider.defaultSupervisor?.name ??
+            prefs.getString('supervisor_name') ??
+            'Supervisor');
+    final uid = chosenSupervisor.isNotEmpty
+        ? chosenSupervisor.first.supervisorId
+        : (driveHoursProvider.defaultSupervisor?.supervisorId ??
+            prefs.getString('local_supervisor_uid') ??
+            'local_uid');
 
     if (learnerId.isEmpty) {
       if (mounted) {
@@ -237,6 +254,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
       weather: _selectedWeatherId,
       notes: _notesController.text.trim(),
       location: _locationController.text.trim(),
+      roadTypes: _selectedRoadTypes.toList(),
       verified: true,
     );
 
@@ -433,6 +451,66 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
+
+                // Road Types (1-Tap Chips)
+                const Text('Road Environments Practiced',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: roadTypeOptions.map((option) {
+                    final isSelected = _selectedRoadTypes.contains(option.id);
+                    return FilterChip(
+                      label: Text(option.label),
+                      selected: isSelected,
+                      onSelected: (selected) {
+                        setState(() {
+                          if (selected) {
+                            _selectedRoadTypes.add(option.id);
+                          } else {
+                            _selectedRoadTypes.remove(option.id);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 16),
+
+                // Supervising Driver Picker (when saved supervisors exist)
+                Builder(
+                  builder: (context) {
+                    final supervisors =
+                        context.watch<DriveHoursProvider>().supervisors;
+                    if (supervisors.length <= 1) return const SizedBox.shrink();
+                    final effectiveId = supervisors.any(
+                            (s) => s.supervisorId == _selectedSupervisorId)
+                        ? _selectedSupervisorId
+                        : supervisors.first.supervisorId;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16.0),
+                      child: DropdownButtonFormField<String>(
+                        initialValue: effectiveId,
+                        decoration: const InputDecoration(
+                          labelText: 'Supervising Driver',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: supervisors.map((s) {
+                          return DropdownMenuItem<String>(
+                            value: s.supervisorId,
+                            child: Text(s.name),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() => _selectedSupervisorId = val);
+                          }
+                        },
+                      ),
+                    );
+                  },
+                ),
 
                 // Weather Dropdown
                 DropdownButtonFormField<String>(

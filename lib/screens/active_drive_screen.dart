@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/active_drive_provider.dart';
 import '../providers/curriculum_provider.dart';
+import '../providers/drive_hours_provider.dart';
 import '../data/curriculum_data.dart';
 import '../models/curriculum.dart';
 import 'drive_summary_screen.dart';
@@ -20,7 +21,8 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ActiveDriveProvider>().startTracking();
+      final learnerId = context.read<DriveHoursProvider>().currentLearner?.learnerId;
+      context.read<ActiveDriveProvider>().startTracking(learnerId: learnerId);
     });
   }
 
@@ -82,7 +84,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
         if (action == 'cancel' || action == null) return false;
 
         if (action == 'disregard') {
-          trackingProvider.stopTracking();
+          await trackingProvider.discardTracking();
           if (mounted) {
             context.read<CurriculumProvider>().clearInDriveEvaluations();
           }
@@ -114,16 +116,16 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
       }
 
       if (shouldStop == true && mounted) {
-        final result = trackingProvider.stopTracking();
+        final result = await trackingProvider.stopTracking();
         if (result != null && mounted) {
           final evaluations = Map<String, int>.from(
               context.read<CurriculumProvider>().activeDriveEvaluations);
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(
               builder: (_) => DriveSummaryScreen(
-                startTime: result['startTime'],
-                endTime: result['endTime'],
-                durationMinutes: result['durationMinutes'],
+                startTime: result.startTime,
+                endTime: result.endTime,
+                durationMinutes: result.durationMinutes,
                 initialEvaluations: evaluations,
               ),
             ),
@@ -301,6 +303,33 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
           centerTitle: true,
           automaticallyImplyLeading: false,
           actions: [
+            Consumer<ActiveDriveProvider>(
+              builder: (context, trackingProvider, _) {
+                final keepAwake = trackingProvider.keepScreenAwake;
+                return IconButton(
+                  icon: Icon(
+                    keepAwake ? Icons.brightness_high : Icons.brightness_low_outlined,
+                    color: keepAwake ? Colors.amberAccent : null,
+                  ),
+                  tooltip: keepAwake
+                      ? 'Keep Screen Awake: ON'
+                      : 'Keep Screen Awake: OFF',
+                  onPressed: () {
+                    trackingProvider.setKeepScreenAwake(!keepAwake);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          !keepAwake
+                              ? 'Screen will stay awake during this drive.'
+                              : 'Screen sleep restored to system default.',
+                        ),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
             IconButton(
               icon: const Icon(Icons.menu_book),
               tooltip: 'Browse Curriculum',
@@ -381,34 +410,88 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
             const SizedBox(height: 4),
             Consumer<ActiveDriveProvider>(
               builder: (context, trackingProvider, child) {
-                return Text(
-                  trackingProvider.formattedTime,
-                  style: const TextStyle(
-                    fontSize: 48,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
-                  ),
+                final isPaused = trackingProvider.isPaused;
+                return Column(
+                  children: [
+                    Text(
+                      trackingProvider.formattedTime,
+                      style: TextStyle(
+                        fontSize: 48,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: isPaused ? Colors.amberAccent : null,
+                      ),
+                    ),
+                    if (isPaused)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 2.0),
+                        child: Text(
+                          'PAUSED',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.5,
+                            color: Colors.amberAccent,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            icon: Icon(isPaused ? Icons.play_arrow : Icons.pause),
+                            label: Text(
+                              isPaused ? 'RESUME' : 'PAUSE',
+                              style: const TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.bold),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor:
+                                  isPaused ? Colors.greenAccent : Colors.amberAccent,
+                              side: BorderSide(
+                                color: isPaused
+                                    ? Colors.greenAccent
+                                    : Colors.amberAccent,
+                              ),
+                              minimumSize: const Size(0, 46),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                            ),
+                            onPressed: () => trackingProvider.togglePause(),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            icon: const Icon(Icons.stop),
+                            label: const Text(
+                              'STOP DRIVE',
+                              style: TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.bold),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.redAccent,
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(0, 46),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                            ),
+                            onPressed: () async {
+                              final shouldPop = await _onWillPop();
+                              if (shouldPop && context.mounted) {
+                                Navigator.of(context).pop();
+                              }
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 );
-              },
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.stop),
-              label: const Text('STOP DRIVE',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 46),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
-              ),
-              onPressed: () async {
-                final shouldPop = await _onWillPop();
-                if (shouldPop && context.mounted) {
-                  Navigator.of(context).pop();
-                }
               },
             ),
           ],

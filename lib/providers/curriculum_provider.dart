@@ -1,11 +1,18 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../data/database_helper.dart';
 import '../data/curriculum_data.dart';
 import '../models/curriculum.dart';
 
 class CurriculumProvider extends ChangeNotifier {
+  static const _kActiveEvals = 'active_drive_evals_json';
   final DatabaseHelper _db = DatabaseHelper();
+
+  CurriculumProvider() {
+    _restoreInDriveEvaluations();
+  }
 
   String? _currentLearnerId;
   Map<String, TaskProgress> _taskProgressMap = {};
@@ -95,6 +102,33 @@ class CurriculumProvider extends ChangeNotifier {
   }
 
   // --- In-Drive Evaluations Management ---
+  Future<void> _restoreInDriveEvaluations() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kActiveEvals);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      _activeDriveEvaluations.clear();
+      decoded.forEach((key, value) {
+        if (value is int && value >= 1 && value <= 3) {
+          _activeDriveEvaluations[key] = value;
+        }
+      });
+      notifyListeners();
+    } catch (_) {
+      await prefs.remove(_kActiveEvals);
+    }
+  }
+
+  Future<void> _persistInDriveEvaluations() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_activeDriveEvaluations.isEmpty) {
+      await prefs.remove(_kActiveEvals);
+    } else {
+      await prefs.setString(_kActiveEvals, jsonEncode(_activeDriveEvaluations));
+    }
+  }
+
   void setInDriveEvaluation(String taskId, int rating, {String notes = ''}) {
     if (rating <= 0) {
       _activeDriveEvaluations.remove(taskId);
@@ -105,6 +139,7 @@ class CurriculumProvider extends ChangeNotifier {
         _activeDriveTaskNotes[taskId] = notes;
       }
     }
+    _persistInDriveEvaluations();
     notifyListeners();
   }
 
@@ -115,12 +150,14 @@ class CurriculumProvider extends ChangeNotifier {
     } else {
       _activeDriveEvaluations[taskId] = defaultRating;
     }
+    _persistInDriveEvaluations();
     notifyListeners();
   }
 
   void clearInDriveEvaluations() {
     _activeDriveEvaluations.clear();
     _activeDriveTaskNotes.clear();
+    _persistInDriveEvaluations();
     notifyListeners();
   }
 
@@ -142,6 +179,7 @@ class CurriculumProvider extends ChangeNotifier {
       _recentEvaluations = await _db.getEvaluationsForLearner(learnerId);
       _activeDriveEvaluations.clear();
       _activeDriveTaskNotes.clear();
+      await _persistInDriveEvaluations();
       notifyListeners();
       return [];
     }
@@ -175,6 +213,7 @@ class CurriculumProvider extends ChangeNotifier {
 
     _activeDriveEvaluations.clear();
     _activeDriveTaskNotes.clear();
+    await _persistInDriveEvaluations();
     notifyListeners();
 
     return newlyEarnedBadges;

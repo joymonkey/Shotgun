@@ -37,6 +37,7 @@ class CsvImportExportService {
     'Night Minutes',
     'Total Minutes',
     'Location',
+    'Road Types',
     'Weather',
     'Notes',
     'Supervisor Name',
@@ -81,6 +82,7 @@ class CsvImportExportService {
           log.nightMinutes,
           totalMins,
           log.location,
+          log.roadTypes.join('; '),
           log.weather,
           log.notes,
           log.supervisorName,
@@ -174,6 +176,7 @@ class CsvImportExportService {
       final dayMinIdx = _findColumnIndex(headerRow, ['day minutes', 'dayminutes', 'day (m)', 'day']);
       final nightMinIdx = _findColumnIndex(headerRow, ['night minutes', 'nightminutes', 'night (m)', 'night']);
       final locIdx = _findColumnIndex(headerRow, ['location', 'route']);
+      final roadTypesIdx = _findColumnIndex(headerRow, ['road types', 'roadtypes', 'roads']);
       final weatherIdx = _findColumnIndex(headerRow, ['weather', 'conditions']);
       final notesIdx = _findColumnIndex(headerRow, ['notes', 'comments']);
       final supNameIdx = _findColumnIndex(headerRow, ['supervisor name', 'supervisor', 'supervisorname']);
@@ -226,6 +229,14 @@ class CsvImportExportService {
         final dayMins = int.tryParse(_safeGet(row, dayMinIdx)) ?? 0;
         final nightMins = int.tryParse(_safeGet(row, nightMinIdx)) ?? 0;
         final location = _safeGet(row, locIdx);
+        final roadTypesRaw = _safeGet(row, roadTypesIdx);
+        final roadTypes = roadTypesRaw.isEmpty
+            ? const <String>[]
+            : roadTypesRaw
+                .split(RegExp(r'[;,]'))
+                .map((e) => e.trim())
+                .where((e) => e.isNotEmpty)
+                .toList();
         final weather = _safeGet(row, weatherIdx);
         final notes = _safeGet(row, notesIdx);
         final supervisorName = _safeGet(row, supNameIdx).isNotEmpty
@@ -249,6 +260,7 @@ class CsvImportExportService {
             dayMinutes: dayMins,
             nightMinutes: nightMins,
             location: location,
+            roadTypes: roadTypes,
             weather: weather,
             notes: notes,
             verified: verified,

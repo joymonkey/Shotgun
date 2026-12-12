@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
 import '../config/state_rules.dart';
 import '../data/curriculum_data.dart';
 import '../services/csv_import_export_service.dart';
 import '../services/pdf_export_service.dart';
+import '../services/shotgun_backup_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -243,6 +246,141 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _exportShotgunBackup() async {
+    final driveProvider = context.read<DriveHoursProvider>();
+    final learner = driveProvider.currentLearner;
+
+    if (learner == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No learner profile available to back up.')),
+      );
+      return;
+    }
+
+    final box = context.findRenderObject() as RenderBox?;
+    await ShotgunBackupService.exportAndShareBackup(
+      learner: learner,
+      sharePositionOrigin: box != null
+          ? box.localToGlobal(Offset.zero) & box.size
+          : null,
+    );
+  }
+
+  Future<void> _importShotgunBackup() async {
+    final driveProvider = context.read<DriveHoursProvider>();
+    final curriculumProvider = context.read<CurriculumProvider>();
+    final learner = driveProvider.currentLearner;
+
+    if (learner == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select or create a learner profile first.'),
+        ),
+      );
+      return;
+    }
+
+    final result = await ShotgunBackupService.importAndMergeBackup(
+      targetLearnerId: learner.learnerId,
+    );
+
+    if (!mounted) return;
+
+    if (result.success) {
+      await driveProvider.reloadCurrentLearner();
+      await curriculumProvider.loadCurriculumForLearner(learner.learnerId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Merged backup: ${result.drivesAdded} new drives, '
+            '${result.drivesUpdated} updated, '
+            '${result.evaluationsMerged} skill ratings!',
+          ),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else if (result.errorMessage != null &&
+        result.errorMessage != 'No file selected.') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.errorMessage!),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    }
+  }
+
+  Future<void> _addSupervisorDialog() async {
+    final provider = context.read<DriveHoursProvider>();
+    final nameController = TextEditingController();
+    final initialsController = TextEditingController();
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Add Supervising Driver'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(
+                labelText: 'Name',
+                hintText: 'e.g., Mom, Dad, or Full Name',
+              ),
+              textCapitalization: TextCapitalization.words,
+              autofocus: true,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: initialsController,
+              decoration: const InputDecoration(
+                labelText: 'Initials (Optional, for PDF Log)',
+                hintText: 'e.g., JS',
+              ),
+              textCapitalization: TextCapitalization.characters,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Add'),
+          ),
+        ],
+      ),
+    );
+
+    if (saved == true && nameController.text.trim().isNotEmpty && mounted) {
+      await provider.addSupervisor(
+        name: nameController.text.trim(),
+        initials: initialsController.text.trim(),
+      );
+    }
+  }
+
+  Future<void> _selectPermitIssueDate() async {
+    final provider = context.read<DriveHoursProvider>();
+    final learner = provider.currentLearner;
+    if (learner == null) return;
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: learner.permitIssueDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+
+    if (picked != null && mounted) {
+      await provider.updateLearnerDetails(permitIssueDate: picked);
+    }
+  }
+
   Future<void> _shareLogsCsv() async {
     final driveProvider = context.read<DriveHoursProvider>();
     final learner = driveProvider.currentLearner;
@@ -449,6 +587,71 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   onTap: _deleteLearner,
                 ),
+              ListTile(
+                leading: const Icon(Icons.badge_outlined),
+                title: const Text('Permit Issue Date'),
+                subtitle: Text(
+                  driveProvider.currentLearner?.permitIssueDate != null
+                      ? DateFormat.yMMMd()
+                          .format(driveProvider.currentLearner!.permitIssueDate!)
+                      : 'Not set (optional — tracks 6-month holding period)',
+                ),
+                trailing: const Icon(Icons.calendar_today, size: 20),
+                onTap: _selectPermitIssueDate,
+              ),
+              const Divider(),
+              const Padding(
+                padding: EdgeInsets.all(16.0),
+                child: Text(
+                  'Supervising Drivers',
+                  style: TextStyle(
+                    color: Colors.blueAccent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              ...driveProvider.supervisors.map((sup) {
+                return ListTile(
+                  leading: CircleAvatar(
+                    radius: 16,
+                    child: Text(
+                      sup.displayInitials.isNotEmpty ? sup.displayInitials : 'S',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  title: Text(sup.name),
+                  subtitle: Text(
+                    sup.isDefault ? 'Default Supervisor' : sup.relationship,
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!sup.isDefault)
+                        TextButton(
+                          onPressed: () =>
+                              driveProvider.setDefaultSupervisor(sup.supervisorId),
+                          child: const Text('Set Default'),
+                        ),
+                      if (driveProvider.supervisors.length > 1)
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline,
+                              color: Colors.redAccent, size: 20),
+                          onPressed: () =>
+                              driveProvider.deleteSupervisor(sup.supervisorId),
+                        ),
+                    ],
+                  ),
+                );
+              }),
+              ListTile(
+                leading: const Icon(Icons.person_add_alt_1),
+                title: const Text('Add Supervising Driver'),
+                subtitle: const Text('e.g., Mom, Dad, or other licensed adult'),
+                onTap: _addSupervisorDialog,
+              ),
               const Divider(),
               const Padding(
                 padding: EdgeInsets.all(16.0),
@@ -486,10 +689,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.share, color: Colors.greenAccent),
-                title: const Text('Share Drives (Quick Share & AirDrop)'),
+                leading: const Icon(Icons.backup_outlined, color: Colors.tealAccent),
+                title: const Text('Export / Email Full Backup (.shotgun)'),
                 subtitle: const Text(
-                  'Export CSV and share via Quick Share, AirDrop, or Email',
+                  'Email, Save to Files, Quick Share, or AirDrop drives, skills & badges',
+                ),
+                onTap: _exportShotgunBackup,
+              ),
+              ListTile(
+                leading: const Icon(Icons.merge_type, color: Colors.tealAccent),
+                title: const Text('Import & Merge Backup (.shotgun)'),
+                subtitle: const Text(
+                  'Safely merge another supervisor\'s drives & skill progress without duplicates',
+                ),
+                onTap: _importShotgunBackup,
+              ),
+              ListTile(
+                leading: const Icon(Icons.share, color: Colors.greenAccent),
+                title: const Text('Export Drives as CSV (Spreadsheet)'),
+                subtitle: const Text(
+                  'Share raw drive rows as a CSV file',
                 ),
                 onTap: _shareLogsCsv,
               ),
@@ -500,7 +719,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 title: const Text('Import Drives from CSV'),
                 subtitle: const Text(
-                  'Load driving records from an exported CSV file',
+                  'Load driving records from a CSV file',
                 ),
                 onTap: _importLogsCsv,
               ),
@@ -509,9 +728,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Icons.picture_as_pdf,
                   color: Colors.blueAccent,
                 ),
-                title: const Text('Export Official RMV PDF'),
+                title: const Text('Export Printable Driving Log (PDF)'),
                 subtitle: const Text(
-                  'Generate printable Massachusetts driving log',
+                  'Generate printable driving log for parent certification',
                 ),
                 onTap: _exportPdf,
               ),

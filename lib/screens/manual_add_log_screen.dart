@@ -7,6 +7,7 @@ import '../models/drive_log.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/curriculum_provider.dart';
 import '../config/weather_options.dart';
+import '../config/road_type_options.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 
@@ -34,6 +35,8 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
   int _dayMinutes = 0;
   int _nightMinutes = 0;
   String _selectedWeatherId = 'clear';
+  final Set<String> _selectedRoadTypes = {};
+  String? _selectedSupervisorId;
   List<String> _previousLocations = [];
   bool _isLoading = false;
 
@@ -53,6 +56,8 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
       _nightMinutes = log.nightMinutes;
       _locationController.text = log.location;
       _notesController.text = log.notes;
+      _selectedRoadTypes.addAll(log.roadTypes);
+      _selectedSupervisorId = log.supervisorUid;
 
       if (weatherOptions.any((opt) => opt.id == log.weather)) {
         _selectedWeatherId = log.weather;
@@ -61,6 +66,9 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
       }
 
       _loadExistingEvaluations(log.logId);
+    } else {
+      _selectedSupervisorId =
+          context.read<DriveHoursProvider>().defaultSupervisor?.supervisorId;
     }
   }
 
@@ -280,10 +288,21 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
         ((provider.currentLearner?.latestDriveNumber ?? 0) + 1);
 
     final prefs = await SharedPreferences.getInstance();
-    final supervisorName = widget.existingLog?.supervisorName ??
-        (prefs.getString('supervisor_name') ?? 'Supervisor');
-    final uid = widget.existingLog?.supervisorUid ??
-        (prefs.getString('local_supervisor_uid') ?? 'local_uid');
+    final chosenSupervisor = provider.supervisors.where(
+      (s) => s.supervisorId == _selectedSupervisorId,
+    );
+    final supervisorName = chosenSupervisor.isNotEmpty
+        ? chosenSupervisor.first.name
+        : (widget.existingLog?.supervisorName ??
+            provider.defaultSupervisor?.name ??
+            prefs.getString('supervisor_name') ??
+            'Supervisor');
+    final uid = chosenSupervisor.isNotEmpty
+        ? chosenSupervisor.first.supervisorId
+        : (widget.existingLog?.supervisorUid ??
+            provider.defaultSupervisor?.supervisorId ??
+            prefs.getString('local_supervisor_uid') ??
+            'local_uid');
 
     final startDateTime = DateTime(
       _selectedDate.year,
@@ -312,6 +331,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
           ? (widget.existingLog != null ? '' : 'Manually added')
           : _notesController.text.trim(),
       location: _locationController.text.trim(),
+      roadTypes: _selectedRoadTypes.toList(),
       verified: widget.existingLog?.verified ?? true,
     );
 
@@ -449,6 +469,62 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
+                const Text('Road Environments Practiced',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: roadTypeOptions.map((option) {
+                    final isSelected = _selectedRoadTypes.contains(option.id);
+                    return FilterChip(
+                      label: Text(option.label),
+                      selected: isSelected,
+                      onSelected: (selected) {
+                        setState(() {
+                          if (selected) {
+                            _selectedRoadTypes.add(option.id);
+                          } else {
+                            _selectedRoadTypes.remove(option.id);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 16),
+                Builder(
+                  builder: (context) {
+                    final supervisors =
+                        context.watch<DriveHoursProvider>().supervisors;
+                    if (supervisors.length <= 1) return const SizedBox.shrink();
+                    final effectiveId = supervisors.any(
+                            (s) => s.supervisorId == _selectedSupervisorId)
+                        ? _selectedSupervisorId
+                        : supervisors.first.supervisorId;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16.0),
+                      child: DropdownButtonFormField<String>(
+                        initialValue: effectiveId,
+                        decoration: const InputDecoration(
+                          labelText: 'Supervising Driver',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: supervisors.map((s) {
+                          return DropdownMenuItem<String>(
+                            value: s.supervisorId,
+                            child: Text(s.name),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() => _selectedSupervisorId = val);
+                          }
+                        },
+                      ),
+                    );
+                  },
+                ),
                 DropdownButtonFormField<String>(
                   initialValue: _selectedWeatherId,
                   decoration: const InputDecoration(

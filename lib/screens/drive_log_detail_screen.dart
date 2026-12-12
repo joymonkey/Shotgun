@@ -6,6 +6,7 @@ import '../models/curriculum.dart';
 import '../data/database_helper.dart';
 import '../data/curriculum_data.dart';
 import '../config/weather_options.dart';
+import '../config/road_type_options.dart';
 import '../providers/drive_hours_provider.dart';
 import 'manual_add_log_screen.dart';
 
@@ -196,6 +197,15 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                         label: 'Location',
                         value: log.location.isNotEmpty ? log.location : 'Not specified',
                       ),
+                      if (log.roadTypes.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        _buildConditionRow(
+                          context,
+                          icon: Icons.add_road,
+                          label: 'Road Types',
+                          value: formatRoadTypes(log.roadTypes),
+                        ),
+                      ],
                       const SizedBox(height: 10),
                       _buildConditionRow(
                         context,
