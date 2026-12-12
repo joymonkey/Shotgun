@@ -1,0 +1,893 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/active_drive_provider.dart';
+import '../providers/curriculum_provider.dart';
+import '../data/curriculum_data.dart';
+import '../models/curriculum.dart';
+import 'drive_summary_screen.dart';
+
+class ActiveDriveScreen extends StatefulWidget {
+  const ActiveDriveScreen({super.key});
+
+  @override
+  State<ActiveDriveScreen> createState() => _ActiveDriveScreenState();
+}
+
+class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
+  bool _isCoachingCueExpanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ActiveDriveProvider>().startTracking();
+    });
+  }
+
+  Future<bool> _onWillPop() async {
+    final trackingProvider = context.read<ActiveDriveProvider>();
+    if (trackingProvider.isTracking) {
+      bool? shouldStop;
+
+      if (trackingProvider.elapsedSeconds < 300) {
+        final action = await showDialog<String>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Short Session'),
+            content: const Text(
+                'This drive session was less than 5 minutes. Do you want to log this time, or disregard it?'),
+            actions: [
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop('log'),
+                    child: const Text('Log Drive Time'),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      textStyle: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w600),
+                    ),
+                    onPressed: () => Navigator.of(context).pop('cancel'),
+                    child: const Text('Continue This Drive'),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.redAccent,
+                      side: const BorderSide(color: Colors.redAccent),
+                      minimumSize: const Size(double.infinity, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      textStyle: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w600),
+                    ),
+                    onPressed: () => Navigator.of(context).pop('disregard'),
+                    child: const Text('Disregard This Drive'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+
+        if (action == 'cancel' || action == null) return false;
+
+        if (action == 'disregard') {
+          trackingProvider.stopTracking();
+          if (mounted) {
+            context.read<CurriculumProvider>().clearInDriveEvaluations();
+          }
+          return true;
+        }
+
+        if (action == 'log') {
+          shouldStop = true;
+        }
+      } else {
+        shouldStop = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Stop Driving Session?'),
+            content: const Text(
+                'Are you sure you want to stop the timer and review this session?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text('Stop'),
+              ),
+            ],
+          ),
+        );
+      }
+
+      if (shouldStop == true && mounted) {
+        final result = trackingProvider.stopTracking();
+        if (result != null && mounted) {
+          final evaluations = Map<String, int>.from(
+              context.read<CurriculumProvider>().activeDriveEvaluations);
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (_) => DriveSummaryScreen(
+                startTime: result['startTime'],
+                endTime: result['endTime'],
+                durationMinutes: result['durationMinutes'],
+                initialEvaluations: evaluations,
+              ),
+            ),
+          );
+        }
+        return false;
+      }
+      return false;
+    }
+    return true;
+  }
+
+  void _showCurriculumBrowser(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.85,
+        minChildSize: 0.5,
+        maxChildSize: 0.95,
+        builder: (_, scrollController) {
+          return Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  margin: const EdgeInsets.symmetric(vertical: 10),
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade600,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Driving Curriculum',
+                        style: TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.bold),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(),
+                Expanded(
+                  child: ListView.builder(
+                    controller: scrollController,
+                    padding: const EdgeInsets.all(16),
+                    itemCount: CurriculumData.phases.length,
+                    itemBuilder: (context, phaseIdx) {
+                      final phase = CurriculumData.phases[phaseIdx];
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: ExpansionTile(
+                          initiallyExpanded: phase.id ==
+                              context
+                                  .read<CurriculumProvider>()
+                                  .activeFocusPhaseId,
+                          leading: CircleAvatar(
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.2),
+                            child: Text(
+                              'P${phase.phaseNumber}',
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          title: Text(
+                            phase.title,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 16),
+                          ),
+                          subtitle: Text(
+                            '${phase.targetHoursMin}–${phase.targetHoursMax} hrs • ${phase.environment}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          children: phase.lessons.map((lesson) {
+                            final isCurrent = lesson.id ==
+                                context
+                                    .watch<CurriculumProvider>()
+                                    .activeFocusLessonId;
+                            return Container(
+                              color: isCurrent
+                                  ? Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withValues(alpha: 0.1)
+                                  : null,
+                              child: ListTile(
+                                leading: Icon(
+                                  isCurrent
+                                      ? Icons.radio_button_checked
+                                      : Icons.radio_button_off,
+                                  color: isCurrent
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Colors.grey,
+                                ),
+                                title: Text(
+                                  'Lesson ${lesson.lessonNumber}: ${lesson.title}',
+                                  style: TextStyle(
+                                    fontWeight: isCurrent
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  '${lesson.tasks.length} tasks',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                                trailing: isCurrent
+                                    ? const Chip(
+                                        label: Text('Active',
+                                            style: TextStyle(fontSize: 11)),
+                                        padding: EdgeInsets.zero,
+                                      )
+                                    : null,
+                                onTap: () {
+                                  context
+                                      .read<CurriculumProvider>()
+                                      .setActiveFocus(phase.id, lesson.id);
+                                  Navigator.pop(context);
+                                },
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final curriculumProvider = context.watch<CurriculumProvider>();
+    final activePhase = curriculumProvider.activeFocusPhase;
+    final activeLesson = curriculumProvider.activeFocusLesson;
+    final activeEvals = curriculumProvider.activeDriveEvaluations;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        final shouldPop = await _onWillPop();
+        if (shouldPop && context.mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Active Drive'),
+          centerTitle: true,
+          automaticallyImplyLeading: false,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.menu_book),
+              tooltip: 'Browse Curriculum',
+              onPressed: () => _showCurriculumBrowser(context),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Timer & Controls Card
+                _buildTimerCard(context),
+                const SizedBox(height: 16),
+
+                // In-Drive Curriculum Assistant Header
+                if (activePhase != null && activeLesson != null) ...[
+                  _buildCurriculumAssistantHeader(
+                      context, curriculumProvider, activePhase, activeLesson),
+                  const SizedBox(height: 12),
+
+                  // Parent Coaching Cue Card
+                  _buildCoachingCueCard(context, activeLesson.parentCoachingCue),
+                  const SizedBox(height: 16),
+
+                  // Lesson Tasks & Micro-Skills with 1-Tap Evaluation
+                  _buildTasksSection(
+                      context, curriculumProvider, activeLesson, activeEvals),
+                  const SizedBox(height: 16),
+                ],
+
+                // Action to browse full curriculum
+                OutlinedButton.icon(
+                  onPressed: () => _showCurriculumBrowser(context),
+                  icon: const Icon(Icons.list_alt),
+                  label: const Text('Browse All 6 Phases & Lessons'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTimerCard(BuildContext context) {
+    return Card(
+      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 20.0),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.timer_outlined, size: 24, color: Colors.blueAccent),
+                const SizedBox(width: 8),
+                const Text(
+                  'DRIVE TIME',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.5,
+                    color: Colors.white70,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Consumer<ActiveDriveProvider>(
+              builder: (context, trackingProvider, child) {
+                return Text(
+                  trackingProvider.formattedTime,
+                  style: const TextStyle(
+                    fontSize: 48,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2,
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.stop),
+              label: const Text('STOP DRIVE',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 46),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                ),
+              ),
+              onPressed: () async {
+                final shouldPop = await _onWillPop();
+                if (shouldPop && context.mounted) {
+                  Navigator.of(context).pop();
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCurriculumAssistantHeader(
+    BuildContext context,
+    CurriculumProvider provider,
+    CurriculumPhase phase,
+    CurriculumLesson lesson,
+  ) {
+    final allLessonsInPhase = phase.lessons;
+    final currentIdx = allLessonsInPhase.indexWhere((l) => l.id == lesson.id);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    'PHASE ${phase.phaseNumber}: ${phase.title.toUpperCase()}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                phase.milestoneBadgeName,
+                style: const TextStyle(fontSize: 11, color: Colors.amberAccent),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left, size: 28),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                onPressed: currentIdx > 0
+                    ? () {
+                        provider.setActiveFocus(
+                            phase.id, allLessonsInPhase[currentIdx - 1].id);
+                      }
+                    : null,
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  'Lesson ${lesson.lessonNumber}: ${lesson.displayShortTitle}',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                icon: const Icon(Icons.chevron_right, size: 28),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                onPressed: currentIdx < allLessonsInPhase.length - 1
+                    ? () {
+                        provider.setActiveFocus(
+                            phase.id, allLessonsInPhase[currentIdx + 1].id);
+                      }
+                    : null,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCoachingCueCard(BuildContext context, String coachingCue) {
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _isCoachingCueExpanded = !_isCoachingCueExpanded;
+        });
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.amber.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.amber.withValues(alpha: 0.35)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.lightbulb_outline, color: Colors.amberAccent, size: 18),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    "PARENT COACHING CUE",
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.amberAccent,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ),
+                Icon(
+                  _isCoachingCueExpanded
+                      ? Icons.expand_less
+                      : Icons.expand_more,
+                  color: Colors.amberAccent,
+                  size: 18,
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              coachingCue,
+              maxLines: _isCoachingCueExpanded ? 10 : 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.35,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTasksSection(
+    BuildContext context,
+    CurriculumProvider provider,
+    CurriculumLesson lesson,
+    Map<String, int> activeEvals,
+  ) {
+    final markedCount = activeEvals.keys
+        .where((k) => lesson.tasks.any((t) => t.id == k))
+        .length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Tasks for Lesson ${lesson.lessonNumber}',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
+            Text(
+              '$markedCount/${lesson.tasks.length} Marked',
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ...lesson.tasks.map((task) {
+          final selectedRating = activeEvals[task.id];
+          return _buildTaskCard(
+              context, provider, task, lesson.rubric, selectedRating);
+        }),
+      ],
+    );
+  }
+
+  Widget _buildTaskCard(
+    BuildContext context,
+    CurriculumProvider provider,
+    CurriculumTask task,
+    CurriculumRubric rubric,
+    int? selectedRating,
+  ) {
+    final taskProgress = provider.getTaskProgress(task.id);
+    final highestRating = taskProgress.highestRating;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      elevation: selectedRating != null ? 3 : 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: selectedRating != null
+              ? _getColorForRating(selectedRating).withValues(alpha: 0.6)
+              : Colors.white10,
+          width: selectedRating != null ? 1.5 : 1,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    task.title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: selectedRating != null
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.9),
+                    ),
+                  ),
+                ),
+                if (highestRating > 0) ...[
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 5, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: _getColorForRating(highestRating)
+                          .withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                        color: _getColorForRating(highestRating)
+                            .withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: Icon(
+                      _getIconForRating(highestRating),
+                      size: 13,
+                      color: _getColorForRating(highestRating),
+                    ),
+                  ),
+                ],
+                IconButton(
+                  icon: const Icon(Icons.info_outline, size: 18),
+                  padding: const EdgeInsets.only(left: 6),
+                  constraints: const BoxConstraints(),
+                  color: Colors.grey.shade400,
+                  tooltip: 'View Details & Rubric',
+                  onPressed: () {
+                    _showRubricDialog(context, task, rubric);
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            // 1-Tap Skill Rating Buttons
+            Row(
+              children: [
+                _buildRatingButton(
+                  context,
+                  rating: 1,
+                  icon: Icons.warning_amber_rounded,
+                  label: 'Needs Help',
+                  isSelected: selectedRating == 1,
+                  color: Colors.orangeAccent,
+                  onTap: () {
+                    if (selectedRating == 1) {
+                      provider.setInDriveEvaluation(task.id, 0);
+                    } else {
+                      provider.setInDriveEvaluation(task.id, 1);
+                    }
+                  },
+                ),
+                const SizedBox(width: 8),
+                _buildRatingButton(
+                  context,
+                  rating: 2,
+                  icon: Icons.thumb_up_alt_outlined,
+                  label: 'Proficient',
+                  isSelected: selectedRating == 2,
+                  color: Colors.lightBlueAccent,
+                  onTap: () {
+                    if (selectedRating == 2) {
+                      provider.setInDriveEvaluation(task.id, 0);
+                    } else {
+                      provider.setInDriveEvaluation(task.id, 2);
+                    }
+                  },
+                ),
+                const SizedBox(width: 8),
+                _buildRatingButton(
+                  context,
+                  rating: 3,
+                  icon: Icons.check_circle_outline,
+                  label: 'Independent',
+                  isSelected: selectedRating == 3,
+                  color: Colors.greenAccent,
+                  onTap: () {
+                    if (selectedRating == 3) {
+                      provider.setInDriveEvaluation(task.id, 0);
+                    } else {
+                      provider.setInDriveEvaluation(task.id, 3);
+                    }
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRatingButton(
+    BuildContext context, {
+    required int rating,
+    required IconData icon,
+    required String label,
+    required bool isSelected,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? color.withValues(alpha: 0.28)
+                : Colors.white.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: isSelected ? color : Colors.white12,
+              width: isSelected ? 1.5 : 1,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 13,
+                color: isSelected ? color : Colors.grey.shade400,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight:
+                          isSelected ? FontWeight.bold : FontWeight.normal,
+                      color: isSelected ? color : Colors.grey.shade400,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Color _getColorForRating(int rating) {
+    switch (rating) {
+      case 1:
+        return Colors.orangeAccent;
+      case 2:
+        return Colors.lightBlueAccent;
+      case 3:
+        return Colors.greenAccent;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  IconData _getIconForRating(int rating) {
+    switch (rating) {
+      case 1:
+        return Icons.warning_amber_rounded;
+      case 2:
+        return Icons.thumb_up_alt_outlined;
+      case 3:
+        return Icons.check_circle_outline;
+      default:
+        return Icons.circle_outlined;
+    }
+  }
+
+  void _showRubricDialog(
+      BuildContext context, CurriculumTask task, CurriculumRubric rubric) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(task.title),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                task.description,
+                style: const TextStyle(fontStyle: FontStyle.italic),
+              ),
+              const SizedBox(height: 16),
+              const Text('Evaluation Rubric:',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              _buildRubricItem(1, 'Needs Help', rubric.level1Description,
+                  Icons.warning_amber_rounded, Colors.orangeAccent),
+              const SizedBox(height: 8),
+              _buildRubricItem(2, 'Proficient', rubric.level2Description,
+                  Icons.thumb_up_alt_outlined, Colors.lightBlueAccent),
+              const SizedBox(height: 8),
+              _buildRubricItem(3, 'Independent', rubric.level3Description,
+                  Icons.check_circle_outline, Colors.greenAccent),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRubricItem(
+      int level, String name, String description, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 6),
+          Text(
+            '$name: ',
+            style: TextStyle(fontWeight: FontWeight.bold, color: color, fontSize: 13),
+          ),
+          Expanded(
+            child: Text(description, style: const TextStyle(fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+}

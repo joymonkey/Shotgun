@@ -1,0 +1,66 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+Thumbs.db
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IDE & Local Agent Config
+*.iml
+*.ipr
+*.iws
+.idea/
+*.code-workspace
+AGENTS.md
+
+# Flutter / Dart / Pub
+**/doc/api/
+**/ios/Flutter/.last_build_id
+**/ios/Pods/
+**/ios/.symlinks/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+**/build/
+**/coverage/
+.widget_preview/
+
+# Symbolication & Obfuscation
+app.*.symbols
+app.*.map.json
+
+# Android / iOS build outputs & signing secrets (NEVER commit release keys!)
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/local.properties
+/android/key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.env
+.env.*
+**/google-services.json
+**/GoogleService-Info.plist
+
+# Local design source files & unbundled asset experiments
+*.cdr
+Backup_of_*
+/cars/
+/assets/cars/
+/background.png
+/foreground.png
+/Sto-Pro*.png
