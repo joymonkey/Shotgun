@@ -489,6 +489,7 @@ Future<void> showVehicleGarageSheet({
 
   await showModalBottomSheet(
     context: context,
+    isScrollControlled: true,
     backgroundColor: AppTheme.cockpitSurface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
@@ -498,7 +499,7 @@ Future<void> showVehicleGarageSheet({
         builder: (context, setModalState) {
           final previewColor = parseVehicleColor(selectedColor);
           return SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
