@@ -110,10 +110,14 @@ class DriveLogListScreen extends StatelessWidget {
                     );
                     return;
                   }
+                  final rules =
+                      context.read<SettingsProvider>().activeStateRules;
                   await PdfExportService.exportLogsToPdf(
                     learner: learner,
                     logs: logs,
                     context: context,
+                    stateRules: rules,
+                    supervisors: provider.supervisors,
                     isOfflineMode: isOfflineMode,
                   );
                 } else if (value == 'csv_share') {

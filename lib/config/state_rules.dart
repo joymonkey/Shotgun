@@ -16,6 +16,16 @@ class StateRules {
     required this.requiresParentCourse,
     required this.notes,
   });
+
+  /// Suggested minimum night-driving coaching goal even when a state does not
+  /// legally mandate a separate night-hour quota.
+  int get recommendedNightHours =>
+      nightHoursRequired > 0 ? nightHoursRequired : 6;
+
+  /// Official .gov motor vehicle agency link (or official USA.gov state directory).
+  String get officialAgencyUrl =>
+      officialStateDmvUrls[stateCode] ??
+      'https://www.usa.gov/state-motor-vehicle-services';
 }
 
 const alRules = StateRules(
@@ -235,7 +245,8 @@ const maRules = StateRules(
   nightHoursRequired: 0,
   hasWeatherRequirement: false,
   requiresParentCourse: true,
-  notes: 'Reduced to 30 hours if completing approved Driver\'s Ed. Mandatory 2-hour parent orientation class required.',
+  notes:
+      '40 supervised hours in addition to certified Driver\'s Ed (reduced to 30 hours only if completing an extra RMV-approved Driver Skills Development Program). Mandatory 2-hour parent class and 6-month clean permit hold required. Night practice (6+ hrs) strongly recommended.',
 );
 
 const miRules = StateRules(
@@ -580,4 +591,24 @@ const Map<String, StateRules> supportedStates = {
   'WV': wvRules,
   'WI': wiRules,
   'WY': wyRules,
+};
+
+const Map<String, String> officialStateDmvUrls = {
+  'MA': 'https://www.mass.gov/orgs/massachusetts-registry-of-motor-vehicles',
+  'CA': 'https://www.dmv.ca.gov',
+  'CT': 'https://portal.ct.gov/dmv',
+  'CO': 'https://dmv.colorado.gov',
+  'FL': 'https://www.flhsmv.gov',
+  'MD': 'https://mva.maryland.gov',
+  'ME': 'https://www.maine.gov/sos/bmv',
+  'NH': 'https://www.dmv.nh.gov',
+  'NJ': 'https://www.nj.gov/mvc',
+  'NY': 'https://dmv.ny.gov',
+  'OR': 'https://www.oregon.gov/odot/dmv',
+  'PA': 'https://www.dmv.pa.gov',
+  'RI': 'https://dmv.ri.gov',
+  'TX': 'https://www.txdmv.gov',
+  'VA': 'https://www.dmv.virginia.gov',
+  'VT': 'https://dmv.vermont.gov',
+  'WA': 'https://dol.wa.gov',
 };

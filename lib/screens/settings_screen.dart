@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../config/app_config.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
@@ -463,6 +465,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       learner: learner,
       logs: logs,
       context: context,
+      stateRules: settings.activeStateRules,
+      supervisors: driveProvider.supervisors,
       isOfflineMode: settings.isOfflineMode,
     );
   }
@@ -761,6 +765,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 subtitle: const Text('Delete all logs and start fresh'),
                 onTap: _wipeData,
+              ),
+              const Divider(),
+              const Padding(
+                padding: EdgeInsets.all(16.0),
+                child: Text(
+                  'Official Resources & About',
+                  style: TextStyle(
+                    color: Colors.blueAccent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.account_balance_outlined),
+                title: Text(
+                  'Official ${settingsProvider.activeStateRules.stateName} DMV/RMV (.gov)',
+                ),
+                subtitle: Text(
+                  settingsProvider.activeStateRules.officialAgencyUrl,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: const Icon(Icons.open_in_new, size: 18),
+                onTap: () async {
+                  final uri = Uri.parse(
+                    settingsProvider.activeStateRules.officialAgencyUrl,
+                  );
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.shield_outlined),
+                title: const Text(
+                  '${AppConfig.defaultFullName} Website & Privacy Policy',
+                ),
+                subtitle: const Text(
+                  '${AppConfig.websiteUrl} • Published by ${AppConfig.publisherName}',
+                ),
+                trailing: const Icon(Icons.open_in_new, size: 18),
+                onTap: () async {
+                  final uri = Uri.parse(AppConfig.websiteUrl);
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                },
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: Text(
+                  'Government Non-Affiliation Disclaimer: ${AppConfig.defaultFullName} is an independent practice logging and coaching application published by ${AppConfig.publisherName}. It is not affiliated with, endorsed by, or connected to the Massachusetts RMV or any state Department of Motor Vehicles.',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: Colors.white60,
+                    height: 1.35,
+                  ),
+                ),
               ),
               const Divider(),
 

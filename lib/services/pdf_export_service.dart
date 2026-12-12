@@ -1,128 +1,428 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart' hide Page;
+import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:intl/intl.dart';
+import '../config/app_config.dart';
+import '../config/road_type_options.dart';
+import '../config/state_rules.dart';
+import '../config/weather_options.dart';
 import '../models/drive_log.dart';
 import '../models/learner_profile.dart';
-import '../config/app_config.dart';
+import '../models/supervisor_profile.dart';
 
 class PdfExportService {
-  static Future<void> exportLogsToPdf({
+  static String _weatherDisplay(String weatherId) {
+    if (weatherId.isEmpty) return '';
+    final match = weatherOptions.where((w) => w.id == weatherId);
+    return match.isNotEmpty ? match.first.label : weatherId;
+  }
+
+  /// Generates the US-Letter (`8.5" x 11"`) printable driving log PDF bytes.
+  /// Pure byte builder so it can also be unit-tested headlessly.
+  static Future<Uint8List> buildPdfBytes({
     required LearnerProfile learner,
     required List<DriveLog> logs,
-    required BuildContext context,
-    bool isOfflineMode = false,
+    StateRules? stateRules,
+    List<SupervisorProfile> supervisors = const [],
   }) async {
     final pdf = pw.Document();
+    final sortedLogs = List<DriveLog>.from(logs)
+      ..sort((a, b) => a.startTime.compareTo(b.startTime));
 
-    final sortedLogs = List<DriveLog>.from(logs)..sort((a, b) => a.startTime.compareTo(b.startTime));
+    final supervisorInitialsById = <String, String>{
+      for (final s in supervisors)
+        if (s.initials.trim().isNotEmpty)
+          s.supervisorId: s.initials.trim().toUpperCase(),
+    };
+    final supervisorInitialsByName = <String, String>{
+      for (final s in supervisors)
+        if (s.initials.trim().isNotEmpty)
+          s.name.trim().toLowerCase(): s.initials.trim().toUpperCase(),
+    };
 
     pdf.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(32),
+        pageFormat: PdfPageFormat.letter,
+        margin: const pw.EdgeInsets.fromLTRB(32, 32, 32, 36),
+        footer: (pw.Context ctx) => pw.Container(
+          margin: const pw.EdgeInsets.only(top: 10),
+          padding: const pw.EdgeInsets.only(top: 6),
+          decoration: const pw.BoxDecoration(
+            border: pw.Border(
+              top: pw.BorderSide(color: PdfColors.grey400, width: 0.5),
+            ),
+          ),
+          child: pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Text(
+                'Generated with ${AppConfig.fullName} (Independent practice record — verify current forms with your state DMV/RMV)',
+                style: const pw.TextStyle(
+                  fontSize: 7.5,
+                  color: PdfColors.grey700,
+                ),
+              ),
+              pw.Text(
+                'Page ${ctx.pageNumber} of ${ctx.pagesCount}',
+                style: const pw.TextStyle(
+                  fontSize: 8,
+                  color: PdfColors.grey700,
+                ),
+              ),
+            ],
+          ),
+        ),
         build: (pw.Context pdfContext) {
           return [
-            _buildHeader(learner),
-            pw.SizedBox(height: 20),
-            _buildSummaryTable(learner),
-            pw.SizedBox(height: 20),
-            pw.Text('Driving Log Details', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
-            pw.SizedBox(height: 10),
-            _buildLogsTable(sortedLogs, isOfflineMode),
+            _buildHeader(learner, stateRules),
+            pw.SizedBox(height: 12),
+            _buildSummaryTable(learner, sortedLogs.length, stateRules),
+            pw.SizedBox(height: 14),
+            _buildLogsTable(
+              sortedLogs,
+              supervisorInitialsById,
+              supervisorInitialsByName,
+            ),
+            pw.SizedBox(height: 18),
+            _buildCertificationBlock(stateRules),
           ];
         },
       ),
     );
 
+    return pdf.save();
+  }
+
+  static Future<void> exportLogsToPdf({
+    required LearnerProfile learner,
+    required List<DriveLog> logs,
+    required BuildContext context,
+    StateRules? stateRules,
+    List<SupervisorProfile> supervisors = const [],
+    bool isOfflineMode = false,
+  }) async {
+    final bytes = await buildPdfBytes(
+      learner: learner,
+      logs: logs,
+      stateRules: stateRules,
+      supervisors: supervisors,
+    );
+
     await Printing.layoutPdf(
-      onLayout: (PdfPageFormat format) async => pdf.save(),
-      name: '${learner.name}_Driving_Logs',
+      format: PdfPageFormat.letter,
+      onLayout: (PdfPageFormat _) async => bytes,
+      name: '${learner.name.trim().replaceAll(' ', '_')}_Supervised_Driving_Log',
     );
   }
 
-  static pw.Widget _buildHeader(LearnerProfile learner) {
+  static pw.Widget _buildHeader(LearnerProfile learner, StateRules? rules) {
+    final stateSubtitle = rules != null
+        ? '${rules.stateName} (${rules.stateCode}) — Supervised Behind-the-Wheel Practice Log'
+        : 'Supervised Behind-the-Wheel Practice Log';
+    final permitDateStr = learner.permitIssueDate != null
+        ? DateFormat.yMMMd().format(learner.permitIssueDate!)
+        : '____ / ____ / ________';
+
+    return pw.Container(
+      padding: const pw.EdgeInsets.only(bottom: 10),
+      decoration: const pw.BoxDecoration(
+        border: pw.Border(
+          bottom: pw.BorderSide(color: PdfColors.black, width: 1.2),
+        ),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: pw.CrossAxisAlignment.end,
+            children: [
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    'SUPERVISED DRIVING LOG',
+                    style: pw.TextStyle(
+                      fontSize: 18,
+                      fontWeight: pw.FontWeight.bold,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  pw.SizedBox(height: 2),
+                  pw.Text(
+                    stateSubtitle,
+                    style: const pw.TextStyle(
+                      fontSize: 10,
+                      color: PdfColors.grey800,
+                    ),
+                  ),
+                ],
+              ),
+              pw.Text(
+                'Printed: ${DateFormat.yMMMd().format(DateTime.now())}',
+                style: const pw.TextStyle(
+                  fontSize: 9,
+                  color: PdfColors.grey700,
+                ),
+              ),
+            ],
+          ),
+          pw.SizedBox(height: 10),
+          pw.Row(
+            children: [
+              pw.Expanded(
+                flex: 4,
+                child: _infoField('Learner Full Name', learner.name),
+              ),
+              pw.SizedBox(width: 12),
+              pw.Expanded(
+                flex: 3,
+                child: _infoField('Learner Permit #', '________________________'),
+              ),
+              pw.SizedBox(width: 12),
+              pw.Expanded(
+                flex: 3,
+                child: _infoField('Permit Issue Date', permitDateStr),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static pw.Widget _infoField(String label, String value) {
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.Text('${AppConfig.fullName} - Supervised Driving Log', style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 8),
-        pw.Text('Learner Name: ${learner.name}', style: const pw.TextStyle(fontSize: 16)),
-        pw.Text('Generated On: ${DateFormat.yMMMd().format(DateTime.now())}', style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey700)),
+        pw.Text(
+          label.toUpperCase(),
+          style: pw.TextStyle(
+            fontSize: 7.5,
+            fontWeight: pw.FontWeight.bold,
+            color: PdfColors.grey700,
+          ),
+        ),
+        pw.SizedBox(height: 2),
+        pw.Text(
+          value,
+          style: pw.TextStyle(
+            fontSize: 10.5,
+            fontWeight: pw.FontWeight.bold,
+          ),
+        ),
       ],
     );
   }
 
-  static pw.Widget _buildSummaryTable(LearnerProfile learner) {
+  static pw.Widget _buildSummaryTable(
+    LearnerProfile learner,
+    int sessionCount,
+    StateRules? rules,
+  ) {
     final totalDayHours = (learner.totalDayMinutes / 60).toStringAsFixed(1);
     final totalNightHours = (learner.totalNightMinutes / 60).toStringAsFixed(1);
-    final totalHours = ((learner.totalDayMinutes + learner.totalNightMinutes) / 60).toStringAsFixed(1);
+    final totalHours =
+        ((learner.totalDayMinutes + learner.totalNightMinutes) / 60)
+            .toStringAsFixed(1);
+
+    final totalTargetSuffix =
+        (rules != null && rules.totalHoursRequired > 0)
+            ? ' / ${rules.totalHoursRequired} hrs req.'
+            : '';
+    final nightTargetSuffix =
+        (rules != null && rules.nightHoursRequired > 0)
+            ? ' / ${rules.nightHoursRequired} hrs req.'
+            : '';
 
     return pw.TableHelper.fromTextArray(
-      headers: ['Day Hours', 'Night Hours', 'Total Hours'],
-      data: [
-        [totalDayHours, totalNightHours, totalHours],
+      headers: const [
+        'Total Sessions',
+        'Daytime Hours',
+        'Nighttime Hours',
+        'Total Supervised Hours',
       ],
-      headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-      headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
+      data: [
+        [
+          '$sessionCount drives',
+          '$totalDayHours hrs',
+          '$totalNightHours hrs$nightTargetSuffix',
+          '$totalHours hrs$totalTargetSuffix',
+        ],
+      ],
+      headerStyle: pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold),
+      cellStyle: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+      headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
       cellAlignment: pw.Alignment.center,
+      cellPadding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 6),
     );
   }
 
-  static pw.Widget _buildLogsTable(List<DriveLog> logs, bool isOfflineMode) {
-    final headers = [
+  static pw.Widget _buildLogsTable(
+    List<DriveLog> logs,
+    Map<String, String> initialsById,
+    Map<String, String> initialsByName,
+  ) {
+    const headers = [
       '#',
       'Date',
-      'Start Time',
-      'Day (m)',
-      'Night (m)',
-      'Location / Weather',
-      if (!isOfflineMode) 'Supervisor'
+      'Start',
+      'Day',
+      'Night',
+      'Road Types, Route & Conditions',
+      'Supervising Driver',
+      'Initials',
     ];
 
     final data = logs.map((log) {
-      final dateStr = DateFormat.yMMMd().format(log.startTime);
+      final dateStr = DateFormat('MM/dd/yyyy').format(log.startTime);
       final timeStr = DateFormat.jm().format(log.startTime);
-      
-      String locWeather = '';
-      if (log.location.isNotEmpty) {
-        locWeather = log.location;
-      }
-      if (log.weather.isNotEmpty) {
-        if (locWeather.isNotEmpty) {
-          locWeather += ' (${log.weather})';
-        } else {
-          locWeather = '(${log.weather})';
-        }
-      }
+
+      final List<String> conditionParts = [];
+      final roadStr = formatRoadTypes(log.roadTypes);
+      if (roadStr.isNotEmpty) conditionParts.add(roadStr);
+      if (log.location.trim().isNotEmpty) conditionParts.add(log.location.trim());
+      final weatherStr = _weatherDisplay(log.weather);
+      if (weatherStr.isNotEmpty) conditionParts.add(weatherStr);
+
+      final initials = initialsById[log.supervisorUid] ??
+          initialsByName[log.supervisorName.trim().toLowerCase()] ??
+          '';
 
       return [
         log.driveNumber.toString(),
         dateStr,
         timeStr,
-        log.dayMinutes.toString(),
-        log.nightMinutes.toString(),
-        locWeather.isEmpty ? '-' : locWeather,
-        if (!isOfflineMode) log.supervisorName,
+        log.dayMinutes > 0 ? '${log.dayMinutes}m' : '-',
+        log.nightMinutes > 0 ? '${log.nightMinutes}m' : '-',
+        conditionParts.isEmpty ? '-' : conditionParts.join(' • '),
+        log.supervisorName.trim().isEmpty ? 'Supervisor' : log.supervisorName,
+        initials,
       ];
     }).toList();
 
     return pw.TableHelper.fromTextArray(
       headers: headers,
       data: data,
-      headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-      headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
-      cellAlignment: pw.Alignment.centerLeft,
-      columnWidths: {
-        0: const pw.FlexColumnWidth(1),
-        1: const pw.FlexColumnWidth(3),
-        2: const pw.FlexColumnWidth(3),
-        3: const pw.FlexColumnWidth(2),
-        4: const pw.FlexColumnWidth(2),
-        5: const pw.FlexColumnWidth(5),
-        if (!isOfflineMode) 6: const pw.FlexColumnWidth(3),
+      headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
+      cellStyle: const pw.TextStyle(fontSize: 8.5),
+      headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
+      rowDecoration: const pw.BoxDecoration(
+        border: pw.Border(
+          bottom: pw.BorderSide(color: PdfColors.grey300, width: 0.5),
+        ),
+      ),
+      cellPadding: const pw.EdgeInsets.symmetric(vertical: 4.5, horizontal: 5),
+      cellAlignments: {
+        0: pw.Alignment.center,
+        1: pw.Alignment.centerLeft,
+        2: pw.Alignment.centerLeft,
+        3: pw.Alignment.centerRight,
+        4: pw.Alignment.centerRight,
+        5: pw.Alignment.centerLeft,
+        6: pw.Alignment.centerLeft,
+        7: pw.Alignment.center,
       },
+      columnWidths: {
+        0: const pw.FixedColumnWidth(22),
+        1: const pw.FixedColumnWidth(58),
+        2: const pw.FixedColumnWidth(50),
+        3: const pw.FixedColumnWidth(34),
+        4: const pw.FixedColumnWidth(36),
+        5: const pw.FlexColumnWidth(3.2),
+        6: const pw.FlexColumnWidth(1.6),
+        7: const pw.FixedColumnWidth(44),
+      },
+    );
+  }
+
+  static pw.Widget _buildCertificationBlock(StateRules? rules) {
+    final stateName = rules?.stateName ?? 'state';
+
+    return pw.Wrap(
+      children: [
+        pw.Container(
+          padding: const pw.EdgeInsets.all(12),
+          decoration: pw.BoxDecoration(
+            border: pw.Border.all(color: PdfColors.grey600, width: 0.8),
+            borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+          ),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(
+                'PARENT / LEGAL GUARDIAN CERTIFICATION',
+                style: pw.TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: pw.FontWeight.bold,
+                  letterSpacing: 0.4,
+                ),
+              ),
+              pw.SizedBox(height: 5),
+              pw.Text(
+                'I hereby certify under penalty of perjury that I am the parent, legal guardian, or authorized licensed supervising adult of the learner named above, and that the supervised behind-the-wheel driving hours recorded in this log are true, accurate, and completed in accordance with $stateName motor vehicle licensing requirements.',
+                style: const pw.TextStyle(fontSize: 8.5, lineSpacing: 1.5),
+              ),
+              pw.SizedBox(height: 18),
+              pw.Row(
+                children: [
+                  pw.Expanded(
+                    flex: 3,
+                    child: _signatureLine('Parent / Guardian Printed Name'),
+                  ),
+                  pw.SizedBox(width: 16),
+                  pw.Expanded(
+                    flex: 2,
+                    child: _signatureLine('Relationship to Learner'),
+                  ),
+                  pw.SizedBox(width: 16),
+                  pw.Expanded(
+                    flex: 3,
+                    child: _signatureLine('Driver\'s License # & State'),
+                  ),
+                ],
+              ),
+              pw.SizedBox(height: 20),
+              pw.Row(
+                children: [
+                  pw.Expanded(
+                    flex: 5,
+                    child: _signatureLine('Parent / Legal Guardian Signature'),
+                  ),
+                  pw.SizedBox(width: 16),
+                  pw.Expanded(
+                    flex: 2,
+                    child: _signatureLine('Date Signed'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  static pw.Widget _signatureLine(String label) {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Container(
+          height: 14,
+          decoration: const pw.BoxDecoration(
+            border: pw.Border(
+              bottom: pw.BorderSide(color: PdfColors.black, width: 0.7),
+            ),
+          ),
+        ),
+        pw.SizedBox(height: 3),
+        pw.Text(
+          label,
+          style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey800),
+        ),
+      ],
     );
   }
 }

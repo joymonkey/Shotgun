@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/settings_provider.dart';
 import '../data/curriculum_data.dart';
@@ -962,7 +963,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                         'Night Required',
                         rules.nightHoursRequired > 0
                             ? '${rules.nightHoursRequired} hrs'
-                            : 'Recommended',
+                            : 'Rec. ${rules.recommendedNightHours}+ hrs',
                         AppTheme.halogenAmber,
                       ),
                     ),
@@ -999,6 +1000,20 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                     ),
                   ),
                 ],
+                const SizedBox(height: 14),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final uri = Uri.parse(rules.officialAgencyUrl);
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  },
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 44),
+                  ),
+                  icon: const Icon(Icons.open_in_new, size: 17),
+                  label: Text(
+                    'Official ${rules.stateName} DMV/RMV (.gov)',
+                  ),
+                ),
               ],
             ),
           ),
