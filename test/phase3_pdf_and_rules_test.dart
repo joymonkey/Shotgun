@@ -91,6 +91,12 @@ void main() {
       // Standard PDF magic header "%PDF-"
       final header = String.fromCharCodes(pdfBytes.sublist(0, 5));
       expect(header, equals('%PDF-'));
+
+      // Verify Unicode punctuation sanitizer converts em-dashes and bullets cleanly
+      expect(
+        PdfExportService.sanitizePdfText('MA — Parking Lot • Mom’s Car\u202FPM'),
+        equals("MA - Parking Lot | Mom's Car PM"),
+      );
     });
   });
 }

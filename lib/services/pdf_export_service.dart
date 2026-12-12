@@ -13,6 +13,22 @@ import '../models/learner_profile.dart';
 import '../models/supervisor_profile.dart';
 
 class PdfExportService {
+  /// Normalizes common Unicode punctuation (em/en-dashes, smart quotes, bullets,
+  /// narrow non-breaking spaces) to Latin-1/ASCII so built-in offline PDF fonts
+  /// never render missing-glyph boxes.
+  static String sanitizePdfText(String input) {
+    return input
+        .replaceAll('\u2014', '-') // em-dash
+        .replaceAll('\u2013', '-') // en-dash
+        .replaceAll('\u2022', '|') // bullet
+        .replaceAll('\u2018', "'")
+        .replaceAll('\u2019', "'")
+        .replaceAll('\u201C', '"')
+        .replaceAll('\u201D', '"')
+        .replaceAll('\u202F', ' ')
+        .replaceAll('\u00A0', ' ');
+  }
+
   static String _weatherDisplay(String weatherId) {
     if (weatherId.isEmpty) return '';
     final match = weatherOptions.where((w) => w.id == weatherId);
@@ -58,7 +74,7 @@ class PdfExportService {
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
               pw.Text(
-                'Generated with ${AppConfig.fullName} (Independent practice record — verify current forms with your state DMV/RMV)',
+                'Generated with ${AppConfig.fullName} (Independent practice record - verify current forms with your state DMV/RMV)',
                 style: const pw.TextStyle(
                   fontSize: 7.5,
                   color: PdfColors.grey700,
@@ -119,10 +135,10 @@ class PdfExportService {
 
   static pw.Widget _buildHeader(LearnerProfile learner, StateRules? rules) {
     final stateSubtitle = rules != null
-        ? '${rules.stateName} (${rules.stateCode}) — Supervised Behind-the-Wheel Practice Log'
+        ? '${rules.stateName} (${rules.stateCode}) - Supervised Behind-the-Wheel Practice Log'
         : 'Supervised Behind-the-Wheel Practice Log';
     final permitDateStr = learner.permitIssueDate != null
-        ? DateFormat.yMMMd().format(learner.permitIssueDate!)
+        ? sanitizePdfText(DateFormat.yMMMd().format(learner.permitIssueDate!))
         : '____ / ____ / ________';
 
     return pw.Container(
@@ -161,7 +177,9 @@ class PdfExportService {
                 ],
               ),
               pw.Text(
-                'Printed: ${DateFormat.yMMMd().format(DateTime.now())}',
+                sanitizePdfText(
+                  'Printed: ${DateFormat.yMMMd().format(DateTime.now())}',
+                ),
                 style: const pw.TextStyle(
                   fontSize: 9,
                   color: PdfColors.grey700,
@@ -174,7 +192,10 @@ class PdfExportService {
             children: [
               pw.Expanded(
                 flex: 4,
-                child: _infoField('Learner Full Name', learner.name),
+                child: _infoField(
+                  'Learner Full Name',
+                  sanitizePdfText(learner.name),
+                ),
               ),
               pw.SizedBox(width: 12),
               pw.Expanded(
@@ -246,7 +267,7 @@ class PdfExportService {
       ],
       data: [
         [
-          '$sessionCount drives',
+          '$sessionCount ${sessionCount == 1 ? 'drive' : 'drives'}',
           '$totalDayHours hrs',
           '$totalNightHours hrs$nightTargetSuffix',
           '$totalHours hrs$totalTargetSuffix',
@@ -278,12 +299,14 @@ class PdfExportService {
 
     final data = logs.map((log) {
       final dateStr = DateFormat('MM/dd/yyyy').format(log.startTime);
-      final timeStr = DateFormat.jm().format(log.startTime);
+      final timeStr = sanitizePdfText(DateFormat.jm().format(log.startTime));
 
       final List<String> conditionParts = [];
       final roadStr = formatRoadTypes(log.roadTypes);
       if (roadStr.isNotEmpty) conditionParts.add(roadStr);
-      if (log.location.trim().isNotEmpty) conditionParts.add(log.location.trim());
+      if (log.location.trim().isNotEmpty) {
+        conditionParts.add(sanitizePdfText(log.location.trim()));
+      }
       final weatherStr = _weatherDisplay(log.weather);
       if (weatherStr.isNotEmpty) conditionParts.add(weatherStr);
 
@@ -297,9 +320,13 @@ class PdfExportService {
         timeStr,
         log.dayMinutes > 0 ? '${log.dayMinutes}m' : '-',
         log.nightMinutes > 0 ? '${log.nightMinutes}m' : '-',
-        conditionParts.isEmpty ? '-' : conditionParts.join(' • '),
-        log.supervisorName.trim().isEmpty ? 'Supervisor' : log.supervisorName,
-        initials,
+        conditionParts.isEmpty
+            ? '-'
+            : sanitizePdfText(conditionParts.join(' | ')),
+        log.supervisorName.trim().isEmpty
+            ? 'Supervisor'
+            : sanitizePdfText(log.supervisorName),
+        sanitizePdfText(initials),
       ];
     }).toList();
 
