@@ -1,0 +1,633 @@
+import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+
+class VehicleOption {
+  final String id;
+  final String label;
+
+  const VehicleOption({required this.id, required this.label});
+}
+
+class PaintColorOption {
+  final String hex;
+  final String label;
+  final Color color;
+
+  const PaintColorOption({
+    required this.hex,
+    required this.label,
+    required this.color,
+  });
+}
+
+const List<VehicleOption> vehicleOptions = [
+  VehicleOption(id: 'sedan', label: 'Sedan'),
+  VehicleOption(id: 'hatchback', label: 'Hatchback'),
+  VehicleOption(id: 'suv', label: 'SUV'),
+  VehicleOption(id: 'pickup', label: 'Pickup'),
+  VehicleOption(id: 'wagon', label: 'Wagon'),
+  VehicleOption(id: 'muscle', label: 'Coupe'),
+  VehicleOption(id: 'minivan', label: 'Minivan'),
+];
+
+const List<PaintColorOption> paintColorOptions = [
+  PaintColorOption(hex: '#1E8E5A', label: 'Interstate Green', color: Color(0xFF1E8E5A)),
+  PaintColorOption(hex: '#3B82F6', label: 'Midnight Blue', color: Color(0xFF3B82F6)),
+  PaintColorOption(hex: '#E03131', label: 'Rally Red', color: Color(0xFFE03131)),
+  PaintColorOption(hex: '#F59E0B', label: 'Halogen Amber', color: Color(0xFFF59E0B)),
+  PaintColorOption(hex: '#CBD5E1', label: 'Arctic Silver', color: Color(0xFFCBD5E1)),
+  PaintColorOption(hex: '#EA580C', label: 'Sunset Copper', color: Color(0xFFEA580C)),
+  PaintColorOption(hex: '#14B8A6', label: 'Coastal Teal', color: Color(0xFF14B8A6)),
+];
+
+Color parseVehicleColor(String hex) {
+  final cleaned = hex.replaceAll('#', '').trim();
+  if (cleaned.length == 6) {
+    final value = int.tryParse('FF$cleaned', radix: 16);
+    if (value != null) return Color(value);
+  }
+  return AppTheme.interstateGreen;
+}
+
+/// Crisp vector vehicle icon painted via CustomPainter (IP-safe, razor-sharp at any DPI).
+class VectorVehicleIcon extends StatelessWidget {
+  final String vehicleId;
+  final Color paintColor;
+  final double width;
+  final double height;
+  final bool showHeadlightGlow;
+
+  const VectorVehicleIcon({
+    super.key,
+    required this.vehicleId,
+    required this.paintColor,
+    this.width = 48,
+    this.height = 24,
+    this.showHeadlightGlow = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: CustomPaint(
+        painter: _VehicleSilhouettePainter(
+          vehicleId: vehicleId,
+          paintColor: paintColor,
+          showHeadlightGlow: showHeadlightGlow,
+        ),
+      ),
+    );
+  }
+}
+
+class _VehicleSilhouettePainter extends CustomPainter {
+  final String vehicleId;
+  final Color paintColor;
+  final bool showHeadlightGlow;
+
+  _VehicleSilhouettePainter({
+    required this.vehicleId,
+    required this.paintColor,
+    required this.showHeadlightGlow,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Optional soft headlight beam cone extending slightly to the right
+    if (showHeadlightGlow) {
+      final beamPath = Path()
+        ..moveTo(w * 0.94, h * 0.48)
+        ..lineTo(w * 1.24, h * 0.30)
+        ..lineTo(w * 1.24, h * 0.80)
+        ..lineTo(w * 0.94, h * 0.66)
+        ..close();
+      final beamPaint = Paint()
+        ..shader = LinearGradient(
+          colors: [
+            AppTheme.halogenAmber.withValues(alpha: 0.42),
+            AppTheme.halogenAmber.withValues(alpha: 0.0),
+          ],
+        ).createShader(Rect.fromLTWH(w * 0.94, h * 0.28, w * 0.30, h * 0.54));
+      canvas.drawPath(beamPath, beamPaint);
+    }
+
+    final bodyPaint = Paint()
+      ..color = paintColor
+      ..style = PaintingStyle.fill;
+
+    final outlinePaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+
+    final windowPaint = Paint()
+      ..color = const Color(0xFF10151E)
+      ..style = PaintingStyle.fill;
+
+    final body = Path();
+    final window = Path();
+
+    switch (vehicleId) {
+      case 'suv':
+        body
+          ..moveTo(w * 0.07, h * 0.76)
+          ..lineTo(w * 0.07, h * 0.42)
+          ..lineTo(w * 0.14, h * 0.16)
+          ..lineTo(w * 0.62, h * 0.16)
+          ..lineTo(w * 0.74, h * 0.40)
+          ..lineTo(w * 0.94, h * 0.44)
+          ..lineTo(w * 0.96, h * 0.74)
+          ..lineTo(w * 0.07, h * 0.76)
+          ..close();
+        window
+          ..moveTo(w * 0.17, h * 0.40)
+          ..lineTo(w * 0.21, h * 0.22)
+          ..lineTo(w * 0.59, h * 0.22)
+          ..lineTo(w * 0.68, h * 0.40)
+          ..close();
+        break;
+
+      case 'pickup':
+        body
+          ..moveTo(w * 0.05, h * 0.74)
+          ..lineTo(w * 0.05, h * 0.44)
+          ..lineTo(w * 0.40, h * 0.44)
+          ..lineTo(w * 0.42, h * 0.16)
+          ..lineTo(w * 0.66, h * 0.16)
+          ..lineTo(w * 0.76, h * 0.42)
+          ..lineTo(w * 0.95, h * 0.45)
+          ..lineTo(w * 0.96, h * 0.74)
+          ..close();
+        window
+          ..moveTo(w * 0.46, h * 0.40)
+          ..lineTo(w * 0.47, h * 0.22)
+          ..lineTo(w * 0.64, h * 0.22)
+          ..lineTo(w * 0.71, h * 0.40)
+          ..close();
+        break;
+
+      case 'hatchback':
+        body
+          ..moveTo(w * 0.08, h * 0.76)
+          ..lineTo(w * 0.10, h * 0.44)
+          ..lineTo(w * 0.22, h * 0.20)
+          ..lineTo(w * 0.60, h * 0.20)
+          ..lineTo(w * 0.74, h * 0.42)
+          ..lineTo(w * 0.94, h * 0.48)
+          ..lineTo(w * 0.95, h * 0.76)
+          ..close();
+        window
+          ..moveTo(w * 0.20, h * 0.42)
+          ..lineTo(w * 0.27, h * 0.26)
+          ..lineTo(w * 0.57, h * 0.26)
+          ..lineTo(w * 0.67, h * 0.42)
+          ..close();
+        break;
+
+      case 'wagon':
+        body
+          ..moveTo(w * 0.06, h * 0.76)
+          ..lineTo(w * 0.07, h * 0.44)
+          ..lineTo(w * 0.12, h * 0.20)
+          ..lineTo(w * 0.62, h * 0.20)
+          ..lineTo(w * 0.74, h * 0.42)
+          ..lineTo(w * 0.95, h * 0.46)
+          ..lineTo(w * 0.96, h * 0.76)
+          ..close();
+        window
+          ..moveTo(w * 0.14, h * 0.41)
+          ..lineTo(w * 0.17, h * 0.25)
+          ..lineTo(w * 0.59, h * 0.25)
+          ..lineTo(w * 0.68, h * 0.41)
+          ..close();
+        break;
+
+      case 'muscle':
+        body
+          ..moveTo(w * 0.06, h * 0.76)
+          ..lineTo(w * 0.08, h * 0.46)
+          ..lineTo(w * 0.26, h * 0.40)
+          ..lineTo(w * 0.40, h * 0.24)
+          ..lineTo(w * 0.64, h * 0.24)
+          ..lineTo(w * 0.76, h * 0.42)
+          ..lineTo(w * 0.96, h * 0.48)
+          ..lineTo(w * 0.96, h * 0.76)
+          ..close();
+        window
+          ..moveTo(w * 0.34, h * 0.42)
+          ..lineTo(w * 0.43, h * 0.29)
+          ..lineTo(w * 0.61, h * 0.29)
+          ..lineTo(w * 0.70, h * 0.42)
+          ..close();
+        break;
+
+      case 'minivan':
+        body
+          ..moveTo(w * 0.07, h * 0.76)
+          ..lineTo(w * 0.08, h * 0.36)
+          ..lineTo(w * 0.14, h * 0.16)
+          ..lineTo(w * 0.68, h * 0.16)
+          ..lineTo(w * 0.84, h * 0.42)
+          ..lineTo(w * 0.95, h * 0.50)
+          ..lineTo(w * 0.95, h * 0.76)
+          ..close();
+        window
+          ..moveTo(w * 0.15, h * 0.40)
+          ..lineTo(w * 0.19, h * 0.22)
+          ..lineTo(w * 0.65, h * 0.22)
+          ..lineTo(w * 0.77, h * 0.40)
+          ..close();
+        break;
+
+      case 'sedan':
+      default:
+        body
+          ..moveTo(w * 0.06, h * 0.76)
+          ..lineTo(w * 0.08, h * 0.46)
+          ..lineTo(w * 0.22, h * 0.42)
+          ..lineTo(w * 0.32, h * 0.20)
+          ..lineTo(w * 0.62, h * 0.20)
+          ..lineTo(w * 0.74, h * 0.42)
+          ..lineTo(w * 0.94, h * 0.47)
+          ..lineTo(w * 0.95, h * 0.76)
+          ..close();
+        window
+          ..moveTo(w * 0.28, h * 0.41)
+          ..lineTo(w * 0.35, h * 0.25)
+          ..lineTo(w * 0.59, h * 0.25)
+          ..lineTo(w * 0.68, h * 0.41)
+          ..close();
+        break;
+    }
+
+    canvas.drawPath(body, bodyPaint);
+    canvas.drawPath(body, outlinePaint);
+    canvas.drawPath(window, windowPaint);
+
+    // Subtle headlight & taillight dots
+    canvas.drawCircle(
+      Offset(w * 0.92, h * 0.56),
+      h * 0.055,
+      Paint()..color = const Color(0xFFFDE68A),
+    );
+    canvas.drawCircle(
+      Offset(w * 0.09, h * 0.56),
+      h * 0.05,
+      Paint()..color = AppTheme.plateRed,
+    );
+
+    // Tires & alloy rims
+    final tirePaint = Paint()..color = const Color(0xFF0D0F12);
+    final rimPaint = Paint()..color = const Color(0xFFCBD5E1);
+    final wheelRadius = h * 0.19;
+    final wheelY = h * 0.78;
+    for (final wheelX in [w * 0.25, w * 0.76]) {
+      canvas.drawCircle(Offset(wheelX, wheelY), wheelRadius, tirePaint);
+      canvas.drawCircle(Offset(wheelX, wheelY), wheelRadius * 0.46, rimPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _VehicleSilhouettePainter oldDelegate) {
+    return oldDelegate.vehicleId != vehicleId ||
+        oldDelegate.paintColor != paintColor ||
+        oldDelegate.showHeadlightGlow != showHeadlightGlow;
+  }
+}
+
+/// Interactive "Highway Lane" progress track where the learner's chosen vector
+/// vehicle drives along a dashed-asphalt lane toward a green ROAD TEST sign.
+class HighwayProgressTrack extends StatelessWidget {
+  final double progress;
+  final String vehicleId;
+  final String vehicleColorHex;
+  final VoidCallback? onCustomizeTap;
+
+  const HighwayProgressTrack({
+    super.key,
+    required this.progress,
+    required this.vehicleId,
+    required this.vehicleColorHex,
+    this.onCustomizeTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final clamped = progress.clamp(0.0, 1.0);
+    final paintColor = parseVehicleColor(vehicleColorHex);
+
+    return GestureDetector(
+      onTap: onCustomizeTap,
+      child: Container(
+        height: 62,
+        decoration: BoxDecoration(
+          color: AppTheme.asphaltDeep,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppTheme.hairlineBorder),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(13),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              const vehicleWidth = 48.0;
+              const rightSignPadding = 58.0;
+              const leftPadding = 10.0;
+              final usableTravel = (constraints.maxWidth -
+                      leftPadding -
+                      rightSignPadding -
+                      vehicleWidth)
+                  .clamp(0.0, double.infinity);
+              final vehicleLeft = leftPadding + (usableTravel * clamped);
+
+              return Stack(
+                children: [
+                  // Road markings & green progress trail
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: _HighwayRoadPainter(
+                        progressEndX: vehicleLeft + (vehicleWidth * 0.5),
+                      ),
+                    ),
+                  ),
+
+                  // Miniature Interstate "ROAD TEST" finish sign
+                  Positioned(
+                    right: 8,
+                    top: 12,
+                    bottom: 12,
+                    child: Container(
+                      width: 44,
+                      decoration: BoxDecoration(
+                        color: AppTheme.interstateGreen,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          width: 1.2,
+                        ),
+                      ),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'ROAD',
+                            style: TextStyle(
+                              fontSize: 8,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              letterSpacing: 0.6,
+                              height: 1.05,
+                            ),
+                          ),
+                          Text(
+                            'TEST',
+                            style: TextStyle(
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              letterSpacing: 0.6,
+                              height: 1.05,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Animated vector vehicle driving along the lane
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 450),
+                    curve: Curves.easeOutCubic,
+                    left: vehicleLeft,
+                    top: 17,
+                    child: VectorVehicleIcon(
+                      vehicleId: vehicleId,
+                      paintColor: paintColor,
+                      width: vehicleWidth,
+                      height: 26,
+                      showHeadlightGlow: true,
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HighwayRoadPainter extends CustomPainter {
+  final double progressEndX;
+
+  _HighwayRoadPainter({required this.progressEndX});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Subtle green progress glow behind the vehicle
+    if (progressEndX > 0) {
+      final trailPaint = Paint()
+        ..shader = LinearGradient(
+          colors: [
+            AppTheme.interstateGreen.withValues(alpha: 0.08),
+            AppTheme.interstateGreen.withValues(alpha: 0.28),
+          ],
+        ).createShader(Rect.fromLTWH(0, 6, progressEndX, size.height - 12));
+      canvas.drawRect(
+          Rect.fromLTWH(0, 6, progressEndX, size.height - 12), trailPaint);
+    }
+
+    // Top and bottom shoulder stripes
+    final shoulderPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.16)
+      ..strokeWidth = 1.4;
+    canvas.drawLine(Offset(0, 7), Offset(size.width, 7), shoulderPaint);
+    canvas.drawLine(Offset(0, size.height - 7),
+        Offset(size.width, size.height - 7), shoulderPaint);
+
+    // Dashed yellow/amber center lane markings
+    final dashPaint = Paint()
+      ..color = AppTheme.halogenAmber.withValues(alpha: 0.45)
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+
+    const dashWidth = 12.0;
+    const dashGap = 10.0;
+    double x = 8;
+    final centerY = size.height / 2;
+    while (x < size.width - 56) {
+      canvas.drawLine(
+        Offset(x, centerY),
+        Offset((x + dashWidth).clamp(0, size.width - 56), centerY),
+        dashPaint,
+      );
+      x += dashWidth + dashGap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _HighwayRoadPainter oldDelegate) {
+    return oldDelegate.progressEndX != progressEndX;
+  }
+}
+
+/// Modal bottom sheet allowing the learner & supervisor to pick their
+/// vehicle silhouette and paint color for the Highway Lane progress track.
+Future<void> showVehicleGarageSheet({
+  required BuildContext context,
+  required String currentVehicleId,
+  required String currentColorHex,
+  required Future<void> Function(String vehicleId, String colorHex) onSave,
+}) async {
+  String selectedVehicle = currentVehicleId;
+  String selectedColor = currentColorHex;
+
+  await showModalBottomSheet(
+    context: context,
+    backgroundColor: AppTheme.cockpitSurface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+    ),
+    builder: (modalContext) {
+      return StatefulBuilder(
+        builder: (context, setModalState) {
+          final previewColor = parseVehicleColor(selectedColor);
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppTheme.hairlineBorder,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Customize Your Ride',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Choose the vehicle silhouette & paint color for your highway tracker.',
+                    style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                  ),
+                  const SizedBox(height: 16),
+                  HighwayProgressTrack(
+                    progress: 0.55,
+                    vehicleId: selectedVehicle,
+                    vehicleColorHex: selectedColor,
+                  ),
+                  const SizedBox(height: 18),
+                  const Text('VEHICLE STYLE', style: AppTheme.sectionLabelStyle),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: vehicleOptions.map((opt) {
+                      final isSelected = opt.id == selectedVehicle;
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () =>
+                            setModalState(() => selectedVehicle = opt.id),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? AppTheme.interstateGreen.withValues(alpha: 0.2)
+                                : AppTheme.cockpitElevated,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isSelected
+                                  ? AppTheme.interstateGreenBright
+                                  : AppTheme.hairlineBorder,
+                              width: isSelected ? 1.5 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              VectorVehicleIcon(
+                                vehicleId: opt.id,
+                                paintColor: previewColor,
+                                width: 34,
+                                height: 18,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                opt.label,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 18),
+                  const Text('PAINT COLOR', style: AppTheme.sectionLabelStyle),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: paintColorOptions.map((opt) {
+                      final isSelected = opt.hex.toUpperCase() ==
+                          selectedColor.toUpperCase();
+                      return GestureDetector(
+                        onTap: () =>
+                            setModalState(() => selectedColor = opt.hex),
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: opt.color,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isSelected
+                                  ? Colors.white
+                                  : Colors.white.withValues(alpha: 0.2),
+                              width: isSelected ? 3 : 1,
+                            ),
+                          ),
+                          child: isSelected
+                              ? const Icon(Icons.check,
+                                  size: 18, color: Colors.black87)
+                              : null,
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 22),
+                  ElevatedButton(
+                    onPressed: () async {
+                      await onSave(selectedVehicle, selectedColor);
+                      if (modalContext.mounted) Navigator.pop(modalContext);
+                    },
+                    child: const Text('Save Vehicle'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}

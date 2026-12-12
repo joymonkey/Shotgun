@@ -2,13 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/curriculum_provider.dart';
+import '../providers/settings_provider.dart';
 import '../data/curriculum_data.dart';
 import '../models/curriculum.dart';
+import '../theme/app_theme.dart';
 
 class CurriculumHubScreen extends StatefulWidget {
   final int initialTabIndex;
+  final bool embeddedInTab;
 
-  const CurriculumHubScreen({super.key, this.initialTabIndex = 0});
+  const CurriculumHubScreen({
+    super.key,
+    this.initialTabIndex = 0,
+    this.embeddedInTab = false,
+  });
 
   @override
   State<CurriculumHubScreen> createState() => _CurriculumHubScreenState();
@@ -22,9 +29,9 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 2,
+      length: 3,
       vsync: this,
-      initialIndex: widget.initialTabIndex,
+      initialIndex: widget.initialTabIndex.clamp(0, 2),
     );
   }
 
@@ -40,14 +47,17 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Curriculum & Skill Mastery'),
-        centerTitle: true,
+        automaticallyImplyLeading: !widget.embeddedInTab,
+        title: Text(widget.embeddedInTab ? 'Coach' : 'Curriculum & Skill Mastery'),
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: Theme.of(context).colorScheme.primary,
+          indicatorColor: AppTheme.interstateGreenBright,
+          labelColor: AppTheme.interstateGreenBright,
+          unselectedLabelColor: AppTheme.textSecondary,
           tabs: const [
-            Tab(text: 'Roadmap & Drills', icon: Icon(Icons.map_outlined)),
-            Tab(text: 'Skill Breakdown', icon: Icon(Icons.analytics_outlined)),
+            Tab(text: 'Roadmap', icon: Icon(Icons.map_outlined, size: 20)),
+            Tab(text: 'Skills', icon: Icon(Icons.analytics_outlined, size: 20)),
+            Tab(text: 'Parent Guide', icon: Icon(Icons.gavel_outlined, size: 20)),
           ],
         ),
       ),
@@ -56,6 +66,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
         children: [
           _buildRoadmapTab(context, curriculum),
           _buildBreakdownTab(context, curriculum),
+          _buildParentGuideTab(context),
         ],
       ),
     );
@@ -897,6 +908,241 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                 ),
               );
             }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ==========================================
+  // TAB 3: PARENT GUIDE & STATE RULES
+  // ==========================================
+  Widget _buildParentGuideTab(BuildContext context) {
+    final rules = context.watch<SettingsProvider>().activeStateRules;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        // State Licensing Summary Card
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.flag_outlined,
+                        color: AppTheme.interstateGreenBright, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${rules.stateName} (${rules.stateCode}) Requirements',
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _guideStatTile(
+                        'Total Required',
+                        rules.totalHoursRequired > 0
+                            ? '${rules.totalHoursRequired} hrs'
+                            : 'None',
+                        AppTheme.interstateGreenBright,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _guideStatTile(
+                        'Night Required',
+                        rules.nightHoursRequired > 0
+                            ? '${rules.nightHoursRequired} hrs'
+                            : 'Recommended',
+                        AppTheme.halogenAmber,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  rules.notes,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textSecondary,
+                    height: 1.4,
+                  ),
+                ),
+                if (rules.requiresParentCourse) ...[
+                  const SizedBox(height: 8),
+                  const Text(
+                    '• Parent / guardian orientation class required in this state.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: AppTheme.halogenAmber,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+                if (rules.hasWeatherRequirement) ...[
+                  const SizedBox(height: 6),
+                  const Text(
+                    '• Inclement weather practice required in this state.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: AppTheme.halogenAmber,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+
+        const Text('PASSENGER-SEAT COACHING PLAYBOOK',
+            style: AppTheme.sectionLabelStyle),
+        const SizedBox(height: 10),
+
+        _coachingTipCard(
+          icon: Icons.alt_route,
+          color: AppTheme.interstateGreenBright,
+          title: 'Use "Action + Location" Directions',
+          body:
+              'Give directions early and specifically: say "At the next stop sign, turn right" instead of "Turn right up here!"',
+        ),
+        const SizedBox(height: 10),
+        _coachingTipCard(
+          icon: Icons.pan_tool_outlined,
+          color: AppTheme.plateRed,
+          title: 'Agree on an Emergency Stop Word',
+          body:
+              'Before pulling out, agree on one non-negotiable stop word (e.g. "FREEZE" or "STOP NOW"). If you say it, the driver brakes immediately with zero debate.',
+        ),
+        const SizedBox(height: 10),
+        _coachingTipCard(
+          icon: Icons.forum_outlined,
+          color: AppTheme.halogenAmber,
+          title: 'Debrief Parked — Don\'t Lecture in Traffic',
+          body:
+              'While moving, keep feedback calm, short, and actionable. Save detailed reviews and rubric scoring for once the car is safely in Park.',
+        ),
+        const SizedBox(height: 10),
+        _coachingTipCard(
+          icon: Icons.visibility_outlined,
+          color: AppTheme.plateBlue,
+          title: 'Build 12–15 Second Visual Lead Time',
+          body:
+              'Ask your learner to call out hazards 1–2 blocks ahead (brake lights, opening doors, pedestrians, stale green lights) so they stop staring at the hood.',
+        ),
+        const SizedBox(height: 18),
+
+        // Non-Affiliation Disclaimer
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppTheme.cockpitSurface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppTheme.hairlineBorder),
+          ),
+          child: const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.info_outline, size: 18, color: AppTheme.textMuted),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Shotgun Learner Log is an independent coaching aid by JoyMonkey Labs and is not affiliated with any state RMV or DMV. It does not replace certified professional driver education. Always verify current rules with your state\'s official .gov agency.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+      ],
+    );
+  }
+
+  Widget _guideStatTile(String label, String value, Color accent) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.cockpitElevated,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppTheme.hairlineBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label,
+              style: const TextStyle(
+                  fontSize: 11, color: AppTheme.textSecondary)),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: AppTheme.tabularStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: accent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _coachingTipCard({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String body,
+  }) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 20, color: color),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                        fontSize: 14.5, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    body,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppTheme.textSecondary,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

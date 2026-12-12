@@ -3,8 +3,11 @@ import 'package:provider/provider.dart';
 import '../providers/active_drive_provider.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
+import '../providers/settings_provider.dart';
 import '../data/curriculum_data.dart';
 import '../models/curriculum.dart';
+import '../theme/app_theme.dart';
+import '../utils/time_utils.dart';
 import 'drive_summary_screen.dart';
 
 class ActiveDriveScreen extends StatefulWidget {
@@ -384,30 +387,75 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
   }
 
   Widget _buildTimerCard(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isCurrentlyNight = TimeUtils.isNightTime(
+      DateTime.now(),
+      settings.nightTimeStart,
+      settings.nightTimeEnd,
+    );
+
     return Card(
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 20.0),
+        padding: const EdgeInsets.symmetric(vertical: 18.0, horizontal: 18.0),
         child: Column(
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Icon(Icons.timer_outlined, size: 24, color: Colors.blueAccent),
-                const SizedBox(width: 8),
-                const Text(
-                  'DRIVE TIME',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                    color: Colors.white70,
+                const Row(
+                  children: [
+                    Icon(Icons.speed,
+                        size: 18, color: AppTheme.interstateGreenBright),
+                    SizedBox(width: 6),
+                    Text('DRIVE TIME', style: AppTheme.sectionLabelStyle),
+                  ],
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: (isCurrentlyNight
+                            ? AppTheme.halogenAmber
+                            : AppTheme.interstateGreen)
+                        .withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: (isCurrentlyNight
+                              ? AppTheme.halogenAmber
+                              : AppTheme.interstateGreenBright)
+                          .withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isCurrentlyNight
+                            ? Icons.nightlight_round
+                            : Icons.wb_sunny_outlined,
+                        size: 13,
+                        color: isCurrentlyNight
+                            ? AppTheme.halogenAmber
+                            : AppTheme.interstateGreenBright,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        isCurrentlyNight ? 'NIGHT' : 'DAY',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                          color: isCurrentlyNight
+                              ? AppTheme.halogenAmber
+                              : AppTheme.interstateGreenBright,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             Consumer<ActiveDriveProvider>(
               builder: (context, trackingProvider, child) {
                 final isPaused = trackingProvider.isPaused;
@@ -415,12 +463,13 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                   children: [
                     Text(
                       trackingProvider.formattedTime,
-                      style: TextStyle(
-                        fontSize: 48,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                        color: isPaused ? Colors.amberAccent : null,
+                      style: AppTheme.tabularStyle(
+                        fontSize: 54,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 2.0,
+                        color: isPaused
+                            ? AppTheme.halogenAmber
+                            : AppTheme.textPrimary,
                       ),
                     ),
                     if (isPaused)
@@ -429,35 +478,37 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                         child: Text(
                           'PAUSED',
                           style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
                             letterSpacing: 1.5,
-                            color: Colors.amberAccent,
+                            color: AppTheme.halogenAmber,
                           ),
                         ),
                       ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     Row(
                       children: [
                         Expanded(
                           child: OutlinedButton.icon(
-                            icon: Icon(isPaused ? Icons.play_arrow : Icons.pause),
+                            icon: Icon(
+                                isPaused ? Icons.play_arrow : Icons.pause),
                             label: Text(
                               isPaused ? 'RESUME' : 'PAUSE',
                               style: const TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.bold),
+                                  fontSize: 14.5, fontWeight: FontWeight.w800),
                             ),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor:
-                                  isPaused ? Colors.greenAccent : Colors.amberAccent,
+                              foregroundColor: isPaused
+                                  ? AppTheme.interstateGreenBright
+                                  : AppTheme.halogenAmber,
                               side: BorderSide(
                                 color: isPaused
-                                    ? Colors.greenAccent
-                                    : Colors.amberAccent,
+                                    ? AppTheme.interstateGreenBright
+                                    : AppTheme.halogenAmber,
                               ),
-                              minimumSize: const Size(0, 46),
+                              minimumSize: const Size(0, 48),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(24),
+                                borderRadius: BorderRadius.circular(14),
                               ),
                             ),
                             onPressed: () => trackingProvider.togglePause(),
@@ -466,18 +517,18 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: ElevatedButton.icon(
-                            icon: const Icon(Icons.stop),
+                            icon: const Icon(Icons.stop_rounded),
                             label: const Text(
                               'STOP DRIVE',
                               style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.bold),
+                                  fontSize: 14.5, fontWeight: FontWeight.w800),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.redAccent,
+                              backgroundColor: AppTheme.plateRed,
                               foregroundColor: Colors.white,
-                              minimumSize: const Size(0, 46),
+                              minimumSize: const Size(0, 48),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(24),
+                                borderRadius: BorderRadius.circular(14),
                               ),
                             ),
                             onPressed: () async {

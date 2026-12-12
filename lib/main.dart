@@ -6,7 +6,7 @@ import 'providers/drive_hours_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/active_drive_provider.dart';
 import 'providers/curriculum_provider.dart';
-import 'screens/home_screen.dart';
+import 'screens/main_shell_screen.dart';
 import 'screens/onboarding_screen.dart';
 
 void main() {
@@ -71,7 +71,7 @@ class _RootWrapperState extends State<RootWrapper> {
           });
         }
 
-        return const HomeScreen();
+        return const MainShellScreen();
       },
     );
   }
