@@ -109,5 +109,5 @@ flutter_launcher_icons:
   image_path: "assets/icon/icon_legacy.png"
   
   # Adaptive Icon Settings
-  adaptive_icon_background: "assets/icon/background.png"
+  adaptive_icon_background: "#101216"
   adaptive_icon_foreground: "assets/icon/foreground.png"
