@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../models/learner_profile.dart';
 import '../theme/app_theme.dart';
 
@@ -8,12 +7,14 @@ import '../theme/app_theme.dart';
 class LicensePlateHeader extends StatelessWidget {
   final LearnerProfile learner;
   final String stateCode;
+  final String stateName;
   final VoidCallback? onCustomizeVehicle;
 
   const LicensePlateHeader({
     super.key,
     required this.learner,
     required this.stateCode,
+    required this.stateName,
     this.onCustomizeVehicle,
   });
 
@@ -113,12 +114,11 @@ class LicensePlateHeader extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      learner.learnerCode,
-                      style: AppTheme.tabularStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.textMuted,
-                        letterSpacing: 0.8,
+                      '$stateName Learner',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppTheme.textSecondary,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     if (countdown != null)
@@ -147,14 +147,6 @@ class LicensePlateHeader extends StatelessWidget {
                                 ? AppTheme.interstateGreenBright
                                 : AppTheme.halogenAmber,
                           ),
-                        ),
-                      )
-                    else if (learner.permitIssueDate != null)
-                      Text(
-                        'Permit: ${DateFormat.yMMMd().format(learner.permitIssueDate!)}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppTheme.textSecondary,
                         ),
                       ),
                   ],

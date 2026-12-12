@@ -12,7 +12,9 @@ import '../services/pdf_export_service.dart';
 import '../services/shotgun_backup_service.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  final bool embeddedInTab;
+
+  const SettingsScreen({super.key, this.embeddedInTab = false});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -468,7 +470,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(
+        automaticallyImplyLeading: !widget.embeddedInTab,
+        title: const Text('Settings'),
+      ),
       body: Consumer2<DriveHoursProvider, SettingsProvider>(
         builder: (context, driveProvider, settingsProvider, _) {
           return ListView(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'home_screen.dart';
 import 'drive_log_list_screen.dart';
 import 'curriculum_hub_screen.dart';
+import 'settings_screen.dart';
 
 class MainShellScreen extends StatefulWidget {
   final int initialTabIndex;
@@ -33,6 +34,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
       HomeScreen(onSwitchTab: _selectTab),
       const DriveLogListScreen(embeddedInTab: true),
       const CurriculumHubScreen(embeddedInTab: true),
+      const SettingsScreen(embeddedInTab: true),
     ];
 
     return Scaffold(
@@ -64,6 +66,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
               icon: Icon(Icons.school_outlined),
               selectedIcon: Icon(Icons.school),
               label: 'Coach',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings),
+              label: 'Settings',
             ),
           ],
         ),

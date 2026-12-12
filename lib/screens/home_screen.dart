@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import '../config/app_config.dart';
 import '../config/road_type_options.dart';
 import '../config/state_rules.dart';
 import '../data/curriculum_data.dart';
@@ -22,7 +21,6 @@ import 'curriculum_hub_screen.dart';
 import 'drive_log_detail_screen.dart';
 import 'drive_log_list_screen.dart';
 import 'manual_add_log_screen.dart';
-import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final ValueChanged<int>? onSwitchTab;
@@ -55,63 +53,26 @@ class HomeScreen extends StatelessWidget {
     final logs = provider.logs;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            Text(AppConfig.shortName.toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.4,
-                )),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-              decoration: BoxDecoration(
-                color: AppTheme.cockpitElevated,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppTheme.hairlineBorder),
-              ),
-              child: const Text(
-                'OFFLINE',
-                style: TextStyle(
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.0,
-                  color: AppTheme.interstateGreenBright,
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Settings',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SettingsScreen()),
-              );
-            },
-          ),
-        ],
-      ),
-      body: learner == null
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(18, 6, 18, 28),
-              children: [
-                if (activeDrive.isTracking) ...[
-                  _buildActiveDriveBanner(context, activeDrive, provider, learner),
-                  const SizedBox(height: 12),
-                ],
+      body: SafeArea(
+        child: learner == null
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
+                children: [
+                  if (activeDrive.isTracking) ...[
+                    _buildActiveDriveBanner(
+                        context, activeDrive, provider, learner),
+                    const SizedBox(height: 12),
+                  ],
 
-                // License-Plate Learner Header
-                LicensePlateHeader(
-                  learner: learner,
-                  stateCode: rules.stateCode,
-                  onCustomizeVehicle: () => _openVehicleGarage(context, learner),
-                ),
+                  // License-Plate Learner Header
+                  LicensePlateHeader(
+                    learner: learner,
+                    stateCode: rules.stateCode,
+                    stateName: rules.stateName,
+                    onCustomizeVehicle: () =>
+                        _openVehicleGarage(context, learner),
+                  ),
                 const SizedBox(height: 14),
 
                 // Hero Progress & Highway Lane Card
@@ -238,8 +199,9 @@ class HomeScreen extends StatelessWidget {
                           child: _buildRecentLogCard(context, log),
                         ),
                       ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 
@@ -406,14 +368,6 @@ class HomeScreen extends StatelessWidget {
               vehicleId: learner.vehicleIconId,
               vehicleColorHex: learner.vehicleColorHex,
               onCustomizeTap: () => _openVehicleGarage(context, learner),
-            ),
-            const SizedBox(height: 6),
-            const Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                'Tap highway to customize vehicle',
-                style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
-              ),
             ),
 
             const SizedBox(height: 14),
