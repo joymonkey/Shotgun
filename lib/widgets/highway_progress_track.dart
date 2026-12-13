@@ -324,18 +324,18 @@ class HighwayProgressTrack extends StatelessWidget {
     return GestureDetector(
       onTap: onCustomizeTap,
       child: Container(
-        height: 62,
+        height: 52,
         decoration: BoxDecoration(
           color: AppTheme.asphaltDeep,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppTheme.hairlineBorder),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(11),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              const vehicleWidth = 48.0;
-              const rightSignPadding = 58.0;
+              const vehicleWidth = 46.0;
+              const rightSignPadding = 56.0;
               const leftPadding = 10.0;
               final usableTravel = (constraints.maxWidth -
                       leftPadding -
@@ -358,16 +358,16 @@ class HighwayProgressTrack extends StatelessWidget {
                   // Miniature Interstate "ROAD TEST" finish sign
                   Positioned(
                     right: 8,
-                    top: 12,
-                    bottom: 12,
+                    top: 8,
+                    bottom: 8,
                     child: Container(
-                      width: 44,
+                      width: 42,
                       decoration: BoxDecoration(
                         color: AppTheme.interstateGreen,
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.85),
-                          width: 1.2,
+                          width: 1.1,
                         ),
                       ),
                       child: const Column(
@@ -376,20 +376,20 @@ class HighwayProgressTrack extends StatelessWidget {
                           Text(
                             'ROAD',
                             style: TextStyle(
-                              fontSize: 8,
+                              fontSize: 7.5,
                               fontWeight: FontWeight.w800,
                               color: Colors.white,
-                              letterSpacing: 0.6,
+                              letterSpacing: 0.5,
                               height: 1.05,
                             ),
                           ),
                           Text(
                             'TEST',
                             style: TextStyle(
-                              fontSize: 8.5,
+                              fontSize: 8,
                               fontWeight: FontWeight.w900,
                               color: Colors.white,
-                              letterSpacing: 0.6,
+                              letterSpacing: 0.5,
                               height: 1.05,
                             ),
                           ),
@@ -403,12 +403,12 @@ class HighwayProgressTrack extends StatelessWidget {
                     duration: const Duration(milliseconds: 450),
                     curve: Curves.easeOutCubic,
                     left: vehicleLeft,
-                    top: 17,
+                    top: 13,
                     child: VectorVehicleIcon(
                       vehicleId: vehicleId,
                       paintColor: paintColor,
                       width: vehicleWidth,
-                      height: 26,
+                      height: 24,
                       showHeadlightGlow: true,
                     ),
                   ),

@@ -57,12 +57,12 @@ class HomeScreen extends StatelessWidget {
         child: learner == null
             ? const Center(child: CircularProgressIndicator())
             : ListView(
-                padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
                 children: [
                   if (activeDrive.isTracking) ...[
                     _buildActiveDriveBanner(
                         context, activeDrive, provider, learner),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                   ],
 
                   // License-Plate Learner Header
@@ -73,7 +73,7 @@ class HomeScreen extends StatelessWidget {
                     onCustomizeVehicle: () =>
                         _openVehicleGarage(context, learner),
                   ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
 
                 // Hero Progress & Highway Lane Card
                 _buildHeroProgressCard(
@@ -83,7 +83,7 @@ class HomeScreen extends StatelessWidget {
                   rules,
                   learner,
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
 
                 // Primary Cockpit Action Row
                 Row(
@@ -109,16 +109,16 @@ class HomeScreen extends StatelessWidget {
                           foregroundColor: activeDrive.isTracking
                               ? AppTheme.asphaltDeep
                               : Colors.white,
-                          minimumSize: const Size(0, 56),
+                          minimumSize: const Size(0, 48),
                         ),
                         icon: Icon(
                           activeDrive.isTracking ? Icons.timer : Icons.play_arrow_rounded,
-                          size: 26,
+                          size: 24,
                         ),
                         label: Text(
                           activeDrive.isTracking ? 'RESUME DRIVE' : 'START DRIVE',
                           style: const TextStyle(
-                            fontSize: 15.5,
+                            fontSize: 15,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.6,
                           ),
@@ -142,20 +142,20 @@ class HomeScreen extends StatelessWidget {
                           }
                         },
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 56),
+                          minimumSize: const Size(0, 48),
                           backgroundColor: AppTheme.cockpitSurface,
                         ),
-                        icon: const Icon(Icons.edit_calendar_outlined, size: 19),
+                        icon: const Icon(Icons.edit_calendar_outlined, size: 18),
                         label: const Text('Log Past'),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
 
                 // "Up Next in Coaching" Card
                 _buildUpNextCoachingCard(context, curriculum),
-                const SizedBox(height: 20),
+                const SizedBox(height: 14),
 
                 // Recent Drives Header
                 Row(
@@ -297,54 +297,48 @@ class HomeScreen extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18.0),
+        padding: const EdgeInsets.all(13.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('SUPERVISED HOURS',
-                          style: AppTheme.sectionLabelStyle),
-                      const SizedBox(height: 4),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
-                            totalHoursCurrent.toStringAsFixed(1),
-                            style: AppTheme.tabularStyle(
-                              fontSize: 34,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            totalHoursReq > 0
-                                ? '/ $totalHoursReq hrs'
-                                : 'hrs logged',
-                            style: const TextStyle(
-                              fontSize: 15,
-                              color: AppTheme.textSecondary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+                const Text('SUPERVISED HOURS',
+                    style: AppTheme.sectionLabelStyle),
+                const Spacer(),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      totalHoursCurrent.toStringAsFixed(1),
+                      style: AppTheme.tabularStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.textPrimary,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      totalHoursReq > 0
+                          ? '/ $totalHoursReq hrs'
+                          : 'hrs logged',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
+                const SizedBox(width: 8),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: AppTheme.interstateGreen.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color: AppTheme.interstateGreen.withValues(alpha: 0.45),
                     ),
@@ -352,7 +346,7 @@ class HomeScreen extends StatelessWidget {
                   child: Text(
                     '${(totalProgress * 100).round()}%',
                     style: AppTheme.tabularStyle(
-                      fontSize: 14,
+                      fontSize: 12,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.interstateGreenBright,
                     ),
@@ -360,7 +354,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
 
             // Custom Vector Highway Lane Progress Track
             HighwayProgressTrack(
@@ -370,26 +364,24 @@ class HomeScreen extends StatelessWidget {
               onCustomizeTap: () => _openVehicleGarage(context, learner),
             ),
 
-            const SizedBox(height: 14),
-            const Divider(),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
 
-            // Dual Cockpit Sub-Gauges: Night Hours & Skills Mastery
+            // Compact Dual Cockpit Sub-Gauges: Night Hours & Skills Mastery
             Row(
               children: [
                 Expanded(
                   child: _buildSubGauge(
                     icon: Icons.nightlight_round,
                     iconColor: AppTheme.halogenAmber,
-                    label: 'Night Hours',
+                    label: 'Night',
                     valueText: nightHoursReq > 0
-                        ? '${nightHoursCurrent.toStringAsFixed(1)} / $nightHoursReq h'
-                        : '${nightHoursCurrent.toStringAsFixed(1)} h',
+                        ? '${nightHoursCurrent.toStringAsFixed(1)}/${nightHoursReq}h'
+                        : '${nightHoursCurrent.toStringAsFixed(1)}h',
                     progress: nightProgress,
                     barColor: AppTheme.halogenAmber,
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 10),
                 Expanded(
                   child: _buildSubGauge(
                     icon: Icons.emoji_events_outlined,
@@ -417,10 +409,10 @@ class HomeScreen extends StatelessWidget {
     required Color barColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: AppTheme.cockpitElevated,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppTheme.hairlineBorder),
       ),
       child: Column(
@@ -428,36 +420,36 @@ class HomeScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 15, color: iconColor),
-              const SizedBox(width: 5),
+              Icon(icon, size: 13.5, color: iconColor),
+              const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   label,
                   style: const TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 11,
                     color: AppTheme.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 4),
+              Text(
+                valueText,
+                style: AppTheme.tabularStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(
-            valueText,
-            style: AppTheme.tabularStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
               value: progress.clamp(0.0, 1.0),
-              minHeight: 5,
+              minHeight: 4,
               backgroundColor: AppTheme.asphaltDeep,
               color: barColor,
             ),
@@ -486,10 +478,10 @@ class HomeScreen extends StatelessWidget {
         }
       },
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
         decoration: BoxDecoration(
           color: AppTheme.cockpitSurface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: AppTheme.halogenAmber.withValues(alpha: 0.35),
           ),
@@ -500,40 +492,42 @@ class HomeScreen extends StatelessWidget {
             Row(
               children: [
                 const Icon(Icons.lightbulb_outline,
-                    size: 16, color: AppTheme.halogenAmber),
-                const SizedBox(width: 6),
+                    size: 15, color: AppTheme.halogenAmber),
+                const SizedBox(width: 5),
                 Text(
                   'UP NEXT • PHASE ${phase.phaseNumber}',
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
+                    letterSpacing: 1.0,
                     color: AppTheme.halogenAmber,
                   ),
                 ),
                 const Spacer(),
                 const Icon(Icons.arrow_forward_ios,
-                    size: 13, color: AppTheme.textMuted),
+                    size: 12, color: AppTheme.textMuted),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
               'Lesson ${lesson.lessonNumber}: ${lesson.title}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 15,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.textPrimary,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
               lesson.parentCoachingCue,
-              maxLines: 2,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 12.5,
+                fontSize: 12,
                 color: AppTheme.textSecondary,
-                height: 1.35,
+                height: 1.3,
               ),
             ),
           ],
