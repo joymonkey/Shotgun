@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../config/state_plate_styles.dart';
 import '../models/learner_profile.dart';
 import '../theme/app_theme.dart';
 
@@ -34,6 +35,7 @@ class LicensePlateHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final countdown = _permitCountdownLabel();
     final isHoldMet = countdown == '6-Mo Hold Met';
+    final plateStyle = getStatePlateStyle(stateCode);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -44,52 +46,65 @@ class LicensePlateHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Mini embossed license plate badge (State + '99-style corner tag)
+          // State-authentic mini embossed license plate badge
           Container(
-            width: 54,
+            width: 56,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F3F5),
+              color: plateStyle.backgroundColor,
               borderRadius: BorderRadius.circular(7),
-              border: Border.all(color: Colors.black54, width: 1.2),
+              border: Border.all(color: plateStyle.borderColor, width: 1.2),
             ),
-            child: Stack(
-              children: [
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      stateCode,
-                      style: AppTheme.tabularStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: AppTheme.plateRed,
-                        letterSpacing: 1.0,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(5.8),
+              child: Stack(
+                children: [
+                  if (plateStyle.topBandColor != null)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: 8,
+                      child: Container(color: plateStyle.topBandColor),
+                    ),
+                  Center(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        top: plateStyle.topBandColor != null ? 6 : 3,
+                      ),
+                      child: Text(
+                        stateCode,
+                        style: AppTheme.tabularStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          color: plateStyle.textColor,
+                          letterSpacing: 1.0,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  top: 2,
-                  right: 3,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 3, vertical: 0.5),
-                    decoration: BoxDecoration(
-                      color: AppTheme.halogenAmber,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                    child: const Text(
-                      'LP',
-                      style: TextStyle(
-                        fontSize: 6.5,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.black,
+                  Positioned(
+                    top: 2,
+                    right: 3,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 3, vertical: 0.5),
+                      decoration: BoxDecoration(
+                        color: plateStyle.stickerColor,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                      child: Text(
+                        'LP',
+                        style: TextStyle(
+                          fontSize: 6.5,
+                          fontWeight: FontWeight.w900,
+                          color: plateStyle.stickerTextColor,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(width: 12),
