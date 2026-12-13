@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+
 import '../config/road_type_options.dart';
 import '../config/state_rules.dart';
 import '../data/curriculum_data.dart';
@@ -26,6 +27,17 @@ class HomeScreen extends StatelessWidget {
   final ValueChanged<int>? onSwitchTab;
 
   const HomeScreen({super.key, this.onSwitchTab});
+
+  void _openCoachSection(BuildContext context) {
+    if (onSwitchTab != null) {
+      onSwitchTab!(2);
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const CurriculumHubScreen()),
+      );
+    }
+  }
 
   void _openVehicleGarage(BuildContext context, LearnerProfile learner) {
     final provider = context.read<DriveHoursProvider>();
@@ -61,7 +73,11 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   if (activeDrive.isTracking) ...[
                     _buildActiveDriveBanner(
-                        context, activeDrive, provider, learner),
+                      context,
+                      activeDrive,
+                      provider,
+                      learner,
+                    ),
                     const SizedBox(height: 10),
                   ],
 
@@ -73,132 +89,150 @@ class HomeScreen extends StatelessWidget {
                     onCustomizeVehicle: () =>
                         _openVehicleGarage(context, learner),
                   ),
-                const SizedBox(height: 10),
+                  const SizedBox(height: 10),
 
-                // Hero Progress & Highway Lane Card
-                _buildHeroProgressCard(
-                  context,
-                  provider,
-                  curriculum,
-                  rules,
-                  learner,
-                ),
-                const SizedBox(height: 10),
+                  // Hero Progress & Highway Lane Card
+                  _buildHeroProgressCard(
+                    context,
+                    provider,
+                    curriculum,
+                    rules,
+                    learner,
+                  ),
+                  const SizedBox(height: 10),
 
-                // Primary Cockpit Action Row
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: ElevatedButton.icon(
-                        onPressed: () async {
-                          await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ActiveDriveScreen(),
+                  // Primary Cockpit Action Row
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: ElevatedButton.icon(
+                          onPressed: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ActiveDriveScreen(),
+                              ),
+                            );
+                            if (context.mounted) {
+                              provider.loadLearnerAndLogs(learner.learnerId);
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: activeDrive.isTracking
+                                ? AppTheme.halogenAmber
+                                : AppTheme.interstateGreen,
+                            foregroundColor: activeDrive.isTracking
+                                ? AppTheme.asphaltDeep
+                                : Colors.white,
+                            minimumSize: const Size(0, 48),
+                          ),
+                          icon: Icon(
+                            activeDrive.isTracking
+                                ? Icons.timer
+                                : Icons.play_arrow_rounded,
+                            size: 24,
+                          ),
+                          label: Text(
+                            activeDrive.isTracking
+                                ? 'RESUME DRIVE'
+                                : 'START DRIVE',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
                             ),
-                          );
-                          if (context.mounted) {
-                            provider.loadLearnerAndLogs(learner.learnerId);
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: activeDrive.isTracking
-                              ? AppTheme.halogenAmber
-                              : AppTheme.interstateGreen,
-                          foregroundColor: activeDrive.isTracking
-                              ? AppTheme.asphaltDeep
-                              : Colors.white,
-                          minimumSize: const Size(0, 48),
-                        ),
-                        icon: Icon(
-                          activeDrive.isTracking ? Icons.timer : Icons.play_arrow_rounded,
-                          size: 24,
-                        ),
-                        label: Text(
-                          activeDrive.isTracking ? 'RESUME DRIVE' : 'START DRIVE',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.6,
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      flex: 2,
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ManualAddLogScreen(
-                                  learnerId: learner.learnerId),
-                            ),
-                          );
-                          if (context.mounted) {
-                            provider.loadLearnerAndLogs(learner.learnerId);
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ManualAddLogScreen(
+                                  learnerId: learner.learnerId,
+                                ),
+                              ),
+                            );
+                            if (context.mounted) {
+                              provider.loadLearnerAndLogs(learner.learnerId);
+                            }
+                          },
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 48),
+                            backgroundColor: AppTheme.cockpitSurface,
+                          ),
+                          icon: const Icon(
+                            Icons.edit_calendar_outlined,
+                            size: 18,
+                          ),
+                          label: const Text('Log Past'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // "Up Next in Coaching" Card
+                  _buildUpNextCoachingCard(context, curriculum),
+                  const SizedBox(height: 14),
+
+                  // Recent Drives Header
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'RECENT DRIVES',
+                        style: AppTheme.sectionLabelStyle,
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          if (onSwitchTab != null) {
+                            onSwitchTab!(1);
+                          } else {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const DriveLogListScreen(),
+                              ),
+                            );
                           }
                         },
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 48),
-                          backgroundColor: AppTheme.cockpitSurface,
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppTheme.interstateGreenBright,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        icon: const Icon(Icons.edit_calendar_outlined, size: 18),
-                        label: const Text('Log Past'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                // "Up Next in Coaching" Card
-                _buildUpNextCoachingCard(context, curriculum),
-                const SizedBox(height: 14),
-
-                // Recent Drives Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('RECENT DRIVES', style: AppTheme.sectionLabelStyle),
-                    TextButton(
-                      onPressed: () {
-                        if (onSwitchTab != null) {
-                          onSwitchTab!(1);
-                        } else {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const DriveLogListScreen()),
-                          );
-                        }
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppTheme.interstateGreenBright,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        logs.isEmpty ? 'Open Logbook' : 'View All (${logs.length})',
-                        style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-
-                if (logs.isEmpty)
-                  _buildEmptyLogsCard()
-                else
-                  ...logs.take(3).map(
-                        (log) => Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: _buildRecentLogCard(context, log),
+                        child: Text(
+                          logs.isEmpty
+                              ? 'Open Logbook'
+                              : 'View All (${logs.length})',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+
+                  if (logs.isEmpty)
+                    _buildEmptyLogsCard()
+                  else
+                    ...logs
+                        .take(3)
+                        .map(
+                          (log) => Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: _buildRecentLogCard(context, log),
+                          ),
+                        ),
                 ],
               ),
       ),
@@ -290,7 +324,9 @@ class HomeScreen extends StatelessWidget {
         : 1.0;
     final nightProgress = nightHoursReq > 0
         ? (provider.totalNightMinutes / (nightHoursReq * 60)).clamp(0.0, 1.0)
-        : (nightHoursCurrent > 0 ? (nightHoursCurrent / 6.0).clamp(0.0, 1.0) : 0.0);
+        : (nightHoursCurrent > 0
+              ? (nightHoursCurrent / 6.0).clamp(0.0, 1.0)
+              : 0.0);
 
     final curriculumProgress = curriculum.getOverallProgress();
     final badgeCount = curriculum.badges.length;
@@ -304,8 +340,10 @@ class HomeScreen extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Text('SUPERVISED HOURS',
-                    style: AppTheme.sectionLabelStyle),
+                const Text(
+                  'SUPERVISED HOURS',
+                  style: AppTheme.sectionLabelStyle,
+                ),
                 const Spacer(),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -321,9 +359,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      totalHoursReq > 0
-                          ? '/ $totalHoursReq hrs'
-                          : 'hrs logged',
+                      totalHoursReq > 0 ? '/ $totalHoursReq hrs' : 'hrs logged',
                       style: const TextStyle(
                         fontSize: 13,
                         color: AppTheme.textSecondary,
@@ -334,8 +370,10 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppTheme.interstateGreen.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(8),
@@ -390,6 +428,7 @@ class HomeScreen extends StatelessWidget {
                     valueText: '${(curriculumProgress * 100).round()}%',
                     progress: curriculumProgress,
                     barColor: AppTheme.interstateGreenBright,
+                    onTap: () => _openCoachSection(context),
                   ),
                 ),
               ],
@@ -407,11 +446,12 @@ class HomeScreen extends StatelessWidget {
     required String valueText,
     required double progress,
     required Color barColor,
+    VoidCallback? onTap,
   }) {
-    return Container(
+    final content = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.cockpitElevated,
+        color: onTap == null ? AppTheme.cockpitElevated : null,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppTheme.hairlineBorder),
       ),
@@ -457,26 +497,31 @@ class HomeScreen extends StatelessWidget {
         ],
       ),
     );
+
+    if (onTap == null) return content;
+
+    return Material(
+      color: AppTheme.cockpitElevated,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: content,
+      ),
+    );
   }
 
   Widget _buildUpNextCoachingCard(
-      BuildContext context, CurriculumProvider curriculum) {
+    BuildContext context,
+    CurriculumProvider curriculum,
+  ) {
     final phase = curriculum.activeFocusPhase;
     final lesson = curriculum.activeFocusLesson;
     if (phase == null || lesson == null) return const SizedBox.shrink();
 
     return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: () {
-        if (onSwitchTab != null) {
-          onSwitchTab!(2);
-        } else {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const CurriculumHubScreen()),
-          );
-        }
-      },
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => _openCoachSection(context),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
         decoration: BoxDecoration(
@@ -491,8 +536,11 @@ class HomeScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.lightbulb_outline,
-                    size: 15, color: AppTheme.halogenAmber),
+                const Icon(
+                  Icons.lightbulb_outline,
+                  size: 15,
+                  color: AppTheme.halogenAmber,
+                ),
                 const SizedBox(width: 5),
                 Text(
                   'UP NEXT • PHASE ${phase.phaseNumber}',
@@ -504,8 +552,11 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                const Icon(Icons.arrow_forward_ios,
-                    size: 12, color: AppTheme.textMuted),
+                const Icon(
+                  Icons.arrow_forward_ios,
+                  size: 12,
+                  color: AppTheme.textMuted,
+                ),
               ],
             ),
             const SizedBox(height: 4),
@@ -517,17 +568,6 @@ class HomeScreen extends StatelessWidget {
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              lesson.parentCoachingCue,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppTheme.textSecondary,
-                height: 1.3,
               ),
             ),
           ],
@@ -579,9 +619,9 @@ class HomeScreen extends StatelessWidget {
           if (context.mounted) {
             final learner = context.read<DriveHoursProvider>().currentLearner;
             if (learner != null) {
-              context
-                  .read<DriveHoursProvider>()
-                  .loadLearnerAndLogs(learner.learnerId);
+              context.read<DriveHoursProvider>().loadLearnerAndLogs(
+                learner.learnerId,
+              );
             }
           }
         },
@@ -670,7 +710,9 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                     FutureBuilder<List<TaskEvaluation>>(
-                      future: DatabaseHelper().getEvaluationsForDrive(log.logId),
+                      future: DatabaseHelper().getEvaluationsForDrive(
+                        log.logId,
+                      ),
                       builder: (context, snapshot) {
                         if (!snapshot.hasData || snapshot.data!.isEmpty) {
                           return const SizedBox.shrink();
@@ -678,8 +720,12 @@ class HomeScreen extends StatelessWidget {
                         final evals = snapshot.data!;
                         final Map<String, List<TaskEvaluation>> byLesson = {};
                         for (final e in evals) {
-                          final lesson = CurriculumData.getLessonForTask(e.taskId);
-                          byLesson.putIfAbsent(lesson?.id ?? 'other', () => []).add(e);
+                          final lesson = CurriculumData.getLessonForTask(
+                            e.taskId,
+                          );
+                          byLesson
+                              .putIfAbsent(lesson?.id ?? 'other', () => [])
+                              .add(e);
                         }
                         return Padding(
                           padding: const EdgeInsets.only(top: 6),
@@ -687,7 +733,9 @@ class HomeScreen extends StatelessWidget {
                             spacing: 6,
                             runSpacing: 4,
                             children: byLesson.entries.map((entry) {
-                              final lesson = CurriculumData.getLessonById(entry.key);
+                              final lesson = CurriculumData.getLessonById(
+                                entry.key,
+                              );
                               final label = lesson != null
                                   ? '${lesson.lessonNumber} ${lesson.displayShortTitle}'
                                   : 'Skills';
@@ -701,10 +749,12 @@ class HomeScreen extends StatelessWidget {
                                       color: AppTheme.textSecondary,
                                     ),
                                   ),
-                                  ...entry.value.map((e) => Padding(
-                                        padding: const EdgeInsets.only(right: 3),
-                                        child: _buildSkillDot(e.rating),
-                                      )),
+                                  ...entry.value.map(
+                                    (e) => Padding(
+                                      padding: const EdgeInsets.only(right: 3),
+                                      child: _buildSkillDot(e.rating),
+                                    ),
+                                  ),
                                 ],
                               );
                             }).toList(),
@@ -716,7 +766,11 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              const Icon(Icons.chevron_right, color: AppTheme.textMuted, size: 20),
+              const Icon(
+                Icons.chevron_right,
+                color: AppTheme.textMuted,
+                size: 20,
+              ),
             ],
           ),
         ),

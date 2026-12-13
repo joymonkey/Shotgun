@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../providers/curriculum_provider.dart';
 import '../providers/settings_provider.dart';
+import '../providers/drive_hours_provider.dart';
+import '../widgets/license_roadmap_card.dart';
 import '../data/curriculum_data.dart';
 import '../models/curriculum.dart';
 import '../theme/app_theme.dart';
@@ -49,7 +52,9 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !widget.embeddedInTab,
-        title: Text(widget.embeddedInTab ? 'Coach' : 'Curriculum & Skill Mastery'),
+        title: Text(
+          widget.embeddedInTab ? 'Coach' : 'Curriculum & Skill Mastery',
+        ),
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: AppTheme.interstateGreenBright,
@@ -58,7 +63,10 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           tabs: const [
             Tab(text: 'Roadmap', icon: Icon(Icons.map_outlined, size: 20)),
             Tab(text: 'Skills', icon: Icon(Icons.analytics_outlined, size: 20)),
-            Tab(text: 'Parent Guide', icon: Icon(Icons.gavel_outlined, size: 20)),
+            Tab(
+              text: 'Parent Guide',
+              icon: Icon(Icons.gavel_outlined, size: 20),
+            ),
           ],
         ),
       ),
@@ -76,8 +84,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
   // ==========================================
   // TAB 1: ROADMAP & DRILLS
   // ==========================================
-  Widget _buildRoadmapTab(
-      BuildContext context, CurriculumProvider curriculum) {
+  Widget _buildRoadmapTab(BuildContext context, CurriculumProvider curriculum) {
     final overallProgress = curriculum.getOverallProgress();
     final masteredCount = curriculum.getMasteredTaskCount();
     final totalCount = curriculum.getTotalTaskCount();
@@ -89,7 +96,11 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
         children: [
           // Overall Mastery Gauge Card
           _buildOverallProgressCard(
-              context, overallProgress, masteredCount, totalCount),
+            context,
+            overallProgress,
+            masteredCount,
+            totalCount,
+          ),
           const SizedBox(height: 20),
 
           // Badges Shelf
@@ -144,7 +155,9 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                 Text(
                   '${(progress * 100).toInt()}%',
                   style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.bold),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -155,14 +168,12 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                 children: [
                   const Text(
                     'Overall Curriculum Mastery',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     '$masteredCount of $totalCount micro-skills mastered (Level 3)',
-                    style: TextStyle(
-                        fontSize: 13, color: Colors.grey.shade400),
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade400),
                   ),
                   const SizedBox(height: 4),
                   const Text(
@@ -179,7 +190,9 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
   }
 
   Widget _buildBadgesShelf(
-      BuildContext context, CurriculumProvider curriculum) {
+    BuildContext context,
+    CurriculumProvider curriculum,
+  ) {
     final earnedCount = curriculum.badges.length;
 
     return Column(
@@ -294,8 +307,11 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
               ? Colors.amberAccent.withValues(alpha: 0.2)
               : Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
           child: hasBadge
-              ? const Icon(Icons.emoji_events,
-                  color: Colors.amberAccent, size: 20)
+              ? const Icon(
+                  Icons.emoji_events,
+                  color: Colors.amberAccent,
+                  size: 20,
+                )
               : Text(
                   'P${phase.phaseNumber}',
                   style: TextStyle(
@@ -349,9 +365,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Theme.of(context)
-            .scaffoldBackgroundColor
-            .withValues(alpha: 0.5),
+        color: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: Colors.white10),
       ),
@@ -377,14 +391,16 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             decoration: BoxDecoration(
               color: Colors.amber.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                  color: Colors.amber.withValues(alpha: 0.3)),
+              border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.record_voice_over,
-                    color: Colors.amberAccent, size: 20),
+                const Icon(
+                  Icons.record_voice_over,
+                  color: Colors.amberAccent,
+                  size: 20,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -415,7 +431,12 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           ...lesson.tasks.map((task) {
             final progress = curriculum.getTaskProgress(task.id);
             return _buildTaskRow(
-                context, curriculum, task, lesson.rubric, progress);
+              context,
+              curriculum,
+              task,
+              lesson.rubric,
+              progress,
+            );
           }),
           const SizedBox(height: 8),
         ],
@@ -448,7 +469,12 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
         ],
       ),
       trailing: _buildRatingBadge(
-          context, curriculum, task, rubric, progress.highestRating),
+        context,
+        curriculum,
+        task,
+        rubric,
+        progress.highestRating,
+      ),
       onTap: () {
         _showTaskDetailModal(context, curriculum, task, rubric, progress);
       },
@@ -507,7 +533,11 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           const SizedBox(width: 4),
           Text(
             label,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: fg),
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+              color: fg,
+            ),
           ),
         ],
       ),
@@ -541,34 +571,79 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
-            Text(task.description,
-                style: TextStyle(color: Colors.grey.shade400, fontSize: 13)),
+            Text(
+              task.description,
+              style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+            ),
             const SizedBox(height: 16),
-            const Text('Evaluation Rubric:',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text(
+              'Evaluation Rubric:',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
-            _buildRubricTile(1, 'Needs Help', rubric.level1Description,
-                Icons.warning_amber_rounded, Colors.orangeAccent),
+            _buildRubricTile(
+              1,
+              'Needs Help',
+              rubric.level1Description,
+              Icons.warning_amber_rounded,
+              Colors.orangeAccent,
+            ),
             const SizedBox(height: 6),
-            _buildRubricTile(2, 'Proficient', rubric.level2Description,
-                Icons.thumb_up_alt_outlined, Colors.blueAccent),
+            _buildRubricTile(
+              2,
+              'Proficient',
+              rubric.level2Description,
+              Icons.thumb_up_alt_outlined,
+              Colors.blueAccent,
+            ),
             const SizedBox(height: 6),
-            _buildRubricTile(3, 'Independent', rubric.level3Description,
-                Icons.check_circle_outline, Colors.greenAccent),
+            _buildRubricTile(
+              3,
+              'Independent',
+              rubric.level3Description,
+              Icons.check_circle_outline,
+              Colors.greenAccent,
+            ),
             const SizedBox(height: 20),
-            const Text('Manually Set / Update Rating:',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text(
+              'Manually Set / Update Rating:',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             Row(
               children: [
-                _buildQuickRateBtn(context, curriculum, learnerId, task.id, 1,
-                    'Needs Help', Icons.warning_amber_rounded, Colors.orangeAccent),
+                _buildQuickRateBtn(
+                  context,
+                  curriculum,
+                  learnerId,
+                  task.id,
+                  1,
+                  'Needs Help',
+                  Icons.warning_amber_rounded,
+                  Colors.orangeAccent,
+                ),
                 const SizedBox(width: 8),
-                _buildQuickRateBtn(context, curriculum, learnerId, task.id, 2,
-                    'Proficient', Icons.thumb_up_alt_outlined, Colors.blueAccent),
+                _buildQuickRateBtn(
+                  context,
+                  curriculum,
+                  learnerId,
+                  task.id,
+                  2,
+                  'Proficient',
+                  Icons.thumb_up_alt_outlined,
+                  Colors.blueAccent,
+                ),
                 const SizedBox(width: 8),
-                _buildQuickRateBtn(context, curriculum, learnerId, task.id, 3,
-                    'Independent', Icons.check_circle_outline, Colors.greenAccent),
+                _buildQuickRateBtn(
+                  context,
+                  curriculum,
+                  learnerId,
+                  task.id,
+                  3,
+                  'Independent',
+                  Icons.check_circle_outline,
+                  Colors.greenAccent,
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -616,7 +691,10 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                 fit: BoxFit.scaleDown,
                 child: Text(
                   label,
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -627,7 +705,12 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
   }
 
   Widget _buildRubricTile(
-      int level, String name, String text, IconData icon, Color color) {
+    int level,
+    String name,
+    String text,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
@@ -643,11 +726,12 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           Text(
             '$name: ',
             style: TextStyle(
-                fontWeight: FontWeight.bold, color: color, fontSize: 12),
+              fontWeight: FontWeight.bold,
+              color: color,
+              fontSize: 12,
+            ),
           ),
-          Expanded(
-            child: Text(text, style: const TextStyle(fontSize: 11)),
-          ),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 11))),
         ],
       ),
     );
@@ -689,14 +773,18 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                   Text(
                     '• ${attr.title}',
                     style: const TextStyle(
-                        fontSize: 12, fontWeight: FontWeight.bold),
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 12.0, top: 2.0),
                     child: Text(
                       '${attr.developer} — ${attr.focus}',
                       style: TextStyle(
-                          fontSize: 11, color: Colors.grey.shade400),
+                        fontSize: 11,
+                        color: Colors.grey.shade400,
+                      ),
                     ),
                   ),
                 ],
@@ -712,10 +800,13 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
   // TAB 2: SKILL BREAKDOWN MATRIX
   // ==========================================
   Widget _buildBreakdownTab(
-      BuildContext context, CurriculumProvider curriculum) {
+    BuildContext context,
+    CurriculumProvider curriculum,
+  ) {
     final allTasks = CurriculumData.allTasks;
-    final masteredTasks =
-        allTasks.where((t) => curriculum.isTaskMastered(t.id)).toList();
+    final masteredTasks = allTasks
+        .where((t) => curriculum.isTaskMastered(t.id))
+        .toList();
     final proficientTasks = allTasks
         .where((t) => curriculum.getHighestRatingForTask(t.id) == 2)
         .toList();
@@ -735,16 +826,32 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           Row(
             children: [
               _buildStatCard(
-                  context, 'Mastered', masteredTasks.length, Colors.greenAccent),
-              const SizedBox(width: 8),
-              _buildStatCard(context, 'Proficient', proficientTasks.length,
-                  Colors.blueAccent),
-              const SizedBox(width: 8),
-              _buildStatCard(context, 'Needs Help', needsHelpTasks.length,
-                  Colors.orangeAccent),
+                context,
+                'Mastered',
+                masteredTasks.length,
+                Colors.greenAccent,
+              ),
               const SizedBox(width: 8),
               _buildStatCard(
-                  context, 'Remaining', unattemptedTasks.length, Colors.grey),
+                context,
+                'Proficient',
+                proficientTasks.length,
+                Colors.blueAccent,
+              ),
+              const SizedBox(width: 8),
+              _buildStatCard(
+                context,
+                'Needs Help',
+                needsHelpTasks.length,
+                Colors.orangeAccent,
+              ),
+              const SizedBox(width: 8),
+              _buildStatCard(
+                context,
+                'Remaining',
+                unattemptedTasks.length,
+                Colors.grey,
+              ),
             ],
           ),
           const SizedBox(height: 20),
@@ -806,7 +913,11 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
   }
 
   Widget _buildStatCard(
-      BuildContext context, String label, int count, Color color) {
+    BuildContext context,
+    String label,
+    int count,
+    Color color,
+  ) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
@@ -820,7 +931,10 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             Text(
               '$count',
               style: TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.bold, color: color),
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
@@ -864,10 +978,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                 const Spacer(),
                 Text(
                   '${tasks.length}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, color: color),
                 ),
               ],
             ),
@@ -886,24 +997,33 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(task.title,
-                              style: const TextStyle(
-                                  fontSize: 13, fontWeight: FontWeight.w600)),
+                          Text(
+                            task.title,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           if (phase != null && lesson != null)
                             Text(
                               'Phase ${phase.phaseNumber} • Lesson ${lesson.lessonNumber}',
                               style: TextStyle(
-                                  fontSize: 10, color: Colors.grey.shade400),
+                                fontSize: 10,
+                                color: Colors.grey.shade400,
+                              ),
                             ),
                         ],
                       ),
                     ),
                     if (progress.lastPracticedTimestamp != null)
                       Text(
-                        DateFormat.MMMd()
-                            .format(progress.lastPracticedTimestamp!),
+                        DateFormat.MMMd().format(
+                          progress.lastPracticedTimestamp!,
+                        ),
                         style: TextStyle(
-                            fontSize: 11, color: Colors.grey.shade400),
+                          fontSize: 11,
+                          color: Colors.grey.shade400,
+                        ),
                       ),
                   ],
                 ),
@@ -924,6 +1044,15 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        LicenseRoadmapCard(
+          rules: rules,
+          hoursLogged: context.watch<DriveHoursProvider>().totalMinutes / 60,
+          permitIssueDate: context
+              .watch<DriveHoursProvider>()
+              .currentLearner
+              ?.permitIssueDate,
+        ),
+        const SizedBox(height: 14),
         // State Licensing Summary Card
         Card(
           child: Padding(
@@ -933,14 +1062,19 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.flag_outlined,
-                        color: AppTheme.interstateGreenBright, size: 20),
+                    const Icon(
+                      Icons.flag_outlined,
+                      color: AppTheme.interstateGreenBright,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         '${rules.stateName} (${rules.stateCode}) Requirements',
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w700),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -1010,9 +1144,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                     minimumSize: const Size(double.infinity, 44),
                   ),
                   icon: const Icon(Icons.open_in_new, size: 17),
-                  label: Text(
-                    'Official ${rules.stateName} DMV/RMV (.gov)',
-                  ),
+                  label: Text('Official ${rules.stateName} DMV/RMV (.gov)'),
                 ),
               ],
             ),
@@ -1020,40 +1152,38 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
         ),
         const SizedBox(height: 18),
 
-        const Text('PASSENGER-SEAT COACHING PLAYBOOK',
-            style: AppTheme.sectionLabelStyle),
+        const Text(
+          'PASSENGER-SEAT COACHING PLAYBOOK',
+          style: AppTheme.sectionLabelStyle,
+        ),
         const SizedBox(height: 10),
 
         _coachingTipCard(
           icon: Icons.alt_route,
           color: AppTheme.interstateGreenBright,
           title: 'Use "Action + Location" Directions',
-          body:
-              'Give directions early and specifically: say "At the next stop sign, turn right" instead of "Turn right up here!"',
+          body: 'Give directions early and specifically: say "At the next stop sign, turn right" instead of "Turn right up here!"',
         ),
         const SizedBox(height: 10),
         _coachingTipCard(
           icon: Icons.pan_tool_outlined,
           color: AppTheme.plateRed,
           title: 'Agree on an Emergency Stop Word',
-          body:
-              'Before pulling out, agree on one non-negotiable stop word (e.g. "FREEZE" or "STOP NOW"). If you say it, the driver brakes immediately with zero debate.',
+          body: 'Before pulling out, agree on one non-negotiable stop word (e.g. "FREEZE" or "STOP NOW"). If you say it, the driver brakes immediately with zero debate.',
         ),
         const SizedBox(height: 10),
         _coachingTipCard(
           icon: Icons.forum_outlined,
           color: AppTheme.halogenAmber,
           title: 'Debrief Parked — Don\'t Lecture in Traffic',
-          body:
-              'While moving, keep feedback calm, short, and actionable. Save detailed reviews and rubric scoring for once the car is safely in Park.',
+          body: 'While moving, keep feedback calm, short, and actionable. Save detailed reviews and rubric scoring for once the car is safely in Park.',
         ),
         const SizedBox(height: 10),
         _coachingTipCard(
           icon: Icons.visibility_outlined,
           color: AppTheme.plateBlue,
           title: 'Build 12–15 Second Visual Lead Time',
-          body:
-              'Ask your learner to call out hazards 1–2 blocks ahead (brake lights, opening doors, pedestrians, stale green lights) so they stop staring at the hood.',
+          body: 'Ask your learner to call out hazards 1–2 blocks ahead (brake lights, opening doors, pedestrians, stale green lights) so they stop staring at the hood.',
         ),
         const SizedBox(height: 18),
 
@@ -1072,7 +1202,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Shotgun Learner Log is an independent coaching aid by JoyMonkey Labs and is not affiliated with any state RMV or DMV. It does not replace certified professional driver education. Always verify current rules with your state\'s official .gov agency.',
+                  'Independent coaching aid by JoyMonkey Labs. Not affiliated with any state RMV or DMV. Always confirm current rules with your state\'s official .gov site.',
                   style: TextStyle(
                     fontSize: 12,
                     color: AppTheme.textSecondary,
@@ -1099,9 +1229,10 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 11, color: AppTheme.textSecondary)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+          ),
           const SizedBox(height: 4),
           Text(
             value,
@@ -1144,7 +1275,9 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                   Text(
                     title,
                     style: const TextStyle(
-                        fontSize: 14.5, fontWeight: FontWeight.w700),
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_config.dart';
+import '../theme/app_theme.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
@@ -256,7 +257,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (learner == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No learner profile available to back up.')),
+        const SnackBar(
+          content: Text('No learner profile available to back up.'),
+        ),
       );
       return;
     }
@@ -480,391 +483,222 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       body: Consumer2<DriveHoursProvider, SettingsProvider>(
         builder: (context, driveProvider, settingsProvider, _) {
-          return ListView(
-            children: [
-              const Padding(
-                padding: EdgeInsets.all(16.0),
-                child: Text(
-                  'Learner Profiles',
-                  style: TextStyle(
-                    color: Colors.blueAccent,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.school),
-                title: const Text('Active Learner'),
-                trailing: driveProvider.allLearners.length <= 1
-                    ? Text(
-                        driveProvider.currentLearner?.name ?? 'Not Set',
-                        style: const TextStyle(fontSize: 16),
-                      )
-                    : DropdownButton<String>(
-                        value: driveProvider.currentLearner?.learnerId,
-                        underline: const SizedBox(),
-                        onChanged: (String? newId) {
-                          if (newId != null) driveProvider.switchLearner(newId);
-                        },
-                        items: driveProvider.allLearners.map((learner) {
-                          return DropdownMenuItem<String>(
-                            value: learner.learnerId,
-                            child: Text(learner.name),
-                          );
-                        }).toList(),
-                      ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.map),
-                title: Row(
-                  children: [
-                    const Text('State: '),
-                    const SizedBox(width: 8),
-                    DropdownButton<String>(
-                      value: settingsProvider.activeStateCode,
-                      underline: const SizedBox(),
-                      onChanged: (String? newCode) {
-                        if (newCode != null) {
-                          settingsProvider.updateStateCode(newCode);
-                        }
-                      },
-                      items: supportedStates.keys.map((code) {
-                        return DropdownMenuItem<String>(
-                          value: code,
-                          child: Text(
-                            code,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 4),
-                    Text(
-                      '${settingsProvider.activeStateRules.totalHoursRequired} Total hrs / ${settingsProvider.activeStateRules.nightHoursRequired} Night hrs',
-                    ),
-                    if (settingsProvider.activeStateRules.hasWeatherRequirement)
-                      const Text(
-                        '• Inclement weather driving required',
-                        style: TextStyle(color: Colors.orange, fontSize: 13),
-                      ),
-                    if (settingsProvider.activeStateRules.requiresParentCourse)
-                      const Text(
-                        '• Parent class required',
-                        style: TextStyle(color: Colors.orange, fontSize: 13),
-                      ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Notes: ${settingsProvider.activeStateRules.notes}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ],
-                ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.edit, size: 20),
-                  tooltip: 'Edit target hours',
-                  onPressed: () => _editTargetHours(settingsProvider),
-                ),
-              ),
-              const Divider(),
-              ListTile(
-                leading: const Icon(Icons.person_add),
-                title: const Text('Add New Learner'),
-                onTap: _addNewLearner,
-              ),
-              ListTile(
-                leading: const Icon(Icons.edit),
-                title: const Text('Rename Current Learner'),
-                onTap: _editLearnerName,
-              ),
-              if (driveProvider.allLearners.length > 1)
-                ListTile(
-                  leading: const Icon(
-                    Icons.person_remove,
-                    color: Colors.redAccent,
-                  ),
-                  title: const Text(
-                    'Delete Current Learner',
-                    style: TextStyle(color: Colors.redAccent),
-                  ),
-                  onTap: _deleteLearner,
-                ),
-              ListTile(
-                leading: const Icon(Icons.badge_outlined),
-                title: const Text('Permit Issue Date'),
-                subtitle: Text(
-                  driveProvider.currentLearner?.permitIssueDate != null
-                      ? DateFormat.yMMMd()
-                          .format(driveProvider.currentLearner!.permitIssueDate!)
-                      : 'Not set (optional — tracks 6-month holding period)',
-                ),
-                trailing: const Icon(Icons.calendar_today, size: 20),
-                onTap: _selectPermitIssueDate,
-              ),
-              const Divider(),
-              const Padding(
-                padding: EdgeInsets.all(16.0),
-                child: Text(
-                  'Supervising Drivers',
-                  style: TextStyle(
-                    color: Colors.blueAccent,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              ...driveProvider.supervisors.map((sup) {
-                return ListTile(
-                  leading: CircleAvatar(
-                    radius: 16,
-                    child: Text(
-                      sup.displayInitials.isNotEmpty ? sup.displayInitials : 'S',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  title: Text(sup.name),
-                  subtitle: Text(
-                    sup.isDefault ? 'Default Supervisor' : sup.relationship,
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!sup.isDefault)
-                        TextButton(
-                          onPressed: () =>
-                              driveProvider.setDefaultSupervisor(sup.supervisorId),
-                          child: const Text('Set Default'),
-                        ),
-                      if (driveProvider.supervisors.length > 1)
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline,
-                              color: Colors.redAccent, size: 20),
-                          onPressed: () =>
-                              driveProvider.deleteSupervisor(sup.supervisorId),
-                        ),
-                    ],
-                  ),
-                );
-              }),
-              ListTile(
-                leading: const Icon(Icons.person_add_alt_1),
-                title: const Text('Add Supervising Driver'),
-                subtitle: const Text('e.g., Mom, Dad, or other licensed adult'),
-                onTap: _addSupervisorDialog,
-              ),
-              const Divider(),
-              const Padding(
-                padding: EdgeInsets.all(16.0),
-                child: Text(
-                  'Night Driving Hours',
-                  style: TextStyle(
-                    color: Colors.blueAccent,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.nights_stay),
-                title: const Text('Night Driving Starts At'),
-                subtitle: Text(settingsProvider.nightTimeStart.format(context)),
-                trailing: const Icon(Icons.access_time, size: 20),
-                onTap: () => _selectTime(context, true),
-              ),
-              ListTile(
-                leading: const Icon(Icons.wb_sunny),
-                title: const Text('Night Driving Ends At'),
-                subtitle: Text(settingsProvider.nightTimeEnd.format(context)),
-                trailing: const Icon(Icons.access_time, size: 20),
-                onTap: () => _selectTime(context, false),
-              ),
-              const Divider(),
-              const Padding(
-                padding: EdgeInsets.all(16.0),
-                child: Text(
-                  'Data Transfer & Sharing',
-                  style: TextStyle(
-                    color: Colors.blueAccent,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.backup_outlined, color: Colors.tealAccent),
-                title: const Text('Export / Email Full Backup (.shotgun)'),
-                subtitle: const Text(
-                  'Email, Save to Files, Quick Share, or AirDrop drives, skills & badges',
-                ),
-                onTap: _exportShotgunBackup,
-              ),
-              ListTile(
-                leading: const Icon(Icons.merge_type, color: Colors.tealAccent),
-                title: const Text('Import & Merge Backup (.shotgun)'),
-                subtitle: const Text(
-                  'Safely merge another supervisor\'s drives & skill progress without duplicates',
-                ),
-                onTap: _importShotgunBackup,
-              ),
-              ListTile(
-                leading: const Icon(Icons.share, color: Colors.greenAccent),
-                title: const Text('Export Drives as CSV (Spreadsheet)'),
-                subtitle: const Text(
-                  'Share raw drive rows as a CSV file',
-                ),
-                onTap: _shareLogsCsv,
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.file_download,
-                  color: Colors.amberAccent,
-                ),
-                title: const Text('Import Drives from CSV'),
-                subtitle: const Text(
-                  'Load driving records from a CSV file',
-                ),
-                onTap: _importLogsCsv,
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.picture_as_pdf,
-                  color: Colors.blueAccent,
-                ),
-                title: const Text('Export Printable Driving Log (PDF)'),
-                subtitle: const Text(
-                  'Generate printable driving log for parent certification',
-                ),
-                onTap: _exportPdf,
-              ),
-              const Divider(),
-              const Padding(
-                padding: EdgeInsets.all(16.0),
-                child: Text(
-                  'Danger Zone',
-                  style: TextStyle(
-                    color: Colors.redAccent,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.delete_forever,
-                  color: Colors.redAccent,
-                ),
-                title: const Text(
-                  'Wipe All App Data',
-                  style: TextStyle(color: Colors.redAccent),
-                ),
-                subtitle: const Text('Delete all logs and start fresh'),
-                onTap: _wipeData,
-              ),
-              const Divider(),
-              const Padding(
-                padding: EdgeInsets.all(16.0),
-                child: Text(
-                  'Official Resources & About',
-                  style: TextStyle(
-                    color: Colors.blueAccent,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.account_balance_outlined),
-                title: Text(
-                  'Official ${settingsProvider.activeStateRules.stateName} DMV/RMV (.gov)',
-                ),
-                subtitle: Text(
-                  settingsProvider.activeStateRules.officialAgencyUrl,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: const Icon(Icons.open_in_new, size: 18),
-                onTap: () async {
-                  final uri = Uri.parse(
-                    settingsProvider.activeStateRules.officialAgencyUrl,
-                  );
-                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.language_outlined),
-                title: const Text(
-                  '${AppConfig.defaultFullName} Website & User Guide',
-                ),
-                subtitle: const Text(
-                  '${AppConfig.websiteUrl} • Published by ${AppConfig.publisherName}',
-                ),
-                trailing: const Icon(Icons.open_in_new, size: 18),
-                onTap: () async {
-                  final uri = Uri.parse(AppConfig.websiteUrl);
-                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.shield_outlined),
-                title: const Text('Privacy Policy (100% Offline / Zero Data)'),
-                subtitle: const Text(AppConfig.privacyPolicyUrl),
-                trailing: const Icon(Icons.open_in_new, size: 18),
-                onTap: () async {
-                  final uri = Uri.parse(AppConfig.privacyPolicyUrl);
-                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                },
-              ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 4, 16, 12),
-                child: Text(
-                  'Government Non-Affiliation Disclaimer: ${AppConfig.defaultFullName} is an independent practice logging and coaching application published by ${AppConfig.publisherName}. It is not affiliated with, endorsed by, or connected to the Massachusetts RMV or any state Department of Motor Vehicles.',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: Colors.white60,
-                    height: 1.35,
-                  ),
-                ),
-              ),
-              const Divider(),
+          final rules = settingsProvider.activeStateRules;
+          final hoursSummary = rules.totalHoursRequired > 0
+              ? '${rules.totalHoursRequired} hrs total'
+                    '${rules.nightHoursRequired > 0 ? ' Â· ${rules.nightHoursRequired} night' : ''}'
+              : 'No required hours';
 
-              // Educational Framework Attributions
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Row(
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            children: [
+              _section('Learner', [
+                ListTile(
+                  leading: const Icon(Icons.school_outlined),
+                  title: const Text('Active learner'),
+                  trailing: driveProvider.allLearners.length <= 1
+                      ? Text(
+                          driveProvider.currentLearner?.name ?? 'Not set',
+                          style: const TextStyle(fontSize: 15),
+                        )
+                      : DropdownButton<String>(
+                          value: driveProvider.currentLearner?.learnerId,
+                          underline: const SizedBox(),
+                          onChanged: (String? newId) {
+                            if (newId != null) {
+                              driveProvider.switchLearner(newId);
+                            }
+                          },
+                          items: driveProvider.allLearners.map((learner) {
+                            return DropdownMenuItem<String>(
+                              value: learner.learnerId,
+                              child: Text(learner.name),
+                            );
+                          }).toList(),
+                        ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.person_add_alt_1_outlined),
+                  title: const Text('Add learner'),
+                  onTap: _addNewLearner,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.edit_outlined),
+                  title: const Text('Rename learner'),
+                  onTap: _editLearnerName,
+                ),
+                if (driveProvider.allLearners.length > 1)
+                  ListTile(
+                    leading: const Icon(
+                      Icons.person_remove_outlined,
+                      color: AppTheme.plateRed,
+                    ),
+                    title: const Text(
+                      'Delete learner',
+                      style: TextStyle(color: AppTheme.plateRed),
+                    ),
+                    onTap: _deleteLearner,
+                  ),
+                ListTile(
+                  leading: const Icon(Icons.badge_outlined),
+                  title: const Text('Permit issue date'),
+                  subtitle: Text(
+                    driveProvider.currentLearner?.permitIssueDate != null
+                        ? DateFormat.yMMMd().format(
+                            driveProvider.currentLearner!.permitIssueDate!,
+                          )
+                        : 'Not set',
+                  ),
+                  trailing: const Icon(Icons.calendar_today_outlined, size: 18),
+                  onTap: _selectPermitIssueDate,
+                ),
+              ]),
+              _section('State & goals', [
+                ListTile(
+                  leading: const Icon(Icons.map_outlined),
+                  title: Text(rules.stateName),
+                  subtitle: Text(hoursSummary),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _pickState(settingsProvider),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.flag_outlined),
+                  title: const Text('Edit target hours'),
+                  onTap: () => _editTargetHours(settingsProvider),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.nights_stay_outlined),
+                  title: const Text('Night driving starts'),
+                  trailing: Text(
+                    settingsProvider.nightTimeStart.format(context),
+                  ),
+                  onTap: () => _selectTime(context, true),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.wb_sunny_outlined),
+                  title: const Text('Night driving ends'),
+                  trailing: Text(settingsProvider.nightTimeEnd.format(context)),
+                  onTap: () => _selectTime(context, false),
+                ),
+              ]),
+              _section('Supervising drivers', [
+                ...driveProvider.supervisors.map((sup) {
+                  return ListTile(
+                    leading: CircleAvatar(
+                      radius: 16,
+                      child: Text(
+                        sup.displayInitials.isNotEmpty
+                            ? sup.displayInitials
+                            : 'S',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    title: Text(sup.name),
+                    subtitle: Text(
+                      sup.isDefault ? 'Default' : sup.relationship,
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.verified_outlined,
-                          size: 18,
-                          color: Colors.blueAccent,
-                        ),
-                        SizedBox(width: 8),
-                        Text(
-                          'Curriculum Framework Attributions',
-                          style: TextStyle(
-                            color: Colors.blueAccent,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
+                        if (!sup.isDefault)
+                          TextButton(
+                            onPressed: () => driveProvider.setDefaultSupervisor(
+                              sup.supervisorId,
+                            ),
+                            child: const Text('Set default'),
                           ),
-                        ),
+                        if (driveProvider.supervisors.length > 1)
+                          IconButton(
+                            icon: const Icon(
+                              Icons.delete_outline,
+                              color: AppTheme.plateRed,
+                              size: 20,
+                            ),
+                            tooltip: 'Remove',
+                            onPressed: () => driveProvider.deleteSupervisor(
+                              sup.supervisorId,
+                            ),
+                          ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'This app\'s 6-phase curriculum and coaching rubrics are adapted from public domain teen driver education frameworks:',
-                      style: TextStyle(fontSize: 12, color: Colors.white70),
-                    ),
-                    const SizedBox(height: 12),
-                    ...CurriculumData.attributions.map((attr) {
+                  );
+                }),
+                ListTile(
+                  leading: const Icon(Icons.person_add_alt_1_outlined),
+                  title: const Text('Add supervising driver'),
+                  onTap: _addSupervisorDialog,
+                ),
+              ]),
+              _section('Backup & export', [
+                ListTile(
+                  leading: const Icon(Icons.picture_as_pdf_outlined),
+                  title: const Text('Printable driving log (PDF)'),
+                  onTap: _exportPdf,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.backup_outlined),
+                  title: const Text('Back up (.shotgun)'),
+                  subtitle: const Text('Drives, skills and badges'),
+                  onTap: _exportShotgunBackup,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.merge_type),
+                  title: const Text('Restore or merge backup'),
+                  onTap: _importShotgunBackup,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.table_chart_outlined),
+                  title: const Text('Export drives (CSV)'),
+                  onTap: _shareLogsCsv,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.file_download_outlined),
+                  title: const Text('Import drives (CSV)'),
+                  onTap: _importLogsCsv,
+                ),
+              ]),
+              _section('About', [
+                ListTile(
+                  leading: const Icon(Icons.account_balance_outlined),
+                  title: Text('${rules.stateName} DMV/RMV'),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () => launchUrl(
+                    Uri.parse(rules.officialAgencyUrl),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.language_outlined),
+                  title: const Text('Website & user guide'),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () => launchUrl(
+                    Uri.parse(AppConfig.websiteUrl),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.shield_outlined),
+                  title: const Text('Privacy policy'),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () => launchUrl(
+                    Uri.parse(AppConfig.privacyPolicyUrl),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+                Theme(
+                  data: Theme.of(context)
+                      .copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    leading: const Icon(Icons.menu_book_outlined),
+                    title: const Text('Curriculum sources'),
+                    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                    children: CurriculumData.attributions.map((attr) {
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 10.0),
+                        padding: const EdgeInsets.only(bottom: 10),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -878,24 +712,100 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             const SizedBox(height: 2),
                             Text(
                               '${attr.developer}\n${attr.focus}',
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 11,
-                                color: Colors.grey.shade400,
+                                color: AppTheme.textSecondary,
                                 height: 1.3,
                               ),
                             ),
                           ],
                         ),
                       );
-                    }),
-                    const SizedBox(height: 16),
-                  ],
+                    }).toList(),
+                  ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                  child: Text(
+                    'Independent app by ${AppConfig.publisherName}. Not affiliated with any state RMV or DMV.',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppTheme.textMuted,
+                    ),
+                  ),
+                ),
+              ]),
+              _section('Danger zone', [
+                ListTile(
+                  leading: const Icon(
+                    Icons.delete_forever_outlined,
+                    color: AppTheme.plateRed,
+                  ),
+                  title: const Text(
+                    'Wipe all app data',
+                    style: TextStyle(color: AppTheme.plateRed),
+                  ),
+                  onTap: _wipeData,
+                ),
+              ]),
             ],
           );
         },
       ),
     );
+  }
+
+  Widget _section(String title, List<Widget> children) {
+    final spaced = <Widget>[];
+    for (var i = 0; i < children.length; i++) {
+      spaced.add(children[i]);
+      if (i < children.length - 1) {
+        spaced.add(const Divider(height: 1, indent: 56));
+      }
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(title.toUpperCase(), style: AppTheme.sectionLabelStyle),
+          ),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(children: spaced),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickState(SettingsProvider settingsProvider) async {
+    final entries = supportedStates.entries.toList()
+      ..sort((a, b) => a.value.stateName.compareTo(b.value.stateName));
+    final code = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => SizedBox(
+        height: MediaQuery.of(ctx).size.height * 0.7,
+        child: ListView(
+          children: [
+            for (final e in entries)
+              ListTile(
+                title: Text(e.value.stateName),
+                trailing: e.key == settingsProvider.activeStateCode
+                    ? const Icon(
+                        Icons.check,
+                        color: AppTheme.interstateGreenBright,
+                      )
+                    : null,
+                onTap: () => Navigator.pop(ctx, e.key),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (code != null) settingsProvider.updateStateCode(code);
   }
 }
