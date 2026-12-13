@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
+import '../config/license_path.dart';
 import '../config/road_type_options.dart';
 import '../config/state_rules.dart';
 import '../data/curriculum_data.dart';
@@ -17,6 +18,7 @@ import '../theme/app_theme.dart';
 import '../utils/time_utils.dart';
 import '../widgets/highway_progress_track.dart';
 import '../widgets/license_plate_header.dart';
+import '../widgets/pre_drive_checklist_sheet.dart';
 import 'active_drive_screen.dart';
 import 'curriculum_hub_screen.dart';
 import 'drive_log_detail_screen.dart';
@@ -108,6 +110,11 @@ class HomeScreen extends StatelessWidget {
                         flex: 3,
                         child: ElevatedButton.icon(
                           onPressed: () async {
+                            if (!activeDrive.isTracking) {
+                              final proceed =
+                                  await showPreDriveChecklistIfEnabled(context);
+                              if (!proceed || !context.mounted) return;
+                            }
                             await Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -433,10 +440,114 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
+            ..._buildMilestoneStrip(
+              rules: rules,
+              learner: learner,
+              logs: provider.logs,
+              totalHoursCurrent: totalHoursCurrent,
+              totalHoursReq: totalHoursReq,
+            ),
           ],
         ),
       ),
     );
+  }
+
+  List<Widget> _buildMilestoneStrip({
+    required StateRules rules,
+    required LearnerProfile learner,
+    required List<DriveLog> logs,
+    required double totalHoursCurrent,
+    required int totalHoursReq,
+  }) {
+    final items = <(IconData, String)>[];
+
+    // 1. Permit holding period eligibility date
+    final holdingMonths = licensePathFor(rules.stateCode).holdingMonths;
+    final permitDate = learner.permitIssueDate;
+    if (permitDate != null && holdingMonths > 0) {
+      final eligibleDate = DateTime(
+        permitDate.year,
+        permitDate.month + holdingMonths,
+        permitDate.day,
+      );
+      if (eligibleDate.isAfter(DateTime.now())) {
+        items.add((
+          Icons.event_available_outlined,
+          'Test eligible ${DateFormat.yMMMd().format(eligibleDate)}',
+        ));
+      } else {
+        items.add((Icons.check_circle_outline, 'Permit hold complete'));
+      }
+    }
+
+    // 2. Recent weekly pace & projected completion date
+    if (totalHoursReq > 0 &&
+        totalHoursCurrent < totalHoursReq &&
+        logs.isNotEmpty) {
+      final now = DateTime.now();
+      final windowStart = now.subtract(const Duration(days: 28));
+      final recentLogs =
+          logs.where((l) => l.startTime.isAfter(windowStart)).toList();
+      if (recentLogs.isNotEmpty) {
+        final recentMinutes = recentLogs.fold<int>(
+          0,
+          (sum, l) => sum + l.dayMinutes + l.nightMinutes,
+        );
+        final earliest = recentLogs
+            .map((l) => l.startTime)
+            .reduce((a, b) => a.isBefore(b) ? a : b);
+        final spanDays = now.difference(earliest).inDays.clamp(7, 28);
+        final hrsPerWeek = (recentMinutes / 60.0) / (spanDays / 7.0);
+        if (hrsPerWeek >= 0.25) {
+          final remainingHours = totalHoursReq - totalHoursCurrent;
+          final weeksLeft = remainingHours / hrsPerWeek;
+          final projected = now.add(Duration(days: (weeksLeft * 7).round()));
+          final paceText = '${hrsPerWeek.toStringAsFixed(1)} hrs/wk';
+          final etaText = weeksLeft <= 104
+              ? ' · est. ${DateFormat.yMMM().format(projected)}'
+              : '';
+          items.add((Icons.trending_up_rounded, '$paceText$etaText'));
+        }
+      }
+    }
+
+    if (items.isEmpty) return const [];
+
+    return [
+      const SizedBox(height: 10),
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppTheme.asphaltDeep.withValues(alpha: 0.65),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppTheme.hairlineBorder),
+        ),
+        child: Wrap(
+          spacing: 14,
+          runSpacing: 6,
+          children: [
+            for (final item in items)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(item.$1, size: 13.5, color: AppTheme.textSecondary),
+                  const SizedBox(width: 5),
+                  Text(
+                    item.$2,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppTheme.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    ];
   }
 
   Widget _buildSubGauge({
@@ -519,6 +630,14 @@ class HomeScreen extends StatelessWidget {
     final lesson = curriculum.activeFocusLesson;
     if (phase == null || lesson == null) return const SizedBox.shrink();
 
+    final unmastered = lesson.tasks
+        .where((t) => curriculum.getHighestRatingForTask(t.id) < 2)
+        .toList();
+    final suggestedTasks = (unmastered.isNotEmpty ? unmastered : lesson.tasks)
+        .take(2)
+        .map((t) => t.title)
+        .join(' · ');
+
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: () => _openCoachSection(context),
@@ -543,7 +662,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 5),
                 Text(
-                  'UP NEXT • PHASE ${phase.phaseNumber}',
+                  'PRACTICE TODAY • PHASE ${phase.phaseNumber}',
                   style: const TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
@@ -570,6 +689,18 @@ class HomeScreen extends StatelessWidget {
                 color: AppTheme.textPrimary,
               ),
             ),
+            if (suggestedTasks.isNotEmpty) ...[
+              const SizedBox(height: 3),
+              Text(
+                'Focus: $suggestedTasks',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+            ],
           ],
         ),
       ),

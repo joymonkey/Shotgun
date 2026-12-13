@@ -12,6 +12,7 @@ import '../config/state_rules.dart';
 import '../data/curriculum_data.dart';
 import '../services/pdf_export_service.dart';
 import '../services/shotgun_backup_service.dart';
+import '../widgets/pre_drive_checklist_sheet.dart';
 
 class SettingsScreen extends StatefulWidget {
   final bool embeddedInTab;
@@ -23,6 +24,16 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  bool _showPreDriveChecklist = true;
+
+  @override
+  void initState() {
+    super.initState();
+    getShowPreDriveChecklist().then((val) {
+      if (mounted) setState(() => _showPreDriveChecklist = val);
+    });
+  }
+
   Future<void> _editTargetHours(SettingsProvider settingsProvider) async {
     final rules = settingsProvider.activeStateRules;
     final totalController = TextEditingController(
@@ -543,7 +554,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: _selectPermitIssueDate,
                 ),
               ]),
-              _section('Goals', [
+              _section('Driving & goals', [
                 ListTile(
                   leading: const Icon(Icons.flag_outlined),
                   title: const Text('Target hours'),
@@ -563,6 +574,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: const Text('Night driving ends'),
                   trailing: Text(settingsProvider.nightTimeEnd.format(context)),
                   onTap: () => _selectTime(context, false),
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.checklist_rounded),
+                  title: const Text('Pre-drive checklist'),
+                  value: _showPreDriveChecklist,
+                  onChanged: (val) async {
+                    setState(() => _showPreDriveChecklist = val);
+                    await setShowPreDriveChecklist(val);
+                  },
                 ),
               ]),
               _section('Backup & export', [
