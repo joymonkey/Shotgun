@@ -2,7 +2,7 @@
 
 **Shotgun Learner Log** (**Shotgun**) is a mobile app built by **JoyMonkey Labs** for parents and supervisors coaching teen learner drivers through their state-mandated supervised driving hours. The app is built around the concept of being 100% offline, ad-free and privacy focused.
 
-> **Website & Docs:** [joymonkey.com/shotgun](https://joymonkey.com/shotgun)  
+> **Website & Docs:** [shotgun.joymonkey.com](https://shotgun.joymonkey.com)  
 > **Package ID:** `com.joymonkey.shotgun`
 
 ---
