@@ -14,6 +14,8 @@ class AppConfig {
   static const String websiteUrl = 'https://shotgun.joymonkey.com';
   static const String privacyPolicyUrl =
       'https://shotgun.joymonkey.com/privacy.html';
+  static const String supportEmail = 'joymonkey@gmail.com';
+  static const String stateRulesLastVerified = 'Dec 2026';
 
   /// Backward-compatible alias for default short name.
   static const String defaultAppName = defaultShortName;

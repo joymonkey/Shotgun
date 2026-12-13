@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../config/app_config.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/drive_hours_provider.dart';
@@ -1055,31 +1056,35 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
         const SizedBox(height: 14),
         // State Licensing Summary Card
         Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.flag_outlined,
-                      color: AppTheme.interstateGreenBright,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${rules.stateName} (${rules.stateCode}) Requirements',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
+          clipBehavior: Clip.antiAlias,
+          child: Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              leading: const Icon(
+                Icons.flag_outlined,
+                color: AppTheme.interstateGreenBright,
+                size: 20,
+              ),
+              title: Text(
+                '${rules.stateName} (${rules.stateCode}) Requirements',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
                 ),
-                const SizedBox(height: 12),
+              ),
+              subtitle: Text(
+                '${rules.totalHoursRequired > 0 ? '${rules.totalHoursRequired} hrs total' : 'No required hours'} · '
+                '${rules.nightHoursRequired > 0 ? '${rules.nightHoursRequired} night' : 'Rec. ${rules.recommendedNightHours}+ night'}',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+              children: [
                 Row(
                   children: [
                     Expanded(
@@ -1145,6 +1150,47 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                   ),
                   icon: const Icon(Icons.open_in_new, size: 17),
                   label: Text('Official ${rules.stateName} DMV/RMV (.gov)'),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Rules last verified: ${AppConfig.stateRulesLastVerified}',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppTheme.textMuted,
+                      ),
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () async {
+                        final uri = Uri(
+                          scheme: 'mailto',
+                          path: AppConfig.supportEmail,
+                          queryParameters: {
+                            'subject':
+                                '${AppConfig.defaultShortName}: ${rules.stateName} (${rules.stateCode}) rule update',
+                          },
+                        );
+                        await launchUrl(
+                          uri,
+                          mode: LaunchMode.externalApplication,
+                        );
+                      },
+                      child: const Text(
+                        'Report an error',
+                        style: TextStyle(fontSize: 11.5),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -1254,41 +1300,35 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
     required String body,
   }) {
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, size: 20, color: color),
+      clipBehavior: Clip.antiAlias,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          childrenPadding: const EdgeInsets.fromLTRB(56, 0, 14, 14),
+          expandedAlignment: Alignment.centerLeft,
+          leading: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    body,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.textSecondary,
-                      height: 1.35,
-                    ),
-                  ),
-                ],
+            child: Icon(icon, size: 19, color: color),
+          ),
+          title: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          children: [
+            Text(
+              body,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppTheme.textSecondary,
+                height: 1.4,
               ),
             ),
           ],

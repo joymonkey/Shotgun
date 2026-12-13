@@ -54,6 +54,8 @@ class BackupImportResult {
 class ShotgunBackupService {
   static const String formatIdentifier = 'shotgun_backup';
   static const int currentVersion = 1;
+  static const int maxBackupBytes = 10 * 1024 * 1024; // 10 MB
+  static const int maxRecordsPerList = 5000;
 
   /// Pure serialization helper (unit-testable without platform channels).
   static String encodeBackupJson({
@@ -81,6 +83,12 @@ class ShotgunBackupService {
 
   /// Pure deserialization & validation helper (unit-testable).
   static ShotgunBackupPackage parseBackupJson(String rawJson) {
+    if (utf8.encode(rawJson).length > maxBackupBytes) {
+      throw const FormatException(
+        'Backup file is too large (maximum 10 MB).',
+      );
+    }
+
     final decoded = jsonDecode(rawJson);
     if (decoded is! Map<String, dynamic>) {
       throw const FormatException('Backup file is not a valid JSON object.');
@@ -91,7 +99,16 @@ class ShotgunBackupService {
       );
     }
 
-    final version = (decoded['version'] as int?) ?? 1;
+    final rawVersion = decoded['version'];
+    if (rawVersion != null && rawVersion is! int) {
+      throw const FormatException('Invalid backup version.');
+    }
+    final version = (rawVersion as int?) ?? 1;
+    if (version < 1 || version > currentVersion) {
+      throw FormatException(
+        'Unsupported backup version ($version). Update the app and try again.',
+      );
+    }
     final exportedAt =
         DateTime.tryParse(decoded['exportedAt']?.toString() ?? '') ??
             DateTime.now();
@@ -100,18 +117,26 @@ class ShotgunBackupService {
     final learnerName = learnerMap?['name']?.toString() ?? 'Learner';
 
     final rawLogs = (decoded['driveLogs'] as List<dynamic>?) ?? const [];
+    final rawEvals = (decoded['evaluations'] as List<dynamic>?) ?? const [];
+    final rawBadges = (decoded['badges'] as List<dynamic>?) ?? const [];
+    if (rawLogs.length > maxRecordsPerList ||
+        rawEvals.length > maxRecordsPerList ||
+        rawBadges.length > maxRecordsPerList) {
+      throw const FormatException(
+        'Backup file contains too many records to import safely.',
+      );
+    }
+
     final driveLogs = rawLogs
         .whereType<Map<String, dynamic>>()
         .map(DriveLog.fromMap)
         .toList();
 
-    final rawEvals = (decoded['evaluations'] as List<dynamic>?) ?? const [];
     final evaluations = rawEvals
         .whereType<Map<String, dynamic>>()
         .map(TaskEvaluation.fromMap)
         .toList();
 
-    final rawBadges = (decoded['badges'] as List<dynamic>?) ?? const [];
     final badges = rawBadges
         .whereType<Map<String, dynamic>>()
         .map(LearnerBadge.fromMap)
@@ -194,12 +219,27 @@ class ShotgunBackupService {
       }
 
       final pickedFile = pickerResult.files.first;
+      if (pickedFile.size > maxBackupBytes) {
+        return BackupImportResult(
+          success: false,
+          fileName: pickedFile.name,
+          errorMessage: 'The selected backup file is too large (max 10 MB).',
+        );
+      }
       String rawContent = '';
 
       if (pickedFile.bytes != null) {
         rawContent = utf8.decode(pickedFile.bytes!);
       } else if (pickedFile.path != null) {
-        rawContent = await File(pickedFile.path!).readAsString();
+        final file = File(pickedFile.path!);
+        if (await file.length() > maxBackupBytes) {
+          return BackupImportResult(
+            success: false,
+            fileName: pickedFile.name,
+            errorMessage: 'The selected backup file is too large (max 10 MB).',
+          );
+        }
+        rawContent = await file.readAsString();
       }
 
       if (rawContent.trim().isEmpty) {

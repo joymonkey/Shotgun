@@ -10,7 +10,6 @@ import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
 import '../config/state_rules.dart';
 import '../data/curriculum_data.dart';
-import '../services/csv_import_export_service.dart';
 import '../services/pdf_export_service.dart';
 import '../services/shotgun_backup_service.dart';
 
@@ -216,29 +215,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _wipeData() async {
+    String typed = '';
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text('Wipe All Data?'),
-          content: const Text(
-            'Are you absolutely sure you want to delete all driving logs and start over? '
-            'This action cannot be undone.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-                foregroundColor: Colors.white,
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final canWipe = typed.trim().toUpperCase() == 'DELETE';
+            return AlertDialog(
+              title: const Text('Wipe all app data?'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'This permanently deletes all learners, driving logs, and '
+                    'skill progress on this device. This cannot be undone.',
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    autofocus: true,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(
+                      labelText: 'Type DELETE to confirm',
+                      hintText: 'DELETE',
+                    ),
+                    onChanged: (value) =>
+                        setDialogState(() => typed = value),
+                  ),
+                ],
               ),
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('WIPE DATA'),
-            ),
-          ],
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.plateRed,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed:
+                      canWipe ? () => Navigator.pop(context, true) : null,
+                  child: const Text('Wipe data'),
+                ),
+              ],
+            );
+          },
         );
       },
     );
@@ -318,15 +341,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _addSupervisorDialog() async {
+  Future<void> _editSupervisorDialog() async {
     final provider = context.read<DriveHoursProvider>();
-    final nameController = TextEditingController();
-    final initialsController = TextEditingController();
+    final current = provider.defaultSupervisor;
+    final nameController = TextEditingController(text: current?.name ?? '');
+    final initialsController =
+        TextEditingController(text: current?.initials ?? '');
 
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Add Supervising Driver'),
+        title: const Text('Your name'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -334,7 +359,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               controller: nameController,
               decoration: const InputDecoration(
                 labelText: 'Name',
-                hintText: 'e.g., Mom, Dad, or Full Name',
+                hintText: 'e.g., Mom, Dad, or full name',
               ),
               textCapitalization: TextCapitalization.words,
               autofocus: true,
@@ -343,7 +368,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TextField(
               controller: initialsController,
               decoration: const InputDecoration(
-                labelText: 'Initials (Optional, for PDF Log)',
+                labelText: 'Initials (for the PDF log)',
                 hintText: 'e.g., JS',
               ),
               textCapitalization: TextCapitalization.characters,
@@ -357,16 +382,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Add'),
+            child: const Text('Save'),
           ),
         ],
       ),
     );
 
-    if (saved == true && nameController.text.trim().isNotEmpty && mounted) {
+    // Controllers are intentionally not disposed here: the dialog's exit
+    // animation is still running and disposing them now triggers a
+    // '_dependents.isEmpty' framework assertion.
+    final name = nameController.text.trim();
+    final initials = initialsController.text.trim();
+    if (saved != true || name.isEmpty) return;
+
+    if (current != null) {
+      await provider.updateSupervisor(
+        current.copyWith(name: name, initials: initials),
+      );
+    } else {
       await provider.addSupervisor(
-        name: nameController.text.trim(),
-        initials: initialsController.text.trim(),
+        name: name,
+        initials: initials,
+        makeDefault: true,
       );
     }
   }
@@ -385,69 +422,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (picked != null && mounted) {
       await provider.updateLearnerDetails(permitIssueDate: picked);
-    }
-  }
-
-  Future<void> _shareLogsCsv() async {
-    final driveProvider = context.read<DriveHoursProvider>();
-    final learner = driveProvider.currentLearner;
-    final logs = driveProvider.logs;
-
-    if (learner == null || logs.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No drive logs available to share.')),
-      );
-      return;
-    }
-
-    final box = context.findRenderObject() as RenderBox?;
-    await CsvImportExportService.exportAndShareLogs(
-      learner: learner,
-      logs: logs,
-      sharePositionOrigin: box != null
-          ? box.localToGlobal(Offset.zero) & box.size
-          : null,
-    );
-  }
-
-  Future<void> _importLogsCsv() async {
-    final driveProvider = context.read<DriveHoursProvider>();
-    final learner = driveProvider.currentLearner;
-
-    if (learner == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select or create a learner profile first.'),
-        ),
-      );
-      return;
-    }
-
-    final result = await CsvImportExportService.importLogsFromCsv(
-      learnerId: learner.learnerId,
-    );
-
-    if (!mounted) return;
-
-    if (result.success) {
-      await driveProvider.reloadCurrentLearner();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Successfully imported ${result.totalCount} drive logs from ${result.fileName}!',
-          ),
-          backgroundColor: Colors.green,
-        ),
-      );
-    } else if (result.errorMessage != null &&
-        result.errorMessage != 'No file selected.') {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result.errorMessage!),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
     }
   }
 
@@ -492,86 +466,96 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
-              _section('Learner', [
+              _section('Profile', [
+                ListTile(
+                  leading: const Icon(Icons.person_outline),
+                  title: const Text('You (supervisor)'),
+                  subtitle: Text(
+                    driveProvider.defaultSupervisor?.name ?? 'Not set',
+                  ),
+                  trailing: const Icon(Icons.edit_outlined, size: 18),
+                  onTap: _editSupervisorDialog,
+                ),
                 ListTile(
                   leading: const Icon(Icons.school_outlined),
-                  title: const Text('Active learner'),
-                  trailing: driveProvider.allLearners.length <= 1
-                      ? Text(
-                          driveProvider.currentLearner?.name ?? 'Not set',
-                          style: const TextStyle(fontSize: 15),
-                        )
-                      : DropdownButton<String>(
-                          value: driveProvider.currentLearner?.learnerId,
-                          underline: const SizedBox(),
-                          onChanged: (String? newId) {
-                            if (newId != null) {
-                              driveProvider.switchLearner(newId);
-                            }
-                          },
-                          items: driveProvider.allLearners.map((learner) {
-                            return DropdownMenuItem<String>(
-                              value: learner.learnerId,
-                              child: Text(learner.name),
-                            );
-                          }).toList(),
-                        ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.person_add_alt_1_outlined),
-                  title: const Text('Add learner'),
-                  onTap: _addNewLearner,
-                ),
-                ListTile(
-                  leading: const Icon(Icons.edit_outlined),
-                  title: const Text('Rename learner'),
-                  onTap: _editLearnerName,
+                  title: const Text('Learner'),
+                  subtitle: Text(
+                    driveProvider.currentLearner?.name ?? 'Not set',
+                  ),
+                  trailing: PopupMenuButton<String>(
+                    icon: const Icon(Icons.more_vert),
+                    onSelected: (value) {
+                      switch (value) {
+                        case 'rename':
+                          _editLearnerName();
+                        case 'add':
+                          _addNewLearner();
+                        case 'delete':
+                          _deleteLearner();
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      const PopupMenuItem(
+                          value: 'rename', child: Text('Rename learner')),
+                      const PopupMenuItem(
+                          value: 'add', child: Text('Add another learner')),
+                      if (driveProvider.allLearners.length > 1)
+                        const PopupMenuItem(
+                            value: 'delete', child: Text('Delete learner')),
+                    ],
+                  ),
                 ),
                 if (driveProvider.allLearners.length > 1)
                   ListTile(
-                    leading: const Icon(
-                      Icons.person_remove_outlined,
-                      color: AppTheme.plateRed,
+                    leading: const Icon(Icons.swap_horiz),
+                    title: const Text('Switch learner'),
+                    trailing: DropdownButton<String>(
+                      value: driveProvider.currentLearner?.learnerId,
+                      underline: const SizedBox(),
+                      onChanged: (String? newId) {
+                        if (newId != null) driveProvider.switchLearner(newId);
+                      },
+                      items: driveProvider.allLearners.map((learner) {
+                        return DropdownMenuItem<String>(
+                          value: learner.learnerId,
+                          child: Text(learner.name),
+                        );
+                      }).toList(),
                     ),
-                    title: const Text(
-                      'Delete learner',
-                      style: TextStyle(color: AppTheme.plateRed),
-                    ),
-                    onTap: _deleteLearner,
                   ),
+                ListTile(
+                  leading: const Icon(Icons.map_outlined),
+                  title: const Text('State'),
+                  subtitle: Text(rules.stateName),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _pickState(settingsProvider),
+                ),
                 ListTile(
                   leading: const Icon(Icons.badge_outlined),
                   title: const Text('Permit issue date'),
                   subtitle: Text(
                     driveProvider.currentLearner?.permitIssueDate != null
                         ? DateFormat.yMMMd().format(
-                            driveProvider.currentLearner!.permitIssueDate!,
-                          )
+                            driveProvider.currentLearner!.permitIssueDate!)
                         : 'Not set',
                   ),
                   trailing: const Icon(Icons.calendar_today_outlined, size: 18),
                   onTap: _selectPermitIssueDate,
                 ),
               ]),
-              _section('State & goals', [
-                ListTile(
-                  leading: const Icon(Icons.map_outlined),
-                  title: Text(rules.stateName),
-                  subtitle: Text(hoursSummary),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _pickState(settingsProvider),
-                ),
+              _section('Goals', [
                 ListTile(
                   leading: const Icon(Icons.flag_outlined),
-                  title: const Text('Edit target hours'),
+                  title: const Text('Target hours'),
+                  subtitle: Text(hoursSummary),
+                  trailing: const Icon(Icons.edit_outlined, size: 18),
                   onTap: () => _editTargetHours(settingsProvider),
                 ),
                 ListTile(
                   leading: const Icon(Icons.nights_stay_outlined),
                   title: const Text('Night driving starts'),
-                  trailing: Text(
-                    settingsProvider.nightTimeStart.format(context),
-                  ),
+                  trailing:
+                      Text(settingsProvider.nightTimeStart.format(context)),
                   onTap: () => _selectTime(context, true),
                 ),
                 ListTile(
@@ -579,57 +563,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: const Text('Night driving ends'),
                   trailing: Text(settingsProvider.nightTimeEnd.format(context)),
                   onTap: () => _selectTime(context, false),
-                ),
-              ]),
-              _section('Supervising drivers', [
-                ...driveProvider.supervisors.map((sup) {
-                  return ListTile(
-                    leading: CircleAvatar(
-                      radius: 16,
-                      child: Text(
-                        sup.displayInitials.isNotEmpty
-                            ? sup.displayInitials
-                            : 'S',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    title: Text(sup.name),
-                    subtitle: Text(
-                      sup.isDefault ? 'Default' : sup.relationship,
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (!sup.isDefault)
-                          TextButton(
-                            onPressed: () => driveProvider.setDefaultSupervisor(
-                              sup.supervisorId,
-                            ),
-                            child: const Text('Set default'),
-                          ),
-                        if (driveProvider.supervisors.length > 1)
-                          IconButton(
-                            icon: const Icon(
-                              Icons.delete_outline,
-                              color: AppTheme.plateRed,
-                              size: 20,
-                            ),
-                            tooltip: 'Remove',
-                            onPressed: () => driveProvider.deleteSupervisor(
-                              sup.supervisorId,
-                            ),
-                          ),
-                      ],
-                    ),
-                  );
-                }),
-                ListTile(
-                  leading: const Icon(Icons.person_add_alt_1_outlined),
-                  title: const Text('Add supervising driver'),
-                  onTap: _addSupervisorDialog,
                 ),
               ]),
               _section('Backup & export', [
@@ -648,16 +581,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   leading: const Icon(Icons.merge_type),
                   title: const Text('Restore or merge backup'),
                   onTap: _importShotgunBackup,
-                ),
-                ListTile(
-                  leading: const Icon(Icons.table_chart_outlined),
-                  title: const Text('Export drives (CSV)'),
-                  onTap: _shareLogsCsv,
-                ),
-                ListTile(
-                  leading: const Icon(Icons.file_download_outlined),
-                  title: const Text('Import drives (CSV)'),
-                  onTap: _importLogsCsv,
                 ),
               ]),
               _section('About', [
@@ -784,26 +707,77 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _pickState(SettingsProvider settingsProvider) async {
     final entries = supportedStates.entries.toList()
       ..sort((a, b) => a.value.stateName.compareTo(b.value.stateName));
+    String query = '';
     final code = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      builder: (ctx) => SizedBox(
-        height: MediaQuery.of(ctx).size.height * 0.7,
-        child: ListView(
-          children: [
-            for (final e in entries)
-              ListTile(
-                title: Text(e.value.stateName),
-                trailing: e.key == settingsProvider.activeStateCode
-                    ? const Icon(
-                        Icons.check,
-                        color: AppTheme.interstateGreenBright,
-                      )
-                    : null,
-                onTap: () => Navigator.pop(ctx, e.key),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final q = query.trim().toLowerCase();
+          final filtered = q.isEmpty
+              ? entries
+              : entries.where((e) {
+                  return e.value.stateName.toLowerCase().contains(q) ||
+                      e.key.toLowerCase().contains(q);
+                }).toList();
+
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom,
+            ),
+            child: SizedBox(
+              height: MediaQuery.of(ctx).size.height * 0.72,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    child: TextField(
+                      decoration: const InputDecoration(
+                        prefixIcon: Icon(Icons.search),
+                        hintText: 'Search state or code (e.g. MA)',
+                      ),
+                      onChanged: (value) =>
+                          setSheetState(() => query = value),
+                    ),
+                  ),
+                  Expanded(
+                    child: filtered.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'No matching states',
+                              style: TextStyle(color: AppTheme.textMuted),
+                            ),
+                          )
+                        : ListView.builder(
+                            itemCount: filtered.length,
+                            itemBuilder: (_, i) {
+                              final e = filtered[i];
+                              final selected =
+                                  e.key == settingsProvider.activeStateCode;
+                              return ListTile(
+                                title: Text(e.value.stateName),
+                                trailing: selected
+                                    ? const Icon(
+                                        Icons.check,
+                                        color: AppTheme.interstateGreenBright,
+                                      )
+                                    : Text(
+                                        e.key,
+                                        style: const TextStyle(
+                                          color: AppTheme.textMuted,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                onTap: () => Navigator.pop(ctx, e.key),
+                              );
+                            },
+                          ),
+                  ),
+                ],
               ),
-          ],
-        ),
+            ),
+          );
+        },
       ),
     );
     if (code != null) settingsProvider.updateStateCode(code);

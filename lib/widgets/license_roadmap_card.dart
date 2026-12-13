@@ -62,27 +62,33 @@ class LicenseRoadmapCard extends StatelessWidget {
     final path = licensePathFor(rules.stateCode);
     final current = _currentStep;
 
+    final currentStepTitle = path.steps[current].title;
+
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                Icon(
-                  Icons.route_outlined,
-                  color: AppTheme.interstateGreenBright,
-                  size: 20,
-                ),
-                SizedBox(width: 8),
-                Text(
-                  'Road to a full license',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                ),
-              ],
+      clipBehavior: Clip.antiAlias,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          leading: const Icon(
+            Icons.route_outlined,
+            color: AppTheme.interstateGreenBright,
+            size: 20,
+          ),
+          title: const Text(
+            'Road to a full license',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+          subtitle: Text(
+            'Step ${current + 1} of ${path.steps.length}: $currentStepTitle',
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: AppTheme.textSecondary,
             ),
-            const SizedBox(height: 14),
+          ),
+          children: [
             for (var i = 0; i < path.steps.length; i++)
               _StepRow(
                 step: path.steps[i],

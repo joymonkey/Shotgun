@@ -312,7 +312,13 @@ class PdfExportService {
 
       final initials = initialsById[log.supervisorUid] ??
           initialsByName[log.supervisorName.trim().toLowerCase()] ??
-          '';
+          // Supervisor from a merged backup (not a local profile): derive
+          // initials from the name stored on the drive.
+          SupervisorProfile(
+            supervisorId: '',
+            name: log.supervisorName,
+            createdTimestamp: DateTime.now(),
+          ).displayInitials;
 
       return [
         log.driveNumber.toString(),
