@@ -20,6 +20,7 @@ migrate_working_dir/
 .idea/
 *.code-workspace
 AGENTS.md
+PLAY_STORE_LAUNCH.md
 
 # Flutter / Dart / Pub
 **/doc/api/
