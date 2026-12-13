@@ -1,0 +1,162 @@
+:root {
+  --asphalt: #101216;
+  --surface: #181c22;
+  --elevated: #212730;
+  --border: #2b323e;
+  --green: #1e8e5a;
+  --green-bright: #34d399;
+  --amber: #f59e0b;
+  --text: #f1f3f5;
+  --muted: #9aa4b2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--asphalt);
+  color: var(--text);
+  line-height: 1.65;
+}
+
+.container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+header.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.brand-link img {
+  height: 40px;
+  width: auto;
+}
+
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  margin-left: 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+nav a:hover,
+nav a.active {
+  color: var(--green-bright);
+}
+
+.hero {
+  text-align: center;
+  padding: 20px 0 32px;
+}
+
+.hero img.plate {
+  max-width: 260px;
+  height: auto;
+  margin-bottom: 14px;
+}
+
+.pill-strip {
+  display: inline-block;
+  background: rgba(30, 142, 90, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: var(--green-bright);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+h1 {
+  font-size: 2rem;
+  line-height: 1.25;
+  margin: 0 0 12px;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 1.3rem;
+  margin: 32px 0 12px;
+  color: var(--text);
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 0 0 6px;
+  color: var(--green-bright);
+}
+
+p, li {
+  color: var(--muted);
+}
+
+strong {
+  color: var(--text);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.notice {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin: 24px 0;
+}
+
+.notice strong {
+  color: var(--amber);
+}
+
+a {
+  color: var(--green-bright);
+}
+
+footer {
+  margin-top: 48px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}

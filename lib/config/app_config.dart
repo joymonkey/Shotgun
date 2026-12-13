@@ -12,6 +12,8 @@ class AppConfig {
   /// Publisher / developer identity and official docs URL.
   static const String publisherName = 'JoyMonkey Labs';
   static const String websiteUrl = 'https://joymonkey.com/shotgun';
+  static const String privacyPolicyUrl =
+      'https://joymonkey.com/shotgun/privacy.html';
 
   /// Backward-compatible alias for default short name.
   static const String defaultAppName = defaultShortName;

@@ -796,9 +796,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.shield_outlined),
+                leading: const Icon(Icons.language_outlined),
                 title: const Text(
-                  '${AppConfig.defaultFullName} Website & Privacy Policy',
+                  '${AppConfig.defaultFullName} Website & User Guide',
                 ),
                 subtitle: const Text(
                   '${AppConfig.websiteUrl} • Published by ${AppConfig.publisherName}',
@@ -806,6 +806,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 trailing: const Icon(Icons.open_in_new, size: 18),
                 onTap: () async {
                   final uri = Uri.parse(AppConfig.websiteUrl);
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.shield_outlined),
+                title: const Text('Privacy Policy (100% Offline / Zero Data)'),
+                subtitle: const Text(AppConfig.privacyPolicyUrl),
+                trailing: const Icon(Icons.open_in_new, size: 18),
+                onTap: () async {
+                  final uri = Uri.parse(AppConfig.privacyPolicyUrl);
                   await launchUrl(uri, mode: LaunchMode.externalApplication);
                 },
               ),

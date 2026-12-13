@@ -1,0 +1,12 @@
+# Template for Android release signing (Google Play upload key).
+#
+# 1. Generate your private upload keystore (keep a safe offline backup of the .jks file & password!):
+#    keytool -genkey -v -keystore C:\Users\Paul\shotgun-upload-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+# 2. Copy this file to `android/key.properties` (already ignored by .gitignore so it will NEVER be pushed to GitHub)
+#    and fill in your values below:
+
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=upload
+storeFile=C:/Users/Paul/shotgun-upload-keystore.jks

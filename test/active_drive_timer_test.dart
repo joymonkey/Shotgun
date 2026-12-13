@@ -1,0 +1,73 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shotgun/providers/active_drive_provider.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('ActiveDriveProvider Wall-Clock Persistence & Recovery', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+    });
+
+    test('Computes elapsed time from wall-clock startTime and survives app restart', () async {
+      final backdatedStart = DateTime.now().subtract(const Duration(minutes: 42, seconds: 15));
+      final provider1 = ActiveDriveProvider();
+      await provider1.restoreActiveDrive();
+
+      await provider1.startTracking(
+        learnerId: 'learner-1',
+        customStartTime: backdatedStart,
+      );
+
+      expect(provider1.isTracking, isTrue);
+      expect(provider1.elapsedSeconds, greaterThanOrEqualTo(42 * 60 + 14));
+      provider1.dispose();
+
+      // Simulate OS killing the app and relaunching a fresh provider instance
+      final provider2 = ActiveDriveProvider();
+      await provider2.restoreActiveDrive();
+
+      expect(provider2.isTracking, isTrue);
+      expect(provider2.activeLearnerId, equals('learner-1'));
+      expect(provider2.elapsedSeconds, greaterThanOrEqualTo(42 * 60 + 14));
+
+      final result = await provider2.stopTracking();
+      expect(result, isNotNull);
+      expect(result!.durationMinutes, equals(42));
+      expect(provider2.isTracking, isFalse);
+      provider2.dispose();
+    });
+
+    test('Pause freezes elapsed seconds and discard clears persisted state', () async {
+      final backdatedStart = DateTime.now().subtract(const Duration(minutes: 10));
+      final provider = ActiveDriveProvider();
+      await provider.startTracking(
+        learnerId: 'learner-1',
+        customStartTime: backdatedStart,
+      );
+
+      await provider.pauseTracking();
+      expect(provider.isPaused, isTrue);
+      final frozenSeconds = provider.elapsedSeconds;
+
+      // Recreate while paused — should remain paused at the frozen elapsed time
+      final restored = ActiveDriveProvider();
+      await restored.restoreActiveDrive();
+      expect(restored.isTracking, isTrue);
+      expect(restored.isPaused, isTrue);
+      expect((restored.elapsedSeconds - frozenSeconds).abs(), lessThanOrEqualTo(1));
+
+      await restored.discardTracking();
+      expect(restored.isTracking, isFalse);
+
+      final afterDiscard = ActiveDriveProvider();
+      await afterDiscard.restoreActiveDrive();
+      expect(afterDiscard.isTracking, isFalse);
+
+      provider.dispose();
+      restored.dispose();
+      afterDiscard.dispose();
+    });
+  });
+}
