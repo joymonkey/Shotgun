@@ -10,7 +10,6 @@ import '../models/drive_log.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
-import '../services/csv_import_export_service.dart';
 import '../services/pdf_export_service.dart';
 import '../services/shotgun_backup_service.dart';
 import '../theme/app_theme.dart';
@@ -120,44 +119,21 @@ class DriveLogListScreen extends StatelessWidget {
                     supervisors: provider.supervisors,
                     isOfflineMode: isOfflineMode,
                   );
-                } else if (value == 'csv_share') {
-                  if (logs.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('No drive logs to share.')),
-                    );
-                    return;
-                  }
-                  await CsvImportExportService.exportAndShareLogs(
-                    learner: learner,
-                    logs: logs,
-                    sharePositionOrigin: origin,
-                  );
-                } else if (value == 'csv_import') {
-                  final result = await CsvImportExportService.importLogsFromCsv(
-                    learnerId: learner.learnerId,
-                  );
-                  if (!context.mounted) return;
-                  if (result.success) {
-                    await context
-                        .read<DriveHoursProvider>()
-                        .reloadCurrentLearner();
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Imported ${result.totalCount} drive logs from ${result.fileName}.',
-                        ),
-                      ),
-                    );
-                  } else if (result.errorMessage != null &&
-                      result.errorMessage != 'No file selected.') {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(result.errorMessage!)),
-                    );
-                  }
                 }
               },
               itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: 'pdf',
+                  child: Row(
+                    children: [
+                      Icon(Icons.picture_as_pdf_outlined,
+                          color: AppTheme.plateBlue),
+                      SizedBox(width: 12),
+                      Text('Printable driving log (PDF)'),
+                    ],
+                  ),
+                ),
+                PopupMenuDivider(),
                 PopupMenuItem(
                   value: 'shotgun_export',
                   child: Row(
@@ -165,7 +141,7 @@ class DriveLogListScreen extends StatelessWidget {
                       Icon(Icons.backup_outlined,
                           color: AppTheme.interstateGreenBright),
                       SizedBox(width: 12),
-                      Text('Export / Email Backup (.shotgun)'),
+                      Text('Back up (.shotgun)'),
                     ],
                   ),
                 ),
@@ -175,40 +151,7 @@ class DriveLogListScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.merge_type, color: AppTheme.halogenAmber),
                       SizedBox(width: 12),
-                      Text('Import & Merge (.shotgun)'),
-                    ],
-                  ),
-                ),
-                PopupMenuDivider(),
-                PopupMenuItem(
-                  value: 'pdf',
-                  child: Row(
-                    children: [
-                      Icon(Icons.picture_as_pdf, color: AppTheme.plateBlue),
-                      SizedBox(width: 12),
-                      Text('Printable Driving Log (PDF)'),
-                    ],
-                  ),
-                ),
-                PopupMenuItem(
-                  value: 'csv_share',
-                  child: Row(
-                    children: [
-                      Icon(Icons.table_chart_outlined,
-                          color: AppTheme.textSecondary),
-                      SizedBox(width: 12),
-                      Text('Export CSV Spreadsheet'),
-                    ],
-                  ),
-                ),
-                PopupMenuItem(
-                  value: 'csv_import',
-                  child: Row(
-                    children: [
-                      Icon(Icons.file_download_outlined,
-                          color: AppTheme.textSecondary),
-                      SizedBox(width: 12),
-                      Text('Import CSV'),
+                      Text('Restore or merge backup'),
                     ],
                   ),
                 ),

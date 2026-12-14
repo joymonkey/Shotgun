@@ -1196,6 +1196,8 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             ),
           ),
         ),
+        const SizedBox(height: 14),
+        _buildRoadTestPrepCard(context),
         const SizedBox(height: 18),
 
         const Text(
@@ -1261,6 +1263,97 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
         ),
         const SizedBox(height: 20),
       ],
+    );
+  }
+
+  Widget _buildRoadTestPrepCard(BuildContext context) {
+    Widget group(String heading, List<String> items) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              heading.toUpperCase(),
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.0,
+                color: AppTheme.halogenAmber,
+              ),
+            ),
+            const SizedBox(height: 6),
+            for (final item in items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      '•  ',
+                      style: TextStyle(color: AppTheme.textMuted),
+                    ),
+                    Expanded(
+                      child: Text(
+                        item,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppTheme.textSecondary,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          leading: const Icon(
+            Icons.assignment_turned_in_outlined,
+            color: AppTheme.interstateGreenBright,
+            size: 20,
+          ),
+          title: const Text(
+            'Road Test Day Checklist',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+          subtitle: const Text(
+            'Documents, vehicle check & common fail points',
+            style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
+          ),
+          children: [
+            group('What to bring', [
+              'Valid learner\'s permit and required ID / application forms.',
+              'Signed printable driving log (export PDF from Logbook or Settings).',
+              'Licensed sponsor (21+ with 1+ year licensed) and their license.',
+              'Current vehicle registration and proof of insurance.',
+            ]),
+            group('Vehicle check (examiners inspect before starting)', [
+              'Brake lights, turn signals, headlights, horn, and wipers all work.',
+              'Valid inspection sticker, no cracked windshield blocking view, and safe tire tread.',
+              'Center-accessible emergency / parking brake (required in states like MA).',
+              'Clean passenger seat and dashboard free of warning lights.',
+            ]),
+            group('Common automatic fail mistakes', [
+              'Rolling through a stop sign instead of coming to a full, dead stop.',
+              'Skipping shoulder / blind-spot checks on lane changes, merges, or pulling out.',
+              'Failing to yield to pedestrians in crosswalks or oncoming traffic on left turns.',
+              'Speeding in a school or residential zone, or hitting a curb during parking.',
+            ]),
+          ],
+        ),
+      ),
     );
   }
 
