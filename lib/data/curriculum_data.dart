@@ -59,8 +59,8 @@ class CurriculumData {
             ),
             CurriculumTask(
               id: 'task_1_1_2',
-              title: 'BGE Mirror Setup',
-              description: 'Adjust side mirrors 15° outward until the car body is just out of view, eliminating standard blind spots.',
+              title: 'Blind-Spot Mirror Setup',
+              description: 'Adjust side mirrors outward until the car body is just out of view, reducing possible blind spots.',
             ),
             CurriculumTask(
               id: 'task_1_1_3',
@@ -123,7 +123,7 @@ class CurriculumData {
             CurriculumTask(
               id: 'task_1_3_3',
               title: 'Straight-Line & Pivot Backing',
-              description: 'Back up 100 feet straight using the 12 o’clock hand grip while looking over the right shoulder; execute 90° pivot turns into open parking bays while backing.',
+              description: 'Back up 100 feet straight with left hand at 12 o’clock while looking over the right shoulder; execute 90° pivot turns into open parking bays while backing.',
             ),
           ],
           rubric: CurriculumRubric(
@@ -269,7 +269,7 @@ class CurriculumData {
           lessonNumber: '2.4',
           title: 'Curb Parking & Grade Management',
           shortTitle: 'Hill & Curb Parking',
-          parentCoachingCue: 'Remember the mnemonic: UCLA — Upper Curb, Left Always. Turn wheels left only when parking uphill with a curb.',
+          parentCoachingCue: 'Remember UCLA — Uphill Curb = Left Always. For every other hill case (downhill, or uphill without a curb), turn wheels right toward the shoulder.',
           tasks: [
             CurriculumTask(
               id: 'task_2_4_1',
@@ -278,8 +278,8 @@ class CurriculumData {
             ),
             CurriculumTask(
               id: 'task_2_4_2',
-              title: 'Downhill Parking (with or without Curb)',
-              description: 'Turn wheels hard right (toward curb/shoulder), set parking brake.',
+              title: 'Downhill or Uphill Without Curb',
+              description: 'Turn wheels hard right (toward curb or shoulder) so the car rolls off the road if brakes fail; set parking brake.',
             ),
             CurriculumTask(
               id: 'task_2_4_3',
@@ -411,7 +411,7 @@ class CurriculumData {
             CurriculumTask(
               id: 'task_3_4_2',
               title: '45-Degree Angle Entry',
-              description: "Reverse while cutting wheel hard right until driver side mirror aligns with rear car's front license plate/bumper.",
+              description: "Reverse at a 45° angle until your front bumper clears the car ahead, then straighten and cut hard left.",
             ),
             CurriculumTask(
               id: 'task_3_4_3',
@@ -439,7 +439,7 @@ class CurriculumData {
       targetHoursMin: 6,
       targetHoursMax: 8,
       milestoneBadgeName: 'Urban Specialist',
-      milestoneBadgeDescription: 'Confidently mastered multi-lane rotaries/roundabouts, micro-mobility scanning, and restricted parkway bridges.',
+      milestoneBadgeDescription: 'Confidently mastered multi-lane rotaries/roundabouts, bike & pedestrian scanning, and restricted parkway bridges.',
       lessons: [
         CurriculumLesson(
           id: 'lesson_4_1',
@@ -473,7 +473,7 @@ class CurriculumData {
         CurriculumLesson(
           id: 'lesson_4_2',
           lessonNumber: '4.2',
-          title: 'Urban Hazard Management & Micro-Mobility',
+          title: 'Urban Hazard Management, Bikes & Pedestrians',
           shortTitle: 'Urban & Pedestrians',
           parentCoachingCue: "Watch out for the 'Dooring Zone' next to parked cars. Leave at least 3 feet of space in case a door opens suddenly.",
           tasks: [
@@ -509,7 +509,7 @@ class CurriculumData {
             CurriculumTask(
               id: 'task_4_3_1',
               title: 'Low-Clearance & Narrow-Lane Awareness',
-              description: 'Read warning signs on historic parkways (e.g., Storrow/Memorial style constraints, 10-foot arches); maintain lane center in narrow lanes.',
+              description: 'Read warning signs on historic parkways and low bridges (e.g., 10-foot arches); maintain lane center in narrow lanes.',
             ),
             CurriculumTask(
               id: 'task_4_3_2',
@@ -657,7 +657,7 @@ class CurriculumData {
             CurriculumTask(
               id: 'task_6_1_2',
               title: 'Sightline Distance',
-              description: 'Maintain a speed that allows stopping within the distance illuminated by low beams (~160–200 feet).',
+              description: 'Maintain a speed that allows stopping within the distance illuminated by low beams (~200–300 feet).',
             ),
             CurriculumTask(
               id: 'task_6_1_3',
