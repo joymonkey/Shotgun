@@ -678,6 +678,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     }).toList(),
                   ),
                 ),
+                const ListTile(
+                  leading: Icon(Icons.info_outline),
+                  title: Text('Version'),
+                  trailing: Text(
+                    AppConfig.appVersion,
+                    style: TextStyle(color: AppTheme.textSecondary),
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
                   child: Text(
