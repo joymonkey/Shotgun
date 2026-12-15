@@ -38,7 +38,18 @@ class DriveLogListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !embeddedInTab,
-        title: const Text('Logbook'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/icon/plate_badge.png',
+              height: 24,
+              filterQuality: FilterQuality.medium,
+            ),
+            const SizedBox(width: 10),
+            const Text('Logbook'),
+          ],
+        ),
         actions: [
           if (learner != null)
             IconButton(

@@ -464,14 +464,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !widget.embeddedInTab,
-        title: const Text('Settings'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/icon/plate_badge.png',
+              height: 24,
+              filterQuality: FilterQuality.medium,
+            ),
+            const SizedBox(width: 10),
+            const Text('Settings'),
+          ],
+        ),
       ),
       body: Consumer2<DriveHoursProvider, SettingsProvider>(
         builder: (context, driveProvider, settingsProvider, _) {
           final rules = settingsProvider.activeStateRules;
           final hoursSummary = rules.totalHoursRequired > 0
               ? '${rules.totalHoursRequired} hrs total'
-                    '${rules.nightHoursRequired > 0 ? ' Â· ${rules.nightHoursRequired} night' : ''}'
+                    '${rules.nightHoursRequired > 0 ? ' · ${rules.nightHoursRequired} night' : ''}'
               : 'No required hours';
 
           return ListView(

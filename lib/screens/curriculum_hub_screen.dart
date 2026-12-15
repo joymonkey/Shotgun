@@ -53,8 +53,19 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !widget.embeddedInTab,
-        title: Text(
-          widget.embeddedInTab ? 'Coach' : 'Curriculum & Skill Mastery',
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/icon/plate_badge.png',
+              height: 24,
+              filterQuality: FilterQuality.medium,
+            ),
+            const SizedBox(width: 10),
+            Text(
+              widget.embeddedInTab ? 'Coach' : 'Curriculum & Skill Mastery',
+            ),
+          ],
         ),
         bottom: TabBar(
           controller: _tabController,
@@ -861,7 +872,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           if (needsHelpTasks.isNotEmpty) ...[
             _buildBreakdownCategory(
               context,
-              title: 'Needs Focus & Practice (Level 1)',
+              title: 'Needs Help (Level 1)',
               tasks: needsHelpTasks,
               color: Colors.orangeAccent,
               icon: Icons.warning_amber_rounded,
@@ -874,7 +885,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           if (proficientTasks.isNotEmpty) ...[
             _buildBreakdownCategory(
               context,
-              title: 'Proficient Skills (Level 2)',
+              title: 'Proficient (Level 2)',
               tasks: proficientTasks,
               color: Colors.blueAccent,
               icon: Icons.thumb_up_alt_outlined,
@@ -887,7 +898,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           if (masteredTasks.isNotEmpty) ...[
             _buildBreakdownCategory(
               context,
-              title: 'Mastered Skills (Level 3 - Independent)',
+              title: 'Mastered (Level 3)',
               tasks: masteredTasks,
               color: Colors.greenAccent,
               icon: Icons.check_circle_outline,
