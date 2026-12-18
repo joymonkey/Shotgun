@@ -5,7 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_config.dart';
 import '../l10n/l10n_ext.dart';
+import '../main.dart';
 import '../theme/app_theme.dart';
+import '../providers/active_drive_provider.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
@@ -203,7 +205,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await provider.deleteCurrentLearner();
       if (mounted &&
           context.read<DriveHoursProvider>().currentLearner == null) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const RootWrapper()),
+          (route) => false,
+        );
       }
     }
   }
@@ -281,9 +286,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     if (confirm == true && mounted) {
+      await context.read<ActiveDriveProvider>().discardTracking();
+      if (!mounted) return;
       await context.read<DriveHoursProvider>().wipeData();
       if (mounted) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const RootWrapper()),
+          (route) => false,
+        );
       }
     }
   }

@@ -68,6 +68,7 @@ class _RootWrapperState extends State<RootWrapper> {
         }
         
         if (provider.currentLearner == null) {
+          _lastLoadedLearnerId = null;
           return const OnboardingScreen();
         }
 

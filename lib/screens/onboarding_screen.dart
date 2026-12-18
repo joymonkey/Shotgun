@@ -13,7 +13,6 @@ import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/highway_progress_track.dart';
-import 'main_shell_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -106,14 +105,58 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     await settingsProvider.setOfflineMode(true);
     await driveProvider.loadLearnerAndLogs(learnerId);
 
+    // RootWrapper watches DriveHoursProvider and automatically swaps from
+    // OnboardingScreen to MainShellScreen once currentLearner is non-null.
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MainShellScreen()),
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
+  }
+
+  Future<void> _pickLanguage(BuildContext context) async {
+    final settingsProvider = context.read<SettingsProvider>();
+    final l10n = context.l10n;
+    final options = <(String?, String)>[
+      (null, l10n.settingsLanguageSystem),
+      ('en', l10n.settingsLanguageEnglish),
+      ('es', l10n.settingsLanguageSpanish),
+    ];
+
+    final chosen = await showModalBottomSheet<String?>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            for (final (code, label) in options)
+              ListTile(
+                title: Text(label),
+                trailing: settingsProvider.localeCode == code
+                    ? const Icon(
+                        Icons.check,
+                        color: AppTheme.interstateGreenBright,
+                      )
+                    : null,
+                onTap: () => Navigator.pop(ctx, code ?? '__system__'),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
     );
+
+    if (chosen != null && mounted) {
+      await settingsProvider.updateLocaleCode(
+        chosen == '__system__' ? null : chosen,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final activeLangCode = context.activeLocale.languageCode.toUpperCase();
+
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -121,13 +164,58 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Branded License-Plate Header
-              Center(
-                child: Image.asset(
-                  'assets/icon/plate_badge.png',
-                  height: 92,
-                  fit: BoxFit.contain,
-                ),
+              // Branded License-Plate Header with compact top-right Language pill
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  Image.asset(
+                    'assets/icon/plate_badge.png',
+                    height: 92,
+                    fit: BoxFit.contain,
+                  ),
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: Material(
+                      color: AppTheme.cockpitSurface,
+                      borderRadius: BorderRadius.circular(20),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () => _pickLanguage(context),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: AppTheme.hairlineBorder),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.translate_outlined,
+                                size: 15,
+                                color: AppTheme.textSecondary,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                activeLangCode,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.textPrimary,
+                                  letterSpacing: 0.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 10),
               Text(
