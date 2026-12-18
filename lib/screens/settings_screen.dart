@@ -477,25 +477,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   String _languageSubtitle(BuildContext context, String? localeCode) {
     final l10n = context.l10n;
-    switch (localeCode) {
-      case 'en':
-        return l10n.settingsLanguageEnglish;
-      case 'es':
-        return l10n.settingsLanguageSpanish;
-      default:
-        return l10n.settingsLanguageSystem;
-    }
+    final activeCode = localeCode ?? context.activeLocale.languageCode;
+    return activeCode == 'es'
+        ? l10n.settingsLanguageSpanish
+        : l10n.settingsLanguageEnglish;
   }
 
   Future<void> _pickLanguage(SettingsProvider settingsProvider) async {
     final l10n = context.l10n;
-    final options = <(String?, String)>[
-      (null, l10n.settingsLanguageSystem),
+    final activeCode =
+        settingsProvider.localeCode ?? context.activeLocale.languageCode;
+    final options = <(String, String)>[
       ('en', l10n.settingsLanguageEnglish),
       ('es', l10n.settingsLanguageSpanish),
     ];
 
-    final chosen = await showModalBottomSheet<String?>(
+    final chosen = await showModalBottomSheet<String>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(
@@ -505,13 +502,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             for (final (code, label) in options)
               ListTile(
                 title: Text(label),
-                trailing: settingsProvider.localeCode == code
+                trailing: activeCode == code
                     ? const Icon(
                         Icons.check,
                         color: AppTheme.interstateGreenBright,
                       )
                     : null,
-                onTap: () => Navigator.pop(ctx, code ?? '__system__'),
+                onTap: () => Navigator.pop(ctx, code),
               ),
             const SizedBox(height: 8),
           ],
@@ -520,9 +517,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     if (chosen != null && mounted) {
-      await settingsProvider.updateLocaleCode(
-        chosen == '__system__' ? null : chosen,
-      );
+      await settingsProvider.updateLocaleCode(chosen);
     }
   }
 

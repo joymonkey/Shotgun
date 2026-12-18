@@ -116,13 +116,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> _pickLanguage(BuildContext context) async {
     final settingsProvider = context.read<SettingsProvider>();
     final l10n = context.l10n;
-    final options = <(String?, String)>[
-      (null, l10n.settingsLanguageSystem),
+    final activeCode =
+        settingsProvider.localeCode ?? context.activeLocale.languageCode;
+    final options = <(String, String)>[
       ('en', l10n.settingsLanguageEnglish),
       ('es', l10n.settingsLanguageSpanish),
     ];
 
-    final chosen = await showModalBottomSheet<String?>(
+    final chosen = await showModalBottomSheet<String>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(
@@ -132,13 +133,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             for (final (code, label) in options)
               ListTile(
                 title: Text(label),
-                trailing: settingsProvider.localeCode == code
+                trailing: activeCode == code
                     ? const Icon(
                         Icons.check,
                         color: AppTheme.interstateGreenBright,
                       )
                     : null,
-                onTap: () => Navigator.pop(ctx, code ?? '__system__'),
+                onTap: () => Navigator.pop(ctx, code),
               ),
             const SizedBox(height: 8),
           ],
@@ -147,9 +148,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
 
     if (chosen != null && mounted) {
-      await settingsProvider.updateLocaleCode(
-        chosen == '__system__' ? null : chosen,
-      );
+      await settingsProvider.updateLocaleCode(chosen);
     }
   }
 
