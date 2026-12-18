@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 import '../data/database_helper.dart';
 import '../data/curriculum_data.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/drive_log.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/curriculum_provider.dart';
@@ -158,14 +159,14 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Tag Practiced Skills',
-                            style: TextStyle(
+                          Text(
+                            context.l10n.manualTagPracticedSkills,
+                            style: const TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold),
                           ),
                           TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('Done'),
+                            child: Text(context.l10n.commonDone),
                           ),
                         ],
                       ),
@@ -209,7 +210,9 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                                     dense: true,
                                     title: Text(task.title),
                                     subtitle: Text(
-                                        'Lesson ${lesson.lessonNumber}',
+                                        context.l10n.summaryLessonNumber(
+                                          lesson.lessonNumber,
+                                        ),
                                         style: const TextStyle(fontSize: 11)),
                                     value: currentRating != null,
                                     onChanged: (bool? checked) {
@@ -241,23 +244,23 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
   }
 
   Future<void> _deleteLog() async {
+    final l10n = context.l10n;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Entry?'),
-        content: const Text(
-            'Are you sure you want to delete this drive log? This action cannot be undone.'),
+        title: Text(l10n.manualDeleteEntryTitle),
+        content: Text(l10n.manualDeleteEntryBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.redAccent,
                 foregroundColor: Colors.white),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -277,7 +280,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
 
     if (_dayMinutes == 0 && _nightMinutes == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please enter driving duration.')));
+          SnackBar(content: Text(context.l10n.manualEnterDurationError)));
       return;
     }
 
@@ -356,16 +359,18 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-            widget.existingLog != null ? 'Edit Log' : 'Add Missing Hours'),
+        title: Text(widget.existingLog != null
+            ? l10n.manualEditLogTitle
+            : l10n.manualAddHoursTitle),
         centerTitle: true,
         actions: [
           if (widget.existingLog != null)
             IconButton(
               icon: const Icon(Icons.delete),
-              tooltip: 'Delete Log',
+              tooltip: l10n.manualDeleteLogTooltip,
               onPressed: _deleteLog,
             ),
         ],
@@ -382,9 +387,10 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                   children: [
                     Expanded(
                       child: ListTile(
-                        title: const Text('Date'),
-                        subtitle:
-                            Text(DateFormat.yMMMd().format(_selectedDate)),
+                        title: Text(l10n.manualDateLabel),
+                        subtitle: Text(
+                          DateFormat.yMMMd(context.localeTag).format(_selectedDate),
+                        ),
                         trailing: const Icon(Icons.calendar_today),
                         onTap: () => _selectDate(context),
                         contentPadding: EdgeInsets.zero,
@@ -393,7 +399,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                     const SizedBox(width: 16),
                     Expanded(
                       child: ListTile(
-                        title: const Text('Start Time'),
+                        title: Text(l10n.manualStartTimeLabel),
                         subtitle: Text(_startTime.format(context)),
                         trailing: const Icon(Icons.access_time),
                         onTap: () => _selectTime(context),
@@ -403,8 +409,8 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                const Text('Duration (Minutes)',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(l10n.manualDurationLabel,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -412,9 +418,9 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                       child: TextFormField(
                         initialValue:
                             _dayMinutes == 0 ? '' : _dayMinutes.toString(),
-                        decoration: const InputDecoration(
-                            labelText: 'Day Minutes',
-                            border: OutlineInputBorder()),
+                        decoration: InputDecoration(
+                            labelText: l10n.summaryDayMinutes,
+                            border: const OutlineInputBorder()),
                         keyboardType: TextInputType.number,
                         onChanged: (val) {
                           _dayMinutes = int.tryParse(val) ?? 0;
@@ -426,9 +432,9 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                       child: TextFormField(
                         initialValue:
                             _nightMinutes == 0 ? '' : _nightMinutes.toString(),
-                        decoration: const InputDecoration(
-                            labelText: 'Night Minutes',
-                            border: OutlineInputBorder()),
+                        decoration: InputDecoration(
+                            labelText: l10n.summaryNightMinutes,
+                            border: const OutlineInputBorder()),
                         keyboardType: TextInputType.number,
                         onChanged: (val) {
                           _nightMinutes = int.tryParse(val) ?? 0;
@@ -460,17 +466,17 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                     return TextFormField(
                       controller: controller,
                       focusNode: focusNode,
-                      decoration: const InputDecoration(
-                        labelText: 'Location',
-                        hintText: 'e.g., Highway, Parking Lot',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.summaryLocationLabel,
+                        hintText: l10n.summaryLocationHint,
+                        border: const OutlineInputBorder(),
                       ),
                     );
                   },
                 ),
                 const SizedBox(height: 16),
-                const Text('Road Environments Practiced',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(l10n.summaryRoadEnvironments,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -478,7 +484,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                   children: roadTypeOptions.map((option) {
                     final isSelected = _selectedRoadTypes.contains(option.id);
                     return FilterChip(
-                      label: Text(option.label),
+                      label: Text(localizedRoadTypeLabel(context, option.id)),
                       selected: isSelected,
                       onSelected: (selected) {
                         setState(() {
@@ -506,9 +512,9 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                       padding: const EdgeInsets.only(bottom: 16.0),
                       child: DropdownButtonFormField<String>(
                         initialValue: effectiveId,
-                        decoration: const InputDecoration(
-                          labelText: 'Supervising Driver',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l10n.summarySupervisingDriver,
+                          border: const OutlineInputBorder(),
                         ),
                         items: supervisors.map((s) {
                           return DropdownMenuItem<String>(
@@ -527,14 +533,14 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                 ),
                 DropdownButtonFormField<String>(
                   initialValue: _selectedWeatherId,
-                  decoration: const InputDecoration(
-                    labelText: 'Weather',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.summaryWeather,
+                    border: const OutlineInputBorder(),
                   ),
                   items: weatherOptions.map((option) {
                     return DropdownMenuItem<String>(
                       value: option.id,
-                      child: Text(option.label),
+                      child: Text(localizedWeatherLabel(context, option.id)),
                     );
                   }).toList(),
                   onChanged: (val) {
@@ -546,10 +552,10 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _notesController,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes',
-                    hintText: 'What did you practice?',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.summaryNotesLabel,
+                    hintText: l10n.summaryNotesHint,
+                    border: const OutlineInputBorder(),
                   ),
                   maxLines: 2,
                 ),
@@ -559,16 +565,17 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Skills Practiced',
+                    Text(
+                      l10n.manualSkillsPracticed,
                       style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     TextButton.icon(
                       onPressed: () => _showAddSkillsModal(context),
                       icon: const Icon(Icons.add, size: 18),
-                      label: Text(
-                          _evaluations.isEmpty ? 'Tag Skills' : 'Add / Tag Skills'),
+                      label: Text(_evaluations.isEmpty
+                          ? l10n.summaryTagSkills
+                          : l10n.manualAddTagSkills),
                     ),
                   ],
                 ),
@@ -610,7 +617,10 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                                             padding:
                                                 const EdgeInsets.only(top: 2.0),
                                             child: Text(
-                                              'Lesson ${lesson.lessonNumber}: ${lesson.displayShortTitle}',
+                                              l10n.homeLessonTitle(
+                                                lesson.lessonNumber,
+                                                lesson.displayShortTitle,
+                                              ),
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 color: Colors.grey.shade400,
@@ -623,7 +633,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                                   IconButton(
                                     icon: const Icon(Icons.info_outline,
                                         size: 18, color: Colors.grey),
-                                    tooltip: 'Change Grade / View Rubric',
+                                    tooltip: l10n.manualChangeGradeTooltip,
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
                                     onPressed: () => _showChangeRatingDialog(
@@ -633,7 +643,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                                   IconButton(
                                     icon: const Icon(Icons.close,
                                         size: 18, color: Colors.grey),
-                                    tooltip: 'Remove Skill',
+                                    tooltip: l10n.manualRemoveSkillTooltip,
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
                                     onPressed: () {
@@ -649,7 +659,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                                 children: [
                                   _buildManualRatingChip(
                                     1,
-                                    'Needs Help',
+                                    l10n.ratingNeedsHelp,
                                     Icons.warning_amber_rounded,
                                     rating == 1,
                                     Colors.orangeAccent,
@@ -659,7 +669,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                                   const SizedBox(width: 6),
                                   _buildManualRatingChip(
                                     2,
-                                    'Proficient',
+                                    l10n.ratingProficient,
                                     Icons.thumb_up_alt_outlined,
                                     rating == 2,
                                     Colors.lightBlueAccent,
@@ -669,7 +679,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                                   const SizedBox(width: 6),
                                   _buildManualRatingChip(
                                     3,
-                                    'Independent',
+                                    l10n.ratingIndependent,
                                     Icons.check_circle_outline,
                                     rating == 3,
                                     Colors.greenAccent,
@@ -693,8 +703,8 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                     onPressed: _saveLog,
                     style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16)),
-                    child: const Text('Save Drive Log',
-                        style: TextStyle(fontSize: 18)),
+                    child: Text(l10n.summarySaveButton,
+                        style: const TextStyle(fontSize: 18)),
                   ),
               ],
             ),
@@ -754,6 +764,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
   }
 
   void _showChangeRatingDialog(String taskId, int currentRating) {
+    final l10n = context.l10n;
     final task = CurriculumData.getTaskById(taskId);
     final lesson = CurriculumData.getLessonForTask(taskId);
     if (task == null) return;
@@ -794,7 +805,10 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 2.0),
                     child: Text(
-                      'Lesson ${lesson.lessonNumber}: ${lesson.displayShortTitle}',
+                      l10n.homeLessonTitle(
+                        lesson.lessonNumber,
+                        lesson.displayShortTitle,
+                      ),
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade400,
@@ -802,9 +816,9 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                     ),
                   ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Select Level of Mastery:',
-                  style: TextStyle(
+                Text(
+                  l10n.manualSelectMastery,
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: Colors.white70,
@@ -815,9 +829,9 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                   taskId: taskId,
                   rating: 1,
                   icon: Icons.warning_amber_rounded,
-                  title: 'Needs Help',
+                  title: l10n.ratingNeedsHelp,
                   description: lesson?.rubric.level1Description ??
-                      'Requires direct intervention / guidance',
+                      l10n.manualFallbackLevel1,
                   color: Colors.orangeAccent,
                   isSelected: _evaluations[taskId] == 1,
                 ),
@@ -826,9 +840,9 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                   taskId: taskId,
                   rating: 2,
                   icon: Icons.thumb_up_alt_outlined,
-                  title: 'Proficient',
+                  title: l10n.ratingProficient,
                   description: lesson?.rubric.level2Description ??
-                      'Executes safely with occasional verbal cues',
+                      l10n.manualFallbackLevel2,
                   color: Colors.lightBlueAccent,
                   isSelected: _evaluations[taskId] == 2,
                 ),
@@ -837,9 +851,9 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                   taskId: taskId,
                   rating: 3,
                   icon: Icons.check_circle_outline,
-                  title: 'Independent / Mastered',
+                  title: l10n.ratingIndependentMastered,
                   description: lesson?.rubric.level3Description ??
-                      'Flawless execution without reminders',
+                      l10n.manualFallbackLevel3,
                   color: Colors.greenAccent,
                   isSelected: _evaluations[taskId] == 3,
                 ),

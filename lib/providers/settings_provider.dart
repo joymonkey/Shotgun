@@ -13,11 +13,15 @@ class SettingsProvider with ChangeNotifier {
   int? _customTotalHours;
   int? _customNightHours;
   bool _isOfflineMode = false;
+  String? _localeCode; // null = system default, 'en', 'es'
 
   TimeOfDay get nightTimeStart => _nightTimeStart;
   TimeOfDay get nightTimeEnd => _nightTimeEnd;
   String get activeStateCode => _activeStateCode;
   bool get isOfflineMode => _isOfflineMode;
+  String? get localeCode => _localeCode;
+  Locale? get localeOverride =>
+      _localeCode != null ? Locale(_localeCode!) : null;
   
   StateRules get activeStateRules {
     final baseRules = supportedStates[_activeStateCode] ?? supportedStates['MA']!;
@@ -47,6 +51,7 @@ class SettingsProvider with ChangeNotifier {
     final savedTotalHours = _prefs?.getInt('customTotalHours');
     final savedNightHours = _prefs?.getInt('customNightHours');
     final savedOfflineMode = _prefs?.getBool('isOfflineMode');
+    final savedLocaleCode = _prefs?.getString('localeCode');
 
     if (savedStateCode != null && supportedStates.containsKey(savedStateCode)) {
       _activeStateCode = savedStateCode;
@@ -54,6 +59,9 @@ class SettingsProvider with ChangeNotifier {
     if (savedTotalHours != null) _customTotalHours = savedTotalHours;
     if (savedNightHours != null) _customNightHours = savedNightHours;
     if (savedOfflineMode != null) _isOfflineMode = savedOfflineMode;
+    if (savedLocaleCode == 'en' || savedLocaleCode == 'es') {
+      _localeCode = savedLocaleCode;
+    }
 
     if (startHour != null && startMinute != null) {
       _nightTimeStart = TimeOfDay(hour: startHour, minute: startMinute);
@@ -115,6 +123,19 @@ class SettingsProvider with ChangeNotifier {
     notifyListeners();
     if (_prefs != null) {
       await _prefs!.setBool('isOfflineMode', offline);
+    }
+  }
+
+  Future<void> updateLocaleCode(String? code) async {
+    final normalized = (code == 'en' || code == 'es') ? code : null;
+    _localeCode = normalized;
+    notifyListeners();
+    if (_prefs != null) {
+      if (normalized == null) {
+        await _prefs!.remove('localeCode');
+      } else {
+        await _prefs!.setString('localeCode', normalized);
+      }
     }
   }
 }

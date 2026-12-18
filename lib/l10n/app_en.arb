@@ -1,0 +1,562 @@
+{
+  "@@locale": "en",
+  "appTitle": "{appName}",
+  "@appTitle": {
+    "placeholders": {
+      "appName": { "type": "String" }
+    }
+  },
+
+  "navDashboard": "Dashboard",
+  "navLogbook": "Logbook",
+  "navCoach": "Coach",
+  "navSettings": "Settings",
+
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonAdd": "Add",
+  "commonDelete": "Delete",
+  "commonClose": "Close",
+  "commonDone": "Done",
+  "commonBack": "Back",
+  "commonSkip": "Skip",
+  "commonStop": "Stop",
+  "commonNotSet": "Not set",
+  "commonNotRecorded": "Not recorded",
+  "commonNotSpecified": "Not specified",
+  "commonNone": "None",
+  "commonActive": "Active",
+  "commonSkills": "Skills",
+  "commonSupervisor": "Supervisor",
+
+  "weatherClear": "Clear / Dry",
+  "weatherRainLight": "Light Rain / Wet Roads",
+  "weatherRainHeavy": "Heavy Rain / Downpour",
+  "weatherSnowIce": "Snow / Ice / Slush",
+  "weatherFog": "Fog / Low Visibility",
+  "weatherWind": "High Wind",
+
+  "roadParkingLot": "Parking Lot",
+  "roadResidential": "Residential",
+  "roadUrban": "Urban / Multi-Lane",
+  "roadRural": "Rural / Country",
+  "roadHighway": "Highway / Expressway",
+
+  "vehicleSedan": "Sedan",
+  "vehicleHatchback": "Hatchback",
+  "vehicleSuv": "SUV",
+  "vehiclePickup": "Pickup",
+  "vehicleWagon": "Wagon",
+  "vehicleCoupe": "Coupe",
+  "vehicleMinivan": "Minivan",
+
+  "ratingNeedsHelp": "Needs Help",
+  "ratingProficient": "Proficient",
+  "ratingIndependent": "Independent",
+  "ratingIndependentMastered": "Independent / Mastered",
+  "ratingNotGraded": "Not Graded",
+
+  "onboardingTagline": "100% Offline  •  Zero GPS  •  Zero Accounts",
+  "onboardingStep1": "1. Profile & State",
+  "onboardingStep2": "2. Pick Your Ride",
+  "onboardingLearnerNameLabel": "Learner's Name",
+  "onboardingLearnerNameHint": "e.g., Alex",
+  "onboardingLearnerNameError": "Enter learner name",
+  "onboardingSupervisorNameLabel": "Your Name (Supervising Driver)",
+  "onboardingSupervisorNameHint": "e.g., Mom, Dad, or Full Name",
+  "onboardingSupervisorNameError": "Enter supervisor name",
+  "onboardingStateRulesLabel": "State Licensing Rules",
+  "onboardingStateRequirementsHeader": "{stateName} REQUIREMENTS",
+  "@onboardingStateRequirementsHeader": {
+    "placeholders": { "stateName": { "type": "String" } }
+  },
+  "onboardingTotalHours": "Total: {value}",
+  "@onboardingTotalHours": {
+    "placeholders": { "value": { "type": "String" } }
+  },
+  "onboardingNightHours": "Night: {value}",
+  "@onboardingNightHours": {
+    "placeholders": { "value": { "type": "String" } }
+  },
+  "onboardingHoursCount": "{hours} hrs",
+  "@onboardingHoursCount": {
+    "placeholders": { "hours": { "type": "int" } }
+  },
+  "onboardingNoMin": "No min",
+  "onboardingRecommended": "Recommended",
+  "onboardingPermitDateLabel": "Permit Issue Date (Optional)",
+  "onboardingPermitDateHint": "Tap to track 6-month holding period",
+  "onboardingNextButton": "Next: Pick Your Ride",
+  "onboardingTrackerTitle": "Your Highway Progress Tracker",
+  "onboardingTrackerSubtitle": "Choose the vehicle silhouette & paint color that drives toward the Road Test sign as you log hours.",
+  "onboardingVehicleStyle": "VEHICLE STYLE",
+  "onboardingPaintColor": "PAINT COLOR",
+  "onboardingDisclaimer": "{appName} is an independent practice & coaching aid by {publisher}, not affiliated with any state RMV/DMV, and does not replace certified driver education.",
+  "@onboardingDisclaimer": {
+    "placeholders": {
+      "appName": { "type": "String" },
+      "publisher": { "type": "String" }
+    }
+  },
+  "onboardingLetsDrive": "Let's Drive",
+
+  "homeStartDrive": "START DRIVE",
+  "homeResumeDrive": "RESUME DRIVE",
+  "homeLogPast": "Log Past",
+  "homeRecentDrives": "RECENT DRIVES",
+  "homeOpenLogbook": "Open Logbook",
+  "homeViewAll": "View All ({count})",
+  "@homeViewAll": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "homeDrivePaused": "DRIVE PAUSED",
+  "homeActiveDriveRunning": "ACTIVE DRIVE RUNNING",
+  "homeElapsedTapToOpen": "{time} elapsed — tap to open cockpit",
+  "@homeElapsedTapToOpen": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "homeSupervisedHours": "SUPERVISED HOURS",
+  "homeOfTotalHrs": "/ {hours} hrs",
+  "@homeOfTotalHrs": {
+    "placeholders": { "hours": { "type": "int" } }
+  },
+  "homeHrsLogged": "hrs logged",
+  "homeNightLabel": "Night",
+  "homeSkillsCount": "Skills ({earned}/6)",
+  "@homeSkillsCount": {
+    "placeholders": { "earned": { "type": "int" } }
+  },
+  "homeTestEligible": "Test eligible {date}",
+  "@homeTestEligible": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "homePermitHoldComplete": "Permit hold complete",
+  "homeHrsPerWeek": "{rate} hrs/wk",
+  "@homeHrsPerWeek": {
+    "placeholders": { "rate": { "type": "String" } }
+  },
+  "homeEstDate": " · est. {date}",
+  "@homeEstDate": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "homePracticeTodayPhase": "PRACTICE TODAY • PHASE {number}",
+  "@homePracticeTodayPhase": {
+    "placeholders": { "number": { "type": "int" } }
+  },
+  "homeLessonTitle": "Lesson {number}: {title}",
+  "@homeLessonTitle": {
+    "placeholders": {
+      "number": { "type": "String" },
+      "title": { "type": "String" }
+    }
+  },
+  "homeFocusPrefix": "Focus: {tasks}",
+  "@homeFocusPrefix": {
+    "placeholders": { "tasks": { "type": "String" } }
+  },
+  "homeNoDrivesTitle": "No drives logged yet",
+  "homeNoDrivesSubtitle": "Tap START DRIVE from the passenger seat to time a session and follow live coaching cues.",
+  "homeDriveBadgeLabel": "DRIVE",
+  "homeDayMinutes": "Day {minutes}m",
+  "@homeDayMinutes": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "homeNightMinutes": "Night {minutes}m",
+  "@homeNightMinutes": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+
+  "plateStateLearner": "{stateName} Learner",
+  "@plateStateLearner": {
+    "placeholders": { "stateName": { "type": "String" } }
+  },
+  "plateHoldMet": "6-Mo Hold Met",
+  "plateDaysToRoadTest": "{days}d to Road Test",
+  "@plateDaysToRoadTest": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "plateCustomizeVehicleTooltip": "Customize Vehicle",
+
+  "vehicleGarageTitle": "Customize Your Ride",
+  "vehicleGarageSubtitle": "Choose the vehicle silhouette & paint color for your highway tracker.",
+  "vehicleGarageSave": "Save Vehicle",
+  "highwayRoadTop": "ROAD",
+  "highwayRoadBottom": "TEST",
+
+  "checklistTitle": "Pre-drive check",
+  "checklistItemSeat": "Seat & steering wheel adjusted",
+  "checklistItemMirrors": "Mirrors set (rearview & side)",
+  "checklistItemSeatbelts": "Seatbelts buckled",
+  "checklistItemLights": "Lights, wipers & climate ready",
+  "checklistItemPhone": "Learner's phone stowed away",
+  "checklistDontShow": "Don't show before drives (can re-enable in Settings)",
+  "checklistStartTimer": "START TIMER",
+
+  "roadmapCardTitle": "Road to a full license",
+  "roadmapStepProgress": "Step {current} of {total}: {title}",
+  "@roadmapStepProgress": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" },
+      "title": { "type": "String" }
+    }
+  },
+  "roadmapHoursOf": "{logged} of {required} hrs",
+  "@roadmapHoursOf": {
+    "placeholders": {
+      "logged": { "type": "int" },
+      "required": { "type": "int" }
+    }
+  },
+  "roadmapTestEligibleLower": "test eligible {date}",
+  "@roadmapTestEligibleLower": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "roadmapPermitHoldCompleteLower": "permit hold complete",
+  "roadmapGeneralOutline": "General outline. Check {stateName} rules for details.",
+  "@roadmapGeneralOutline": {
+    "placeholders": { "stateName": { "type": "String" } }
+  },
+
+  "activeDriveTitle": "Active Drive",
+  "activeDriveShortSessionTitle": "Short Session",
+  "activeDriveShortSessionBody": "This drive session was less than 5 minutes. Do you want to log this time, or disregard it?",
+  "activeDriveLogTime": "Log Drive Time",
+  "activeDriveContinue": "Continue This Drive",
+  "activeDriveDisregard": "Disregard This Drive",
+  "activeDriveStopTitle": "Stop Driving Session?",
+  "activeDriveStopBody": "Are you sure you want to stop the timer and review this session?",
+  "activeDriveCurriculumTitle": "Driving Curriculum",
+  "activeDriveTaskCount": "{count} tasks",
+  "@activeDriveTaskCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "activeDriveKeepAwakeOn": "Keep Screen Awake: ON",
+  "activeDriveKeepAwakeOff": "Keep Screen Awake: OFF",
+  "activeDriveKeepAwakeEnabledMsg": "Screen will stay awake during this drive.",
+  "activeDriveKeepAwakeDisabledMsg": "Screen sleep restored to system default.",
+  "activeDriveBrowseCurriculumTooltip": "Browse Curriculum",
+  "activeDriveBrowseAllButton": "Browse All 6 Phases & Lessons",
+  "activeDriveTimeLabel": "DRIVE TIME",
+  "activeDriveDayBadge": "DAY",
+  "activeDriveNightBadge": "NIGHT",
+  "activeDrivePaused": "PAUSED",
+  "activeDriveResume": "RESUME",
+  "activeDrivePause": "PAUSE",
+  "activeDriveStopButton": "STOP DRIVE",
+  "activeDrivePhaseHeader": "PHASE {number}: {title}",
+  "@activeDrivePhaseHeader": {
+    "placeholders": {
+      "number": { "type": "int" },
+      "title": { "type": "String" }
+    }
+  },
+  "activeDriveCoachingCueHeader": "PARENT COACHING CUE",
+  "activeDriveTasksForLesson": "Tasks for Lesson {number}",
+  "@activeDriveTasksForLesson": {
+    "placeholders": { "number": { "type": "String" } }
+  },
+  "activeDriveTasksMarked": "{marked}/{total} Marked",
+  "@activeDriveTasksMarked": {
+    "placeholders": {
+      "marked": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "activeDriveViewRubricTooltip": "View Details & Rubric",
+  "activeDriveEvaluationRubric": "Evaluation Rubric:",
+
+  "summaryTitle": "Drive Summary",
+  "summaryTotalTimeMinutes": "Total Time: {minutes} minutes",
+  "@summaryTotalTimeMinutes": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "summaryTimeSplit": "Time Split (Editable)",
+  "summaryDayMinutes": "Day Minutes",
+  "summaryNightMinutes": "Night Minutes",
+  "summaryLocationLabel": "Location",
+  "summaryLocationHint": "e.g., Highway, Parking Lot",
+  "summaryRoadEnvironments": "Road Environments Practiced",
+  "summarySupervisingDriver": "Supervising Driver",
+  "summaryWeather": "Weather",
+  "summaryNotesLabel": "Notes",
+  "summaryNotesHint": "What did you practice?",
+  "summarySaveButton": "Save Drive Log",
+  "summaryDiscardButton": "Discard Session",
+  "summarySkillsPracticedGraded": "Skills Practiced & Graded",
+  "summaryTagSkills": "Tag Skills",
+  "summaryEditSkills": "Edit Skills",
+  "summaryNoSkillsTagged": "No skills tagged for this drive session.\nTap \"+ Tag Skills\" above to record progress.",
+  "summarySelectPracticedSkills": "Select Practiced Skills",
+  "summaryLessonNumber": "Lesson {number}",
+  "@summaryLessonNumber": {
+    "placeholders": { "number": { "type": "String" } }
+  },
+  "summaryErrorNoActiveLearner": "Error: No active learner.",
+  "summaryBadgeUnlockedTitle": "Milestone Badge Unlocked!",
+  "summaryAwesome": "Awesome!",
+
+  "manualEditLogTitle": "Edit Log",
+  "manualAddHoursTitle": "Add Missing Hours",
+  "manualDeleteLogTooltip": "Delete Log",
+  "manualDeleteEntryTitle": "Delete Entry?",
+  "manualDeleteEntryBody": "Are you sure you want to delete this drive log? This action cannot be undone.",
+  "manualEnterDurationError": "Please enter driving duration.",
+  "manualManuallyAddedNote": "Manually added",
+  "manualDateLabel": "Date",
+  "manualStartTimeLabel": "Start Time",
+  "manualDurationLabel": "Duration (Minutes)",
+  "manualSkillsPracticed": "Skills Practiced",
+  "manualAddTagSkills": "Add / Tag Skills",
+  "manualTagPracticedSkills": "Tag Practiced Skills",
+  "manualChangeGradeTooltip": "Change Grade / View Rubric",
+  "manualRemoveSkillTooltip": "Remove Skill",
+  "manualSelectMastery": "Select Level of Mastery:",
+  "manualFallbackLevel1": "Requires direct intervention / guidance",
+  "manualFallbackLevel2": "Executes safely with occasional verbal cues",
+  "manualFallbackLevel3": "Flawless execution without reminders",
+
+  "logbookLogPastTooltip": "Log Past Drive",
+  "logbookExportTooltip": "Export, Backup & Merge",
+  "logbookMergedSummary": "Merged {added} new drives, {updated} updated, {evals} skill ratings!",
+  "@logbookMergedSummary": {
+    "placeholders": {
+      "added": { "type": "int" },
+      "updated": { "type": "int" },
+      "evals": { "type": "int" }
+    }
+  },
+  "logbookNoLogsExport": "No drive logs to export.",
+  "logbookMenuPdf": "Printable driving log (PDF)",
+  "logbookMenuBackup": "Back up (.shotgun)",
+  "logbookMenuRestore": "Restore or merge backup",
+  "logbookEmptyTitle": "Your logbook is empty",
+  "logbookEmptySubtitle": "Completed drives and manual entries will appear here, ready to merge or print for the DMV.",
+  "logbookMetricDrives": "DRIVES",
+  "logbookMetricDay": "DAY",
+  "logbookMetricNight": "NIGHT",
+  "logbookSupPrefix": "Sup: {name}",
+  "@logbookSupPrefix": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "detailTitle": "Drive #{number} Details",
+  "@detailTitle": {
+    "placeholders": { "number": { "type": "int" } }
+  },
+  "detailTotalTime": "Total Time",
+  "detailDayTime": "Day Time",
+  "detailNightTime": "Night Time",
+  "detailDriveConditions": "Drive Conditions",
+  "detailRoadTypes": "Road Types",
+  "detailNotesObservations": "Notes & Observations",
+  "detailSkillsScored": "Skills Scored",
+  "detailNoSkillsScored": "No specific curriculum tasks were scored during this drive session.",
+  "detailGeneralSkills": "General Driving Skills",
+  "detailEditThisLog": "Edit This Drive Log",
+
+  "coachFullTitle": "Curriculum & Skill Mastery",
+  "coachTabRoadmap": "Roadmap",
+  "coachTabSkills": "Skills",
+  "coachTabParentGuide": "Parent Guide",
+  "coachCurriculumPhases": "Curriculum Phases",
+  "coachOverallMastery": "Overall Curriculum Mastery",
+  "coachMicroSkillsMastered": "{mastered} of {total} micro-skills mastered (Level 3)",
+  "@coachMicroSkillsMastered": {
+    "placeholders": {
+      "mastered": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "coachPhasesSummary": "6 Phases • 21 Lessons • Rubric Evaluated",
+  "coachBadgesTitle": "Phase Milestone Badges",
+  "coachBadgesUnlockedCount": "{earned}/6 Unlocked",
+  "@coachBadgesUnlockedCount": {
+    "placeholders": { "earned": { "type": "int" } }
+  },
+  "coachBadgeUnlocked": "UNLOCKED",
+  "coachBadgeDonePercent": "{percent}% Done",
+  "@coachBadgeDonePercent": {
+    "placeholders": { "percent": { "type": "int" } }
+  },
+  "coachPhaseTitle": "Phase {number}: {title}",
+  "@coachPhaseTitle": {
+    "placeholders": {
+      "number": { "type": "int" },
+      "title": { "type": "String" }
+    }
+  },
+  "coachPhaseTargetHours": "{min}–{max} hrs • {environment}",
+  "@coachPhaseTargetHours": {
+    "placeholders": {
+      "min": { "type": "int" },
+      "max": { "type": "int" },
+      "environment": { "type": "String" }
+    }
+  },
+  "coachTasksMastered": "{mastered}/{total} tasks mastered",
+  "@coachTasksMastered": {
+    "placeholders": {
+      "mastered": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "coachPracticedTimes": "{count, plural, =1{Practiced 1 time} other{Practiced {count} times}}",
+  "@coachPracticedTimes": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "coachManualSetRating": "Manually Set / Update Rating:",
+  "coachAttributionsTitle": "Curriculum & Framework Attributions",
+  "coachAttributionsIntro": "This structured curriculum is adapted from public domain teen driver education frameworks and standards, including:",
+  "coachStatMastered": "Mastered",
+  "coachStatRemaining": "Remaining",
+  "coachCatNeedsHelp": "Needs Help (Level 1)",
+  "coachCatProficient": "Proficient (Level 2)",
+  "coachCatMastered": "Mastered (Level 3)",
+  "coachCatUpcoming": "Upcoming / Untested Skills",
+  "coachPhaseLessonRef": "Phase {phase} • Lesson {lesson}",
+  "@coachPhaseLessonRef": {
+    "placeholders": {
+      "phase": { "type": "int" },
+      "lesson": { "type": "String" }
+    }
+  },
+  "coachStateRequirementsTitle": "{stateName} ({stateCode}) Requirements",
+  "@coachStateRequirementsTitle": {
+    "placeholders": {
+      "stateName": { "type": "String" },
+      "stateCode": { "type": "String" }
+    }
+  },
+  "coachTotalHrsTotal": "{hours} hrs total",
+  "@coachTotalHrsTotal": {
+    "placeholders": { "hours": { "type": "int" } }
+  },
+  "coachNoRequiredHours": "No required hours",
+  "coachNightHrsShort": "{hours} night",
+  "@coachNightHrsShort": {
+    "placeholders": { "hours": { "type": "int" } }
+  },
+  "coachRecNightHrsShort": "Rec. {hours}+ night",
+  "@coachRecNightHrsShort": {
+    "placeholders": { "hours": { "type": "int" } }
+  },
+  "coachTotalRequiredLabel": "Total Required",
+  "coachNightRequiredLabel": "Night Required",
+  "coachRecNightHrsFull": "Rec. {hours}+ hrs",
+  "@coachRecNightHrsFull": {
+    "placeholders": { "hours": { "type": "int" } }
+  },
+  "coachParentClassRequired": "• Parent / guardian orientation class required in this state.",
+  "coachWeatherRequired": "• Inclement weather practice required in this state.",
+  "coachOfficialDmvButton": "Official {stateName} DMV/RMV (.gov)",
+  "@coachOfficialDmvButton": {
+    "placeholders": { "stateName": { "type": "String" } }
+  },
+  "coachRulesLastVerified": "Rules last verified: {date}",
+  "@coachRulesLastVerified": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "coachReportError": "Report an error",
+  "coachPlaybookHeader": "PASSENGER-SEAT COACHING PLAYBOOK",
+  "coachTip1Title": "Use \"Action + Location\" Directions",
+  "coachTip1Body": "Give directions early and specifically: say \"At the next stop sign, turn right\" instead of \"Turn right up here!\"",
+  "coachTip2Title": "Agree on an Emergency Stop Word",
+  "coachTip2Body": "Before pulling out, agree on one non-negotiable stop word (e.g. \"FREEZE\" or \"STOP NOW\"). If you say it, the driver brakes immediately with zero debate.",
+  "coachTip3Title": "Debrief Parked — Don't Lecture in Traffic",
+  "coachTip3Body": "While moving, keep feedback calm, short, and actionable. Save detailed reviews and rubric scoring for once the car is safely in Park.",
+  "coachTip4Title": "Build 12–15 Second Visual Lead Time",
+  "coachTip4Body": "Ask your learner to call out hazards 1–2 blocks ahead (brake lights, opening doors, pedestrians, stale green lights) so they stop staring at the hood.",
+  "coachDisclaimer": "Independent coaching aid by {publisher}. Not affiliated with any state RMV or DMV. Always confirm current rules with your state's official .gov site.",
+  "@coachDisclaimer": {
+    "placeholders": { "publisher": { "type": "String" } }
+  },
+  "coachRoadTestTitle": "Road Test Day Checklist",
+  "coachRoadTestSubtitle": "Documents, vehicle check & common fail points",
+  "coachRoadTestBringHeading": "What to bring",
+  "coachRoadTestBring1": "Valid learner's permit and required ID / application forms.",
+  "coachRoadTestBring2": "Signed printable driving log (export PDF from Logbook or Settings).",
+  "coachRoadTestBring3": "Licensed sponsor (21+ with 1+ year licensed) and their license.",
+  "coachRoadTestBring4": "Current vehicle registration and proof of insurance.",
+  "coachRoadTestVehicleHeading": "Vehicle check (examiners inspect before starting)",
+  "coachRoadTestVehicle1": "Brake lights, turn signals, headlights, horn, and wipers all work.",
+  "coachRoadTestVehicle2": "Valid inspection sticker, no cracked windshield blocking view, and safe tire tread.",
+  "coachRoadTestVehicle3": "Center-accessible emergency / parking brake (required in states like MA).",
+  "coachRoadTestVehicle4": "Clean passenger seat and dashboard free of warning lights.",
+  "coachRoadTestFailHeading": "Common automatic fail mistakes",
+  "coachRoadTestFail1": "Rolling through a stop sign instead of coming to a full, dead stop.",
+  "coachRoadTestFail2": "Skipping shoulder / blind-spot checks on lane changes, merges, or pulling out.",
+  "coachRoadTestFail3": "Failing to yield to pedestrians in crosswalks or oncoming traffic on left turns.",
+  "coachRoadTestFail4": "Speeding in a school or residential zone, or hitting a curb during parking.",
+
+  "settingsSectionProfile": "Profile",
+  "settingsSectionDrivingGoals": "Driving & goals",
+  "settingsSectionBackupExport": "Backup & export",
+  "settingsSectionAbout": "About",
+  "settingsSectionDangerZone": "Danger zone",
+  "settingsYouSupervisor": "You (supervisor)",
+  "settingsLearner": "Learner",
+  "settingsRenameLearner": "Rename learner",
+  "settingsAddAnotherLearner": "Add another learner",
+  "settingsDeleteLearnerMenu": "Delete learner",
+  "settingsSwitchLearner": "Switch learner",
+  "settingsState": "State",
+  "settingsPermitIssueDate": "Permit issue date",
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "System default",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageSpanish": "Español",
+  "settingsTargetHours": "Target hours",
+  "settingsNightStarts": "Night driving starts",
+  "settingsNightEnds": "Night driving ends",
+  "settingsPreDriveChecklist": "Pre-drive checklist",
+  "settingsBackupSubtitle": "Drives, skills and badges",
+  "settingsStateDmv": "{stateName} DMV/RMV",
+  "@settingsStateDmv": {
+    "placeholders": { "stateName": { "type": "String" } }
+  },
+  "settingsWebsiteGuide": "Website & user guide",
+  "settingsPrivacyPolicy": "Privacy policy",
+  "settingsCurriculumSources": "Curriculum sources",
+  "settingsVersion": "Version",
+  "settingsIndependentDisclaimer": "Independent app by {publisher}. Not affiliated with any state RMV or DMV.",
+  "@settingsIndependentDisclaimer": {
+    "placeholders": { "publisher": { "type": "String" } }
+  },
+  "settingsWipeAllData": "Wipe all app data",
+  "settingsEditTargetHoursTitle": "Edit Target Hours",
+  "settingsTotalSupervisedHours": "Total Supervised Hours",
+  "settingsNightDrivingHours": "Night Driving Hours",
+  "settingsEditLearnerNameTitle": "Edit Learner Name",
+  "settingsAddNewLearnerTitle": "Add New Learner",
+  "settingsAddNewLearnerHint": "e.g., Sarah",
+  "settingsDeleteLearnerTitle": "Delete Learner?",
+  "settingsDeleteLearnerBody": "Are you sure you want to delete \"{name}\" and all their associated driving logs?",
+  "@settingsDeleteLearnerBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "settingsThisLearner": "this learner",
+  "settingsWipeDialogTitle": "Wipe all app data?",
+  "settingsWipeDialogBody": "This permanently deletes all learners, driving logs, and skill progress on this device. This cannot be undone.",
+  "settingsWipeConfirmLabel": "Type DELETE to confirm",
+  "settingsWipeConfirmKeyword": "DELETE",
+  "settingsWipeButton": "Wipe data",
+  "settingsNoLearnerBackup": "No learner profile available to back up.",
+  "settingsSelectLearnerFirst": "Please select or create a learner profile first.",
+  "settingsMergedBackup": "Merged backup: {added} new drives, {updated} updated, {evals} skill ratings!",
+  "@settingsMergedBackup": {
+    "placeholders": {
+      "added": { "type": "int" },
+      "updated": { "type": "int" },
+      "evals": { "type": "int" }
+    }
+  },
+  "settingsYourNameTitle": "Your name",
+  "settingsNameLabel": "Name",
+  "settingsNameHint": "e.g., Mom, Dad, or full name",
+  "settingsInitialsLabel": "Initials (for the PDF log)",
+  "settingsInitialsHint": "e.g., JS",
+  "settingsNoLogsPdf": "No drive logs available to export.",
+  "settingsSearchStateHint": "Search state or code (e.g. MA)",
+  "settingsNoMatchingStates": "No matching states"
+}

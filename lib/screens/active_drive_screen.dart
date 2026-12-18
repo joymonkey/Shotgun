@@ -5,6 +5,7 @@ import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
 import '../data/curriculum_data.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/curriculum.dart';
 import '../theme/app_theme.dart';
 import '../utils/time_utils.dart';
@@ -35,12 +36,12 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
       bool? shouldStop;
 
       if (trackingProvider.elapsedSeconds < 300) {
+        final l10n = context.l10n;
         final action = await showDialog<String>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Short Session'),
-            content: const Text(
-                'This drive session was less than 5 minutes. Do you want to log this time, or disregard it?'),
+            title: Text(l10n.activeDriveShortSessionTitle),
+            content: Text(l10n.activeDriveShortSessionBody),
             actions: [
               Column(
                 mainAxisSize: MainAxisSize.min,
@@ -48,7 +49,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                 children: [
                   ElevatedButton(
                     onPressed: () => Navigator.of(context).pop('log'),
-                    child: const Text('Log Drive Time'),
+                    child: Text(l10n.activeDriveLogTime),
                   ),
                   const SizedBox(height: 10),
                   OutlinedButton(
@@ -61,7 +62,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                           fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                     onPressed: () => Navigator.of(context).pop('cancel'),
-                    child: const Text('Continue This Drive'),
+                    child: Text(l10n.activeDriveContinue),
                   ),
                   const SizedBox(height: 10),
                   OutlinedButton(
@@ -76,7 +77,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                           fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                     onPressed: () => Navigator.of(context).pop('disregard'),
-                    child: const Text('Disregard This Drive'),
+                    child: Text(l10n.activeDriveDisregard),
                   ),
                 ],
               ),
@@ -98,20 +99,20 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
           shouldStop = true;
         }
       } else {
+        final l10n = context.l10n;
         shouldStop = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Stop Driving Session?'),
-            content: const Text(
-                'Are you sure you want to stop the timer and review this session?'),
+            title: Text(l10n.activeDriveStopTitle),
+            content: Text(l10n.activeDriveStopBody),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancel'),
+                child: Text(l10n.commonCancel),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Stop'),
+                child: Text(l10n.commonStop),
               ),
             ],
           ),
@@ -173,9 +174,9 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Driving Curriculum',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.activeDriveCurriculumTitle,
+                        style: const TextStyle(
                             fontSize: 20, fontWeight: FontWeight.bold),
                       ),
                       IconButton(
@@ -219,7 +220,11 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                                 fontWeight: FontWeight.bold, fontSize: 16),
                           ),
                           subtitle: Text(
-                            '${phase.targetHoursMin}–${phase.targetHoursMax} hrs • ${phase.environment}',
+                            context.l10n.coachPhaseTargetHours(
+                              phase.targetHoursMin,
+                              phase.targetHoursMax,
+                              phase.environment,
+                            ),
                             style: const TextStyle(fontSize: 12),
                           ),
                           children: phase.lessons.map((lesson) {
@@ -244,7 +249,10 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                                       : Colors.grey,
                                 ),
                                 title: Text(
-                                  'Lesson ${lesson.lessonNumber}: ${lesson.title}',
+                                  context.l10n.homeLessonTitle(
+                                    lesson.lessonNumber,
+                                    lesson.title,
+                                  ),
                                   style: TextStyle(
                                     fontWeight: isCurrent
                                         ? FontWeight.bold
@@ -252,13 +260,15 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                                   ),
                                 ),
                                 subtitle: Text(
-                                  '${lesson.tasks.length} tasks',
+                                  context.l10n.activeDriveTaskCount(
+                                    lesson.tasks.length,
+                                  ),
                                   style: const TextStyle(fontSize: 12),
                                 ),
                                 trailing: isCurrent
-                                    ? const Chip(
-                                        label: Text('Active',
-                                            style: TextStyle(fontSize: 11)),
+                                    ? Chip(
+                                        label: Text(context.l10n.commonActive,
+                                            style: const TextStyle(fontSize: 11)),
                                         padding: EdgeInsets.zero,
                                       )
                                     : null,
@@ -302,12 +312,13 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Active Drive'),
+          title: Text(context.l10n.activeDriveTitle),
           centerTitle: true,
           automaticallyImplyLeading: false,
           actions: [
             Consumer<ActiveDriveProvider>(
               builder: (context, trackingProvider, _) {
+                final l10n = context.l10n;
                 final keepAwake = trackingProvider.keepScreenAwake;
                 return IconButton(
                   icon: Icon(
@@ -315,16 +326,16 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                     color: keepAwake ? Colors.amberAccent : null,
                   ),
                   tooltip: keepAwake
-                      ? 'Keep Screen Awake: ON'
-                      : 'Keep Screen Awake: OFF',
+                      ? l10n.activeDriveKeepAwakeOn
+                      : l10n.activeDriveKeepAwakeOff,
                   onPressed: () {
                     trackingProvider.setKeepScreenAwake(!keepAwake);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
                           !keepAwake
-                              ? 'Screen will stay awake during this drive.'
-                              : 'Screen sleep restored to system default.',
+                              ? l10n.activeDriveKeepAwakeEnabledMsg
+                              : l10n.activeDriveKeepAwakeDisabledMsg,
                         ),
                         duration: const Duration(seconds: 2),
                       ),
@@ -335,7 +346,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
             ),
             IconButton(
               icon: const Icon(Icons.menu_book),
-              tooltip: 'Browse Curriculum',
+              tooltip: context.l10n.activeDriveBrowseCurriculumTooltip,
               onPressed: () => _showCurriculumBrowser(context),
             ),
           ],
@@ -370,7 +381,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                 OutlinedButton.icon(
                   onPressed: () => _showCurriculumBrowser(context),
                   icon: const Icon(Icons.list_alt),
-                  label: const Text('Browse All 6 Phases & Lessons'),
+                  label: Text(context.l10n.activeDriveBrowseAllButton),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
@@ -402,12 +413,13 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.speed,
+                    const Icon(Icons.speed,
                         size: 18, color: AppTheme.interstateGreenBright),
-                    SizedBox(width: 6),
-                    Text('DRIVE TIME', style: AppTheme.sectionLabelStyle),
+                    const SizedBox(width: 6),
+                    Text(context.l10n.activeDriveTimeLabel,
+                        style: AppTheme.sectionLabelStyle),
                   ],
                 ),
                 Container(
@@ -440,7 +452,9 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        isCurrentlyNight ? 'NIGHT' : 'DAY',
+                        isCurrentlyNight
+                            ? context.l10n.activeDriveNightBadge
+                            : context.l10n.activeDriveDayBadge,
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
@@ -473,11 +487,11 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                       ),
                     ),
                     if (isPaused)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 2.0),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2.0),
                         child: Text(
-                          'PAUSED',
-                          style: TextStyle(
+                          context.l10n.activeDrivePaused,
+                          style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.5,
@@ -493,7 +507,9 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                             icon: Icon(
                                 isPaused ? Icons.play_arrow : Icons.pause),
                             label: Text(
-                              isPaused ? 'RESUME' : 'PAUSE',
+                              isPaused
+                                  ? context.l10n.activeDriveResume
+                                  : context.l10n.activeDrivePause,
                               style: const TextStyle(
                                   fontSize: 14.5, fontWeight: FontWeight.w800),
                             ),
@@ -518,9 +534,9 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                         Expanded(
                           child: ElevatedButton.icon(
                             icon: const Icon(Icons.stop_rounded),
-                            label: const Text(
-                              'STOP DRIVE',
-                              style: TextStyle(
+                            label: Text(
+                              context.l10n.activeDriveStopButton,
+                              style: const TextStyle(
                                   fontSize: 14.5, fontWeight: FontWeight.w800),
                             ),
                             style: ElevatedButton.styleFrom(
@@ -581,7 +597,10 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    'PHASE ${phase.phaseNumber}: ${phase.title.toUpperCase()}',
+                    context.l10n.activeDrivePhaseHeader(
+                      phase.phaseNumber,
+                      phase.title.toUpperCase(),
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -617,7 +636,10 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  'Lesson ${lesson.lessonNumber}: ${lesson.displayShortTitle}',
+                  context.l10n.homeLessonTitle(
+                    lesson.lessonNumber,
+                    lesson.displayShortTitle,
+                  ),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -666,10 +688,10 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
               children: [
                 const Icon(Icons.lightbulb_outline, color: Colors.amberAccent, size: 18),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    "PARENT COACHING CUE",
-                    style: TextStyle(
+                    context.l10n.activeDriveCoachingCueHeader,
+                    style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: Colors.amberAccent,
@@ -720,11 +742,14 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Tasks for Lesson ${lesson.lessonNumber}',
+              context.l10n.activeDriveTasksForLesson(lesson.lessonNumber),
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             Text(
-              '$markedCount/${lesson.tasks.length} Marked',
+              context.l10n.activeDriveTasksMarked(
+                markedCount,
+                lesson.tasks.length,
+              ),
               style: TextStyle(
                 fontSize: 12,
                 color: Theme.of(context).colorScheme.primary,
@@ -811,7 +836,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                   padding: const EdgeInsets.only(left: 6),
                   constraints: const BoxConstraints(),
                   color: Colors.grey.shade400,
-                  tooltip: 'View Details & Rubric',
+                  tooltip: context.l10n.activeDriveViewRubricTooltip,
                   onPressed: () {
                     _showRubricDialog(context, task, rubric);
                   },
@@ -826,7 +851,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                   context,
                   rating: 1,
                   icon: Icons.warning_amber_rounded,
-                  label: 'Needs Help',
+                  label: context.l10n.ratingNeedsHelp,
                   isSelected: selectedRating == 1,
                   color: Colors.orangeAccent,
                   onTap: () {
@@ -842,7 +867,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                   context,
                   rating: 2,
                   icon: Icons.thumb_up_alt_outlined,
-                  label: 'Proficient',
+                  label: context.l10n.ratingProficient,
                   isSelected: selectedRating == 2,
                   color: Colors.lightBlueAccent,
                   onTap: () {
@@ -858,7 +883,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                   context,
                   rating: 3,
                   icon: Icons.check_circle_outline,
-                  label: 'Independent',
+                  label: context.l10n.ratingIndependent,
                   isSelected: selectedRating == 3,
                   color: Colors.greenAccent,
                   onTap: () {
@@ -961,6 +986,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
 
   void _showRubricDialog(
       BuildContext context, CurriculumTask task, CurriculumRubric rubric) {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -975,16 +1001,16 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                 style: const TextStyle(fontStyle: FontStyle.italic),
               ),
               const SizedBox(height: 16),
-              const Text('Evaluation Rubric:',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(l10n.activeDriveEvaluationRubric,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
-              _buildRubricItem(1, 'Needs Help', rubric.level1Description,
+              _buildRubricItem(1, l10n.ratingNeedsHelp, rubric.level1Description,
                   Icons.warning_amber_rounded, Colors.orangeAccent),
               const SizedBox(height: 8),
-              _buildRubricItem(2, 'Proficient', rubric.level2Description,
+              _buildRubricItem(2, l10n.ratingProficient, rubric.level2Description,
                   Icons.thumb_up_alt_outlined, Colors.lightBlueAccent),
               const SizedBox(height: 8),
-              _buildRubricItem(3, 'Independent', rubric.level3Description,
+              _buildRubricItem(3, l10n.ratingIndependent, rubric.level3Description,
                   Icons.check_circle_outline, Colors.greenAccent),
             ],
           ),
@@ -992,7 +1018,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(l10n.commonClose),
           ),
         ],
       ),

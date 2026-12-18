@@ -7,6 +7,7 @@ import '../config/road_type_options.dart';
 import '../config/state_rules.dart';
 import '../data/curriculum_data.dart';
 import '../data/database_helper.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/curriculum.dart';
 import '../models/drive_log.dart';
 import '../models/learner_profile.dart';
@@ -142,8 +143,8 @@ class HomeScreen extends StatelessWidget {
                           ),
                           label: Text(
                             activeDrive.isTracking
-                                ? 'RESUME DRIVE'
-                                : 'START DRIVE',
+                                ? context.l10n.homeResumeDrive
+                                : context.l10n.homeStartDrive,
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
@@ -177,7 +178,7 @@ class HomeScreen extends StatelessWidget {
                             Icons.edit_calendar_outlined,
                             size: 18,
                           ),
-                          label: const Text('Log Past'),
+                          label: Text(context.l10n.homeLogPast),
                         ),
                       ),
                     ],
@@ -192,8 +193,8 @@ class HomeScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'RECENT DRIVES',
+                      Text(
+                        context.l10n.homeRecentDrives,
                         style: AppTheme.sectionLabelStyle,
                       ),
                       TextButton(
@@ -217,8 +218,8 @@ class HomeScreen extends StatelessWidget {
                         ),
                         child: Text(
                           logs.isEmpty
-                              ? 'Open Logbook'
-                              : 'View All (${logs.length})',
+                              ? context.l10n.homeOpenLogbook
+                              : context.l10n.homeViewAll(logs.length),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -230,7 +231,7 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(height: 10),
 
                   if (logs.isEmpty)
-                    _buildEmptyLogsCard()
+                    _buildEmptyLogsCard(context)
                   else
                     ...logs
                         .take(3)
@@ -284,8 +285,8 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     Text(
                       activeDrive.isPaused
-                          ? 'DRIVE PAUSED'
-                          : 'ACTIVE DRIVE RUNNING',
+                          ? context.l10n.homeDrivePaused
+                          : context.l10n.homeActiveDriveRunning,
                       style: const TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
@@ -295,7 +296,9 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${activeDrive.formattedTime} elapsed — tap to open cockpit',
+                      context.l10n.homeElapsedTapToOpen(
+                        activeDrive.formattedTime,
+                      ),
                       style: AppTheme.tabularStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
@@ -347,8 +350,8 @@ class HomeScreen extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Text(
-                  'SUPERVISED HOURS',
+                Text(
+                  context.l10n.homeSupervisedHours,
                   style: AppTheme.sectionLabelStyle,
                 ),
                 const Spacer(),
@@ -366,7 +369,9 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      totalHoursReq > 0 ? '/ $totalHoursReq hrs' : 'hrs logged',
+                      totalHoursReq > 0
+                          ? context.l10n.homeOfTotalHrs(totalHoursReq)
+                          : context.l10n.homeHrsLogged,
                       style: const TextStyle(
                         fontSize: 13,
                         color: AppTheme.textSecondary,
@@ -418,7 +423,7 @@ class HomeScreen extends StatelessWidget {
                   child: _buildSubGauge(
                     icon: Icons.nightlight_round,
                     iconColor: AppTheme.halogenAmber,
-                    label: 'Night',
+                    label: context.l10n.homeNightLabel,
                     valueText: nightHoursReq > 0
                         ? '${nightHoursCurrent.toStringAsFixed(1)}/${nightHoursReq}h'
                         : '${nightHoursCurrent.toStringAsFixed(1)}h',
@@ -431,7 +436,7 @@ class HomeScreen extends StatelessWidget {
                   child: _buildSubGauge(
                     icon: Icons.emoji_events_outlined,
                     iconColor: AppTheme.interstateGreenBright,
-                    label: 'Skills ($badgeCount/6)',
+                    label: context.l10n.homeSkillsCount(badgeCount),
                     valueText: '${(curriculumProgress * 100).round()}%',
                     progress: curriculumProgress,
                     barColor: AppTheme.interstateGreenBright,
@@ -441,6 +446,7 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
             ..._buildMilestoneStrip(
+              context: context,
               rules: rules,
               learner: learner,
               logs: provider.logs,
@@ -454,12 +460,15 @@ class HomeScreen extends StatelessWidget {
   }
 
   List<Widget> _buildMilestoneStrip({
+    required BuildContext context,
     required StateRules rules,
     required LearnerProfile learner,
     required List<DriveLog> logs,
     required double totalHoursCurrent,
     required int totalHoursReq,
   }) {
+    final l10n = context.l10n;
+    final localeTag = context.localeTag;
     final items = <(IconData, String)>[];
 
     // 1. Permit holding period eligibility date
@@ -474,10 +483,10 @@ class HomeScreen extends StatelessWidget {
       if (eligibleDate.isAfter(DateTime.now())) {
         items.add((
           Icons.event_available_outlined,
-          'Test eligible ${DateFormat.yMMMd().format(eligibleDate)}',
+          l10n.homeTestEligible(DateFormat.yMMMd(localeTag).format(eligibleDate)),
         ));
       } else {
-        items.add((Icons.check_circle_outline, 'Permit hold complete'));
+        items.add((Icons.check_circle_outline, l10n.homePermitHoldComplete));
       }
     }
 
@@ -503,9 +512,9 @@ class HomeScreen extends StatelessWidget {
           final remainingHours = totalHoursReq - totalHoursCurrent;
           final weeksLeft = remainingHours / hrsPerWeek;
           final projected = now.add(Duration(days: (weeksLeft * 7).round()));
-          final paceText = '${hrsPerWeek.toStringAsFixed(1)} hrs/wk';
+          final paceText = l10n.homeHrsPerWeek(hrsPerWeek.toStringAsFixed(1));
           final etaText = weeksLeft <= 104
-              ? ' · est. ${DateFormat.yMMM().format(projected)}'
+              ? l10n.homeEstDate(DateFormat.yMMM(localeTag).format(projected))
               : '';
           items.add((Icons.trending_up_rounded, '$paceText$etaText'));
         }
@@ -662,7 +671,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 5),
                 Text(
-                  'PRACTICE TODAY • PHASE ${phase.phaseNumber}',
+                  context.l10n.homePracticeTodayPhase(phase.phaseNumber),
                   style: const TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
@@ -680,7 +689,7 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Lesson ${lesson.lessonNumber}: ${lesson.title}',
+              context.l10n.homeLessonTitle(lesson.lessonNumber, lesson.title),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -692,7 +701,7 @@ class HomeScreen extends StatelessWidget {
             if (suggestedTasks.isNotEmpty) ...[
               const SizedBox(height: 3),
               Text(
-                'Focus: $suggestedTasks',
+                context.l10n.homeFocusPrefix(suggestedTasks),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -707,7 +716,8 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyLogsCard() {
+  Widget _buildEmptyLogsCard(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
       decoration: BoxDecoration(
@@ -715,19 +725,19 @@ class HomeScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppTheme.hairlineBorder),
       ),
-      child: const Column(
+      child: Column(
         children: [
-          Icon(Icons.route_outlined, size: 36, color: AppTheme.textMuted),
-          SizedBox(height: 10),
+          const Icon(Icons.route_outlined, size: 36, color: AppTheme.textMuted),
+          const SizedBox(height: 10),
           Text(
-            'No drives logged yet',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            l10n.homeNoDrivesTitle,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
-            'Tap START DRIVE from the passenger seat to time a session and follow live coaching cues.',
+            l10n.homeNoDrivesSubtitle,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+            style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
           ),
         ],
       ),
@@ -735,9 +745,10 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildRecentLogCard(BuildContext context, DriveLog log) {
-    final dateStr = DateFormat('EEE, MMM d').format(log.startTime);
+    final l10n = context.l10n;
+    final dateStr = DateFormat('EEE, MMM d', context.localeTag).format(log.startTime);
     final totalMins = log.dayMinutes + log.nightMinutes;
-    final roadLabel = formatRoadTypes(log.roadTypes);
+    final roadLabel = formatLocalizedRoadTypes(context, log.roadTypes);
 
     return Card(
       child: InkWell(
@@ -773,9 +784,9 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'DRIVE',
-                      style: TextStyle(
+                    Text(
+                      l10n.homeDriveBadgeLabel,
+                      style: const TextStyle(
                         fontSize: 7.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.6,
@@ -826,12 +837,12 @@ class HomeScreen extends StatelessWidget {
                       children: [
                         if (log.dayMinutes > 0)
                           _miniTag(
-                            'Day ${log.dayMinutes}m',
+                            l10n.homeDayMinutes(log.dayMinutes),
                             AppTheme.interstateGreenBright,
                           ),
                         if (log.nightMinutes > 0)
                           _miniTag(
-                            'Night ${log.nightMinutes}m',
+                            l10n.homeNightMinutes(log.nightMinutes),
                             AppTheme.halogenAmber,
                           ),
                         if (roadLabel.isNotEmpty)
@@ -869,7 +880,7 @@ class HomeScreen extends StatelessWidget {
                               );
                               final label = lesson != null
                                   ? '${lesson.lessonNumber} ${lesson.displayShortTitle}'
-                                  : 'Skills';
+                                  : l10n.commonSkills;
                               return Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [

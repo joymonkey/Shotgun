@@ -5,6 +5,7 @@ import '../config/road_type_options.dart';
 import '../config/weather_options.dart';
 import '../data/curriculum_data.dart';
 import '../data/database_helper.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/curriculum.dart';
 import '../models/drive_log.dart';
 import '../providers/curriculum_provider.dart';
@@ -22,14 +23,14 @@ class DriveLogListScreen extends StatelessWidget {
 
   const DriveLogListScreen({super.key, this.embeddedInTab = false});
 
-  String _weatherLabel(String weatherId) {
+  String _weatherLabel(BuildContext context, String weatherId) {
     if (weatherId.isEmpty) return '';
-    final match = weatherOptions.where((w) => w.id == weatherId);
-    return match.isNotEmpty ? match.first.label : weatherId;
+    return localizedWeatherLabel(context, weatherId);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final provider = context.watch<DriveHoursProvider>();
     final logs = provider.logs;
     final learner = provider.currentLearner;
@@ -47,14 +48,14 @@ class DriveLogListScreen extends StatelessWidget {
               filterQuality: FilterQuality.medium,
             ),
             const SizedBox(width: 10),
-            const Text('Logbook'),
+            Text(l10n.navLogbook),
           ],
         ),
         actions: [
           if (learner != null)
             IconButton(
               icon: const Icon(Icons.add_circle_outline),
-              tooltip: 'Log Past Drive',
+              tooltip: l10n.logbookLogPastTooltip,
               onPressed: () async {
                 await Navigator.push(
                   context,
@@ -71,7 +72,7 @@ class DriveLogListScreen extends StatelessWidget {
           if (learner != null)
             PopupMenuButton<String>(
               icon: const Icon(Icons.ios_share),
-              tooltip: 'Export, Backup & Merge',
+              tooltip: l10n.logbookExportTooltip,
               onSelected: (value) async {
                 final box = context.findRenderObject() as RenderBox?;
                 final origin = box != null
@@ -101,9 +102,11 @@ class DriveLogListScreen extends StatelessWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          'Merged ${result.drivesAdded} new drives, '
-                          '${result.drivesUpdated} updated, '
-                          '${result.evaluationsMerged} skill ratings!',
+                          l10n.logbookMergedSummary(
+                            result.drivesAdded,
+                            result.drivesUpdated,
+                            result.evaluationsMerged,
+                          ),
                         ),
                       ),
                     );
@@ -116,7 +119,7 @@ class DriveLogListScreen extends StatelessWidget {
                 } else if (value == 'pdf') {
                   if (logs.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('No drive logs to export.')),
+                      SnackBar(content: Text(l10n.logbookNoLogsExport)),
                     );
                     return;
                   }
@@ -132,27 +135,27 @@ class DriveLogListScreen extends StatelessWidget {
                   );
                 }
               },
-              itemBuilder: (context) => const [
+              itemBuilder: (context) => [
                 PopupMenuItem(
                   value: 'pdf',
                   child: Row(
                     children: [
-                      Icon(Icons.picture_as_pdf_outlined,
+                      const Icon(Icons.picture_as_pdf_outlined,
                           color: AppTheme.plateBlue),
-                      SizedBox(width: 12),
-                      Text('Printable driving log (PDF)'),
+                      const SizedBox(width: 12),
+                      Text(l10n.logbookMenuPdf),
                     ],
                   ),
                 ),
-                PopupMenuDivider(),
+                const PopupMenuDivider(),
                 PopupMenuItem(
                   value: 'shotgun_export',
                   child: Row(
                     children: [
-                      Icon(Icons.backup_outlined,
+                      const Icon(Icons.backup_outlined,
                           color: AppTheme.interstateGreenBright),
-                      SizedBox(width: 12),
-                      Text('Back up (.shotgun)'),
+                      const SizedBox(width: 12),
+                      Text(l10n.logbookMenuBackup),
                     ],
                   ),
                 ),
@@ -160,9 +163,9 @@ class DriveLogListScreen extends StatelessWidget {
                   value: 'shotgun_import',
                   child: Row(
                     children: [
-                      Icon(Icons.merge_type, color: AppTheme.halogenAmber),
-                      SizedBox(width: 12),
-                      Text('Restore or merge backup'),
+                      const Icon(Icons.merge_type, color: AppTheme.halogenAmber),
+                      const SizedBox(width: 12),
+                      Text(l10n.logbookMenuRestore),
                     ],
                   ),
                 ),
@@ -172,28 +175,28 @@ class DriveLogListScreen extends StatelessWidget {
       ),
       body: Column(
         children: [
-          if (logs.isNotEmpty) _buildSummaryStrip(provider, logs.length),
+          if (logs.isNotEmpty) _buildSummaryStrip(context, provider, logs.length),
           Expanded(
             child: logs.isEmpty
-                ? const Center(
+                ? Center(
                     child: Padding(
-                      padding: EdgeInsets.all(32.0),
+                      padding: const EdgeInsets.all(32.0),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.receipt_long_outlined,
+                          const Icon(Icons.receipt_long_outlined,
                               size: 44, color: AppTheme.textMuted),
-                          SizedBox(height: 12),
+                          const SizedBox(height: 12),
                           Text(
-                            'Your logbook is empty',
-                            style: TextStyle(
+                            l10n.logbookEmptyTitle,
+                            style: const TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.w700),
                           ),
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           Text(
-                            'Completed drives and manual entries will appear here, ready to merge or print for the DMV.',
+                            l10n.logbookEmptySubtitle,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                                 fontSize: 13, color: AppTheme.textSecondary),
                           ),
                         ],
@@ -213,7 +216,9 @@ class DriveLogListScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSummaryStrip(DriveHoursProvider provider, int count) {
+  Widget _buildSummaryStrip(
+      BuildContext context, DriveHoursProvider provider, int count) {
+    final l10n = context.l10n;
     final dayHrs = (provider.totalDayMinutes / 60).toStringAsFixed(1);
     final nightHrs = (provider.totalNightMinutes / 60).toStringAsFixed(1);
 
@@ -228,11 +233,11 @@ class DriveLogListScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _summaryMetric('DRIVES', '$count', AppTheme.textPrimary),
+          _summaryMetric(l10n.logbookMetricDrives, '$count', AppTheme.textPrimary),
           _verticalDivider(),
-          _summaryMetric('DAY', '${dayHrs}h', AppTheme.interstateGreenBright),
+          _summaryMetric(l10n.logbookMetricDay, '${dayHrs}h', AppTheme.interstateGreenBright),
           _verticalDivider(),
-          _summaryMetric('NIGHT', '${nightHrs}h', AppTheme.halogenAmber),
+          _summaryMetric(l10n.logbookMetricNight, '${nightHrs}h', AppTheme.halogenAmber),
         ],
       ),
     );
@@ -266,12 +271,14 @@ class DriveLogListScreen extends StatelessWidget {
   }
 
   Widget _buildLogCard(BuildContext context, DriveLog log) {
-    final dateStr = DateFormat('EEE, MMM d, y').format(log.startTime);
+    final l10n = context.l10n;
+    final localeTag = context.localeTag;
+    final dateStr = DateFormat('EEE, MMM d, y', localeTag).format(log.startTime);
     final timeStr =
-        '${DateFormat.jm().format(log.startTime)} – ${DateFormat.jm().format(log.endTime)}';
+        '${DateFormat.jm(localeTag).format(log.startTime)} – ${DateFormat.jm(localeTag).format(log.endTime)}';
     final totalMins = log.dayMinutes + log.nightMinutes;
-    final roadStr = formatRoadTypes(log.roadTypes);
-    final weatherStr = _weatherLabel(log.weather);
+    final roadStr = formatLocalizedRoadTypes(context, log.roadTypes);
+    final weatherStr = _weatherLabel(context, log.weather);
 
     return Card(
       child: InkWell(
@@ -343,7 +350,7 @@ class DriveLogListScreen extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.edit_outlined, size: 19),
                     color: AppTheme.textSecondary,
-                    tooltip: 'Edit Log',
+                    tooltip: l10n.manualEditLogTitle,
                     onPressed: () async {
                       await Navigator.push(
                         context,
@@ -373,14 +380,14 @@ class DriveLogListScreen extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   if (log.dayMinutes > 0)
-                    _pill('Day ${log.dayMinutes}m', AppTheme.interstateGreenBright),
+                    _pill(l10n.homeDayMinutes(log.dayMinutes), AppTheme.interstateGreenBright),
                   if (log.nightMinutes > 0)
-                    _pill('Night ${log.nightMinutes}m', AppTheme.halogenAmber),
+                    _pill(l10n.homeNightMinutes(log.nightMinutes), AppTheme.halogenAmber),
                   if (roadStr.isNotEmpty) _pill(roadStr, AppTheme.textSecondary),
                   if (weatherStr.isNotEmpty)
                     _pill(weatherStr, AppTheme.plateBlue),
                   if (log.supervisorName.isNotEmpty)
-                    _pill('Sup: ${log.supervisorName}', AppTheme.textMuted),
+                    _pill(l10n.logbookSupPrefix(log.supervisorName), AppTheme.textMuted),
                 ],
               ),
               if (log.location.isNotEmpty) ...[
@@ -425,7 +432,7 @@ class DriveLogListScreen extends StatelessWidget {
                         final lesson = CurriculumData.getLessonById(entry.key);
                         final label = lesson != null
                             ? '${lesson.lessonNumber} ${lesson.displayShortTitle}'
-                            : 'Skills';
+                            : l10n.commonSkills;
                         return Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n_ext.dart';
 import '../theme/app_theme.dart';
 
 class VehicleOption {
@@ -29,6 +30,28 @@ const List<VehicleOption> vehicleOptions = [
   VehicleOption(id: 'muscle', label: 'Coupe'),
   VehicleOption(id: 'minivan', label: 'Minivan'),
 ];
+
+String localizedVehicleLabel(BuildContext context, String id) {
+  final l10n = context.l10n;
+  switch (id) {
+    case 'sedan':
+      return l10n.vehicleSedan;
+    case 'hatchback':
+      return l10n.vehicleHatchback;
+    case 'suv':
+      return l10n.vehicleSuv;
+    case 'pickup':
+      return l10n.vehiclePickup;
+    case 'wagon':
+      return l10n.vehicleWagon;
+    case 'muscle':
+      return l10n.vehicleCoupe;
+    case 'minivan':
+      return l10n.vehicleMinivan;
+    default:
+      return id;
+  }
+}
 
 const List<PaintColorOption> paintColorOptions = [
   PaintColorOption(hex: '#1E8E5A', label: 'Interstate Green', color: Color(0xFF1E8E5A)),
@@ -370,12 +393,12 @@ class HighwayProgressTrack extends StatelessWidget {
                           width: 1.1,
                         ),
                       ),
-                      child: const Column(
+                      child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'ROAD',
-                            style: TextStyle(
+                            context.l10n.highwayRoadTop,
+                            style: const TextStyle(
                               fontSize: 7.5,
                               fontWeight: FontWeight.w800,
                               color: Colors.white,
@@ -384,8 +407,8 @@ class HighwayProgressTrack extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'TEST',
-                            style: TextStyle(
+                            context.l10n.highwayRoadBottom,
+                            style: const TextStyle(
                               fontSize: 8,
                               fontWeight: FontWeight.w900,
                               color: Colors.white,
@@ -516,14 +539,14 @@ Future<void> showVehicleGarageSheet({
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Customize Your Ride',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  Text(
+                    context.l10n.vehicleGarageTitle,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Choose the vehicle silhouette & paint color for your highway tracker.',
-                    style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                  Text(
+                    context.l10n.vehicleGarageSubtitle,
+                    style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
                   ),
                   const SizedBox(height: 16),
                   HighwayProgressTrack(
@@ -532,7 +555,7 @@ Future<void> showVehicleGarageSheet({
                     vehicleColorHex: selectedColor,
                   ),
                   const SizedBox(height: 18),
-                  const Text('VEHICLE STYLE', style: AppTheme.sectionLabelStyle),
+                  Text(context.l10n.onboardingVehicleStyle, style: AppTheme.sectionLabelStyle),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
@@ -569,7 +592,7 @@ Future<void> showVehicleGarageSheet({
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                opt.label,
+                                localizedVehicleLabel(context, opt.id),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: isSelected
@@ -584,7 +607,7 @@ Future<void> showVehicleGarageSheet({
                     }).toList(),
                   ),
                   const SizedBox(height: 18),
-                  const Text('PAINT COLOR', style: AppTheme.sectionLabelStyle),
+                  Text(context.l10n.onboardingPaintColor, style: AppTheme.sectionLabelStyle),
                   const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -621,7 +644,7 @@ Future<void> showVehicleGarageSheet({
                       await onSave(selectedVehicle, selectedColor);
                       if (modalContext.mounted) Navigator.pop(modalContext);
                     },
-                    child: const Text('Save Vehicle'),
+                    child: Text(context.l10n.vehicleGarageSave),
                   ),
                 ],
               ),

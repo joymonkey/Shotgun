@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'config/app_config.dart';
+import 'l10n/app_localizations.dart';
 import 'theme/app_theme.dart';
 import 'providers/drive_hours_provider.dart';
 import 'providers/settings_provider.dart';
@@ -26,11 +27,21 @@ class ShotgunApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ActiveDriveProvider()),
         ChangeNotifierProvider(create: (_) => CurriculumProvider()),
       ],
-      child: MaterialApp(
-        title: AppConfig.appName,
-        theme: AppTheme.darkTheme,
-        home: const RootWrapper(),
-        debugShowCheckedModeBanner: false,
+      child: Consumer<SettingsProvider>(
+        builder: (context, settings, _) {
+          return MaterialApp(
+            title: AppConfig.appName,
+            onGenerateTitle: (context) =>
+                AppLocalizations.of(context)?.appTitle(AppConfig.appName) ??
+                AppConfig.appName,
+            locale: settings.localeOverride,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            theme: AppTheme.darkTheme,
+            home: const RootWrapper(),
+            debugShowCheckedModeBanner: false,
+          );
+        },
       ),
     );
   }

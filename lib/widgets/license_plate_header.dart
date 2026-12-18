@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../config/state_plate_styles.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/learner_profile.dart';
 import '../theme/app_theme.dart';
 
@@ -19,22 +20,23 @@ class LicensePlateHeader extends StatelessWidget {
     this.onCustomizeVehicle,
   });
 
-  String? _permitCountdownLabel() {
+  (String, bool)? _permitCountdown(BuildContext context) {
     final issued = learner.permitIssueDate;
     if (issued == null) return null;
     // Standard 6-month holding period (180 days)
     final eligibleDate = DateTime(issued.year, issued.month + 6, issued.day);
     final daysRemaining = eligibleDate.difference(DateTime.now()).inDays;
     if (daysRemaining <= 0) {
-      return '6-Mo Hold Met';
+      return (context.l10n.plateHoldMet, true);
     }
-    return '${daysRemaining}d to Road Test';
+    return (context.l10n.plateDaysToRoadTest(daysRemaining), false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final countdown = _permitCountdownLabel();
-    final isHoldMet = countdown == '6-Mo Hold Met';
+    final countdownData = _permitCountdown(context);
+    final countdown = countdownData?.$1;
+    final isHoldMet = countdownData?.$2 ?? false;
     final plateStyle = getStatePlateStyle(stateCode);
 
     return Container(
@@ -129,7 +131,7 @@ class LicensePlateHeader extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      '$stateName Learner',
+                      context.l10n.plateStateLearner(stateName),
                       style: const TextStyle(
                         fontSize: 12.5,
                         color: AppTheme.textSecondary,
@@ -174,7 +176,7 @@ class LicensePlateHeader extends StatelessWidget {
               onPressed: onCustomizeVehicle,
               icon: const Icon(Icons.directions_car_outlined, size: 22),
               color: AppTheme.textSecondary,
-              tooltip: 'Customize Vehicle',
+              tooltip: context.l10n.plateCustomizeVehicleTooltip,
             ),
         ],
       ),

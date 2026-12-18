@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 import '../data/database_helper.dart';
 import '../data/curriculum_data.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/drive_log.dart';
 import '../models/curriculum.dart';
 import '../providers/settings_provider.dart';
@@ -123,14 +124,14 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Select Practiced Skills',
-                            style: TextStyle(
+                          Text(
+                            context.l10n.summarySelectPracticedSkills,
+                            style: const TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold),
                           ),
                           TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('Done'),
+                            child: Text(context.l10n.commonDone),
                           ),
                         ],
                       ),
@@ -172,7 +173,10 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                                   return CheckboxListTile(
                                     dense: true,
                                     title: Text(task.title),
-                                    subtitle: Text('Lesson ${lesson.lessonNumber}',
+                                    subtitle: Text(
+                                        context.l10n.summaryLessonNumber(
+                                          lesson.lessonNumber,
+                                        ),
                                         style: const TextStyle(fontSize: 11)),
                                     value: currentRating != null,
                                     onChanged: (bool? checked) {
@@ -231,7 +235,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
     if (learnerId.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Error: No active learner.')));
+            SnackBar(content: Text(context.l10n.summaryErrorNoActiveLearner)));
       }
       setState(() => _isLoading = false);
       return;
@@ -292,9 +296,9 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
           children: [
             const Icon(Icons.emoji_events, size: 72, color: Colors.amberAccent),
             const SizedBox(height: 16),
-            const Text(
-              'Milestone Badge Unlocked!',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            Text(
+              context.l10n.summaryBadgeUnlockedTitle,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
@@ -341,8 +345,8 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                     borderRadius: BorderRadius.circular(12)),
               ),
               onPressed: () => Navigator.pop(context),
-              child: const Text('Awesome!',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              child: Text(context.l10n.summaryAwesome,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             ),
           ],
         ),
@@ -352,9 +356,10 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Drive Summary'),
+        title: Text(l10n.summaryTitle),
         automaticallyImplyLeading: false,
       ),
       body: SafeArea(
@@ -366,7 +371,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Total Time: ${widget.durationMinutes} minutes',
+                  l10n.summaryTotalTimeMinutes(widget.durationMinutes),
                   style:
                       const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
@@ -374,17 +379,17 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                 const SizedBox(height: 24),
 
                 // Time Split
-                const Text('Time Split (Editable)',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(l10n.summaryTimeSplit,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
                       child: TextFormField(
                         initialValue: _dayMinutes.toString(),
-                        decoration: const InputDecoration(
-                            labelText: 'Day Minutes',
-                            border: OutlineInputBorder()),
+                        decoration: InputDecoration(
+                            labelText: l10n.summaryDayMinutes,
+                            border: const OutlineInputBorder()),
                         keyboardType: TextInputType.number,
                         onChanged: (val) {
                           int dm = int.tryParse(val) ?? 0;
@@ -401,9 +406,9 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                       child: TextFormField(
                         key: ValueKey(_nightMinutes),
                         initialValue: _nightMinutes.toString(),
-                        decoration: const InputDecoration(
-                            labelText: 'Night Minutes',
-                            border: OutlineInputBorder()),
+                        decoration: InputDecoration(
+                            labelText: l10n.summaryNightMinutes,
+                            border: const OutlineInputBorder()),
                         keyboardType: TextInputType.number,
                         onChanged: (val) {
                           int nm = int.tryParse(val) ?? 0;
@@ -442,10 +447,10 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                     return TextFormField(
                       controller: controller,
                       focusNode: focusNode,
-                      decoration: const InputDecoration(
-                        labelText: 'Location',
-                        hintText: 'e.g., Highway, Parking Lot',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.summaryLocationLabel,
+                        hintText: l10n.summaryLocationHint,
+                        border: const OutlineInputBorder(),
                       ),
                     );
                   },
@@ -453,8 +458,8 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                 const SizedBox(height: 16),
 
                 // Road Types (1-Tap Chips)
-                const Text('Road Environments Practiced',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(l10n.summaryRoadEnvironments,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -462,7 +467,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                   children: roadTypeOptions.map((option) {
                     final isSelected = _selectedRoadTypes.contains(option.id);
                     return FilterChip(
-                      label: Text(option.label),
+                      label: Text(localizedRoadTypeLabel(context, option.id)),
                       selected: isSelected,
                       onSelected: (selected) {
                         setState(() {
@@ -492,9 +497,9 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                       padding: const EdgeInsets.only(bottom: 16.0),
                       child: DropdownButtonFormField<String>(
                         initialValue: effectiveId,
-                        decoration: const InputDecoration(
-                          labelText: 'Supervising Driver',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l10n.summarySupervisingDriver,
+                          border: const OutlineInputBorder(),
                         ),
                         items: supervisors.map((s) {
                           return DropdownMenuItem<String>(
@@ -515,14 +520,14 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                 // Weather Dropdown
                 DropdownButtonFormField<String>(
                   initialValue: _selectedWeatherId,
-                  decoration: const InputDecoration(
-                    labelText: 'Weather',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.summaryWeather,
+                    border: const OutlineInputBorder(),
                   ),
                   items: weatherOptions.map((option) {
                     return DropdownMenuItem<String>(
                       value: option.id,
-                      child: Text(option.label),
+                      child: Text(localizedWeatherLabel(context, option.id)),
                     );
                   }).toList(),
                   onChanged: (val) {
@@ -536,10 +541,10 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                 // Notes
                 TextFormField(
                   controller: _notesController,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes',
-                    hintText: 'What did you practice?',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.summaryNotesLabel,
+                    hintText: l10n.summaryNotesHint,
+                    border: const OutlineInputBorder(),
                   ),
                   maxLines: 2,
                 ),
@@ -556,14 +561,14 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                     onPressed: _saveLog,
                     style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16)),
-                    child: const Text('Save Drive Log',
-                        style: TextStyle(fontSize: 18)),
+                    child: Text(l10n.summarySaveButton,
+                        style: const TextStyle(fontSize: 18)),
                   ),
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Discard Session',
-                      style: TextStyle(color: Colors.redAccent)),
+                  child: Text(l10n.summaryDiscardButton,
+                      style: const TextStyle(color: Colors.redAccent)),
                 ),
               ],
             ),
@@ -574,20 +579,22 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
   }
 
   Widget _buildSkillsSection(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Skills Practiced & Graded',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            Text(
+              l10n.summarySkillsPracticedGraded,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             TextButton.icon(
               onPressed: () => _showAddSkillsModal(context),
               icon: const Icon(Icons.add, size: 18),
-              label: Text(_evaluations.isEmpty ? 'Tag Skills' : 'Edit Skills'),
+              label: Text(
+                  _evaluations.isEmpty ? l10n.summaryTagSkills : l10n.summaryEditSkills),
             ),
           ],
         ),
@@ -599,11 +606,11 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Colors.white10),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
-                'No skills tagged for this drive session.\nTap "+ Tag Skills" above to record progress.',
+                l10n.summaryNoSkillsTagged,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey, fontSize: 13),
+                style: const TextStyle(color: Colors.grey, fontSize: 13),
               ),
             ),
           )
@@ -646,7 +653,10 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                     ),
                     if (lesson != null)
                       Text(
-                        'Lesson ${lesson.lessonNumber}: ${lesson.displayShortTitle}',
+                        l10n.homeLessonTitle(
+                          lesson.lessonNumber,
+                          lesson.displayShortTitle,
+                        ),
                         style: const TextStyle(fontSize: 11, color: Colors.grey),
                       ),
                     const SizedBox(height: 8),
@@ -654,7 +664,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                       children: [
                         _buildSummaryRatingChip(
                           1,
-                          'Needs Help',
+                          l10n.ratingNeedsHelp,
                           Icons.warning_amber_rounded,
                           rating == 1,
                           Colors.orangeAccent,
@@ -663,7 +673,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                         const SizedBox(width: 6),
                         _buildSummaryRatingChip(
                           2,
-                          'Proficient',
+                          l10n.ratingProficient,
                           Icons.thumb_up_alt_outlined,
                           rating == 2,
                           Colors.lightBlueAccent,
@@ -672,7 +682,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                         const SizedBox(width: 6),
                         _buildSummaryRatingChip(
                           3,
-                          'Independent',
+                          l10n.ratingIndependent,
                           Icons.check_circle_outline,
                           rating == 3,
                           Colors.greenAccent,

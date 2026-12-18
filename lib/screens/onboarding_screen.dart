@@ -3,8 +3,10 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
+import '../config/app_config.dart';
 import '../config/state_rules.dart';
 import '../data/database_helper.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/learner_profile.dart';
 import '../models/supervisor_access.dart';
 import '../providers/drive_hours_provider.dart';
@@ -128,10 +130,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                '100% Offline  •  Zero GPS  •  Zero Accounts',
+              Text(
+                context.l10n.onboardingTagline,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.4,
@@ -143,9 +145,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               // Step Indicator
               Row(
                 children: [
-                  _stepPill(0, '1. Profile & State'),
+                  _stepPill(0, context.l10n.onboardingStep1),
                   const SizedBox(width: 8),
-                  _stepPill(1, '2. Pick Your Ride'),
+                  _stepPill(1, context.l10n.onboardingStep2),
                 ],
               ),
               const SizedBox(height: 20),
@@ -191,6 +193,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildStep1(BuildContext context) {
+    final l10n = context.l10n;
     final rules = supportedStates[_selectedStateCode] ?? supportedStates['MA']!;
 
     return Form(
@@ -200,33 +203,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         children: [
           TextFormField(
             controller: _learnerNameController,
-            decoration: const InputDecoration(
-              labelText: 'Learner\'s Name',
-              hintText: 'e.g., Alex',
-              prefixIcon: Icon(Icons.person_outline),
+            decoration: InputDecoration(
+              labelText: l10n.onboardingLearnerNameLabel,
+              hintText: l10n.onboardingLearnerNameHint,
+              prefixIcon: const Icon(Icons.person_outline),
             ),
             textCapitalization: TextCapitalization.words,
             validator: (v) =>
-                v == null || v.trim().isEmpty ? 'Enter learner name' : null,
+                v == null || v.trim().isEmpty ? l10n.onboardingLearnerNameError : null,
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _supervisorNameController,
-            decoration: const InputDecoration(
-              labelText: 'Your Name (Supervising Driver)',
-              hintText: 'e.g., Mom, Dad, or Full Name',
-              prefixIcon: Icon(Icons.badge_outlined),
+            decoration: InputDecoration(
+              labelText: l10n.onboardingSupervisorNameLabel,
+              hintText: l10n.onboardingSupervisorNameHint,
+              prefixIcon: const Icon(Icons.badge_outlined),
             ),
             textCapitalization: TextCapitalization.words,
             validator: (v) =>
-                v == null || v.trim().isEmpty ? 'Enter supervisor name' : null,
+                v == null || v.trim().isEmpty ? l10n.onboardingSupervisorNameError : null,
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<String>(
             initialValue: _selectedStateCode,
-            decoration: const InputDecoration(
-              labelText: 'State Licensing Rules',
-              prefixIcon: Icon(Icons.flag_outlined),
+            decoration: InputDecoration(
+              labelText: l10n.onboardingStateRulesLabel,
+              prefixIcon: const Icon(Icons.flag_outlined),
             ),
             items: supportedStates.keys.map((code) {
               return DropdownMenuItem(
@@ -252,7 +255,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${rules.stateName.toUpperCase()} REQUIREMENTS',
+                  l10n.onboardingStateRequirementsHeader(
+                    rules.stateName.toUpperCase(),
+                  ),
                   style: AppTheme.sectionLabelStyle,
                 ),
                 const SizedBox(height: 8),
@@ -260,7 +265,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Total: ${rules.totalHoursRequired > 0 ? '${rules.totalHoursRequired} hrs' : 'No min'}',
+                        l10n.onboardingTotalHours(
+                          rules.totalHoursRequired > 0
+                              ? l10n.onboardingHoursCount(rules.totalHoursRequired)
+                              : l10n.onboardingNoMin,
+                        ),
                         style: AppTheme.tabularStyle(
                           fontSize: 14,
                           color: AppTheme.interstateGreenBright,
@@ -269,7 +278,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     Expanded(
                       child: Text(
-                        'Night: ${rules.nightHoursRequired > 0 ? '${rules.nightHoursRequired} hrs' : 'Recommended'}',
+                        l10n.onboardingNightHours(
+                          rules.nightHoursRequired > 0
+                              ? l10n.onboardingHoursCount(rules.nightHoursRequired)
+                              : l10n.onboardingRecommended,
+                        ),
                         style: AppTheme.tabularStyle(
                           fontSize: 14,
                           color: AppTheme.halogenAmber,
@@ -312,9 +325,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Permit Issue Date (Optional)',
-                          style: TextStyle(
+                        Text(
+                          l10n.onboardingPermitDateLabel,
+                          style: const TextStyle(
                             fontSize: 12,
                             color: AppTheme.textSecondary,
                           ),
@@ -322,8 +335,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(height: 2),
                         Text(
                           _permitIssueDate != null
-                              ? DateFormat.yMMMd().format(_permitIssueDate!)
-                              : 'Tap to track 6-month holding period',
+                              ? DateFormat.yMMMd(context.localeTag).format(_permitIssueDate!)
+                              : l10n.onboardingPermitDateHint,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: _permitIssueDate != null
@@ -345,7 +358,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ElevatedButton.icon(
             onPressed: _continueToStep2,
             icon: const Icon(Icons.arrow_forward),
-            label: const Text('Next: Pick Your Ride'),
+            label: Text(l10n.onboardingNextButton),
           ),
         ],
       ),
@@ -353,19 +366,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildStep2(BuildContext context) {
+    final l10n = context.l10n;
     final previewColor = parseVehicleColor(_selectedColorHex);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'Your Highway Progress Tracker',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+        Text(
+          l10n.onboardingTrackerTitle,
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
-        const Text(
-          'Choose the vehicle silhouette & paint color that drives toward the Road Test sign as you log hours.',
-          style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+        Text(
+          l10n.onboardingTrackerSubtitle,
+          style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
         ),
         const SizedBox(height: 16),
 
@@ -376,7 +390,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         const SizedBox(height: 18),
 
-        const Text('VEHICLE STYLE', style: AppTheme.sectionLabelStyle),
+        Text(l10n.onboardingVehicleStyle, style: AppTheme.sectionLabelStyle),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -412,7 +426,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      opt.label,
+                      localizedVehicleLabel(context, opt.id),
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight:
@@ -427,7 +441,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         const SizedBox(height: 18),
 
-        const Text('PAINT COLOR', style: AppTheme.sectionLabelStyle),
+        Text(l10n.onboardingPaintColor, style: AppTheme.sectionLabelStyle),
         const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -465,15 +479,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppTheme.hairlineBorder),
           ),
-          child: const Row(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_outline, size: 17, color: AppTheme.halogenAmber),
-              SizedBox(width: 8),
+              const Icon(Icons.info_outline, size: 17, color: AppTheme.halogenAmber),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Shotgun is an independent practice & coaching aid by JoyMonkey Labs, not affiliated with any state RMV/DMV, and does not replace certified driver education.',
-                  style: TextStyle(
+                  l10n.onboardingDisclaimer(
+                    AppConfig.shortName,
+                    AppConfig.publisherName,
+                  ),
+                  style: const TextStyle(
                     fontSize: 11.5,
                     color: AppTheme.textSecondary,
                     height: 1.35,
@@ -495,14 +512,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(84, 54),
                 ),
-                child: const Text('Back'),
+                child: Text(l10n.commonBack),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: _finishOnboarding,
                   icon: const Icon(Icons.check_circle_outline),
-                  label: const Text('Let\'s Drive'),
+                  label: Text(l10n.onboardingLetsDrive),
                 ),
               ),
             ],

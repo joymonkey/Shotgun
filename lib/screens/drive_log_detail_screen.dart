@@ -7,6 +7,7 @@ import '../data/database_helper.dart';
 import '../data/curriculum_data.dart';
 import '../config/weather_options.dart';
 import '../config/road_type_options.dart';
+import '../l10n/l10n_ext.dart';
 import '../providers/drive_hours_provider.dart';
 import 'manual_add_log_screen.dart';
 
@@ -41,13 +42,9 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
     }
   }
 
-  String _getWeatherLabel(String weatherId) {
-    if (weatherId.isEmpty) return 'Not recorded';
-    final option = weatherOptions.firstWhere(
-      (w) => w.id == weatherId,
-      orElse: () => WeatherOption(id: weatherId, label: weatherId, isInclement: false),
-    );
-    return option.label;
+  String _getWeatherLabel(BuildContext context, String weatherId) {
+    if (weatherId.isEmpty) return context.l10n.commonNotRecorded;
+    return localizedWeatherLabel(context, weatherId);
   }
 
   IconData _getWeatherIcon(String weatherId) {
@@ -70,19 +67,21 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final localeTag = context.localeTag;
     final log = _currentLog;
-    final fullDateStr = DateFormat('EEEE, MMMM d, y').format(log.startTime);
+    final fullDateStr = DateFormat('EEEE, MMMM d, y', localeTag).format(log.startTime);
     final timeStr =
-        '${DateFormat.jm().format(log.startTime)} – ${DateFormat.jm().format(log.endTime)}';
+        '${DateFormat.jm(localeTag).format(log.startTime)} – ${DateFormat.jm(localeTag).format(log.endTime)}';
     final totalMinutes = log.dayMinutes + log.nightMinutes;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Drive #${log.driveNumber} Details'),
+        title: Text(l10n.detailTitle(log.driveNumber)),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
-            tooltip: 'Edit Log',
+            tooltip: l10n.manualEditLogTitle,
             onPressed: () async {
               await Navigator.push(
                 context,
@@ -148,21 +147,21 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                         children: [
                           _buildTimeStat(
                             context,
-                            label: 'Total Time',
+                            label: l10n.detailTotalTime,
                             value: '$totalMinutes m',
                             icon: Icons.timer_outlined,
                             color: Theme.of(context).colorScheme.primary,
                           ),
                           _buildTimeStat(
                             context,
-                            label: 'Day Time',
+                            label: l10n.detailDayTime,
                             value: '${log.dayMinutes} m',
                             icon: Icons.wb_sunny_outlined,
                             color: Colors.amberAccent,
                           ),
                           _buildTimeStat(
                             context,
-                            label: 'Night Time',
+                            label: l10n.detailNightTime,
                             value: '${log.nightMinutes} m',
                             icon: Icons.nightlight_outlined,
                             color: Colors.lightBlueAccent,
@@ -183,9 +182,9 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Drive Conditions',
-                        style: TextStyle(
+                      Text(
+                        l10n.detailDriveConditions,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -194,33 +193,35 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                       _buildConditionRow(
                         context,
                         icon: Icons.location_on_outlined,
-                        label: 'Location',
-                        value: log.location.isNotEmpty ? log.location : 'Not specified',
+                        label: l10n.summaryLocationLabel,
+                        value: log.location.isNotEmpty
+                            ? log.location
+                            : l10n.commonNotSpecified,
                       ),
                       if (log.roadTypes.isNotEmpty) ...[
                         const SizedBox(height: 10),
                         _buildConditionRow(
                           context,
                           icon: Icons.add_road,
-                          label: 'Road Types',
-                          value: formatRoadTypes(log.roadTypes),
+                          label: l10n.detailRoadTypes,
+                          value: formatLocalizedRoadTypes(context, log.roadTypes),
                         ),
                       ],
                       const SizedBox(height: 10),
                       _buildConditionRow(
                         context,
                         icon: _getWeatherIcon(log.weather),
-                        label: 'Weather',
-                        value: _getWeatherLabel(log.weather),
+                        label: l10n.summaryWeather,
+                        value: _getWeatherLabel(context, log.weather),
                       ),
                       const SizedBox(height: 10),
                       _buildConditionRow(
                         context,
                         icon: Icons.person_outline,
-                        label: 'Supervising Driver',
+                        label: l10n.summarySupervisingDriver,
                         value: log.supervisorName.isNotEmpty
                             ? log.supervisorName
-                            : 'Not recorded',
+                            : l10n.commonNotRecorded,
                       ),
                     ],
                   ),
@@ -237,13 +238,13 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
-                            Icon(Icons.notes, size: 20, color: Colors.white70),
-                            SizedBox(width: 8),
+                            const Icon(Icons.notes, size: 20, color: Colors.white70),
+                            const SizedBox(width: 8),
                             Text(
-                              'Notes & Observations',
-                              style: TextStyle(
+                              l10n.detailNotesObservations,
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -274,13 +275,13 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
-                          Icon(Icons.check_circle_outline, size: 20, color: Colors.greenAccent),
-                          SizedBox(width: 8),
+                          const Icon(Icons.check_circle_outline, size: 20, color: Colors.greenAccent),
+                          const SizedBox(width: 8),
                           Text(
-                            'Skills Scored',
-                            style: TextStyle(
+                            l10n.detailSkillsScored,
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),
@@ -303,7 +304,7 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 8.0),
                               child: Text(
-                                'No specific curriculum tasks were scored during this drive session.',
+                                l10n.detailNoSkillsScored,
                                 style: TextStyle(
                                   color: Colors.grey.shade400,
                                   fontSize: 13,
@@ -326,8 +327,8 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                             children: evalsByLesson.entries.map((entry) {
                               final lesson = CurriculumData.getLessonById(entry.key);
                               final lessonTitle = lesson != null
-                                  ? 'Lesson ${lesson.lessonNumber}: ${lesson.displayShortTitle}'
-                                  : 'General Driving Skills';
+                                  ? l10n.homeLessonTitle(lesson.lessonNumber, lesson.displayShortTitle)
+                                  : l10n.detailGeneralSkills;
 
                               return Container(
                                 margin: const EdgeInsets.only(bottom: 12),
@@ -364,7 +365,7 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                                               ),
                                             ),
                                             const SizedBox(width: 8),
-                                            _buildSkillBadge(e.rating),
+                                            _buildSkillBadge(context, e.rating),
                                           ],
                                         ),
                                       );
@@ -399,7 +400,7 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                   }
                 },
                 icon: const Icon(Icons.edit),
-                label: const Text('Edit This Drive Log', style: TextStyle(fontSize: 16)),
+                label: Text(l10n.detailEditThisLog, style: const TextStyle(fontSize: 16)),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -466,25 +467,26 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
     );
   }
 
-  Widget _buildSkillBadge(int rating) {
+  Widget _buildSkillBadge(BuildContext context, int rating) {
+    final l10n = context.l10n;
     final Color color;
     final String label;
     final IconData icon;
     switch (rating) {
       case 3:
         color = Colors.greenAccent;
-        label = 'Independent';
+        label = l10n.ratingIndependent;
         icon = Icons.check_circle_outline;
         break;
       case 2:
         color = Colors.lightBlueAccent;
-        label = 'Proficient';
+        label = l10n.ratingProficient;
         icon = Icons.thumb_up_alt_outlined;
         break;
       case 1:
       default:
         color = Colors.orangeAccent;
-        label = 'Needs Help';
+        label = l10n.ratingNeedsHelp;
         icon = Icons.warning_amber_rounded;
         break;
     }

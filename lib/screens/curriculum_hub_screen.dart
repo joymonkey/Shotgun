@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_config.dart';
+import '../l10n/l10n_ext.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/drive_hours_provider.dart';
@@ -48,6 +49,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final curriculum = context.watch<CurriculumProvider>();
 
     return Scaffold(
@@ -63,7 +65,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             ),
             const SizedBox(width: 10),
             Text(
-              widget.embeddedInTab ? 'Coach' : 'Curriculum & Skill Mastery',
+              widget.embeddedInTab ? l10n.navCoach : l10n.coachFullTitle,
             ),
           ],
         ),
@@ -72,12 +74,12 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           indicatorColor: AppTheme.interstateGreenBright,
           labelColor: AppTheme.interstateGreenBright,
           unselectedLabelColor: AppTheme.textSecondary,
-          tabs: const [
-            Tab(text: 'Roadmap', icon: Icon(Icons.map_outlined, size: 20)),
-            Tab(text: 'Skills', icon: Icon(Icons.analytics_outlined, size: 20)),
+          tabs: [
+            Tab(text: l10n.coachTabRoadmap, icon: const Icon(Icons.map_outlined, size: 20)),
+            Tab(text: l10n.coachTabSkills, icon: const Icon(Icons.analytics_outlined, size: 20)),
             Tab(
-              text: 'Parent Guide',
-              icon: Icon(Icons.gavel_outlined, size: 20),
+              text: l10n.coachTabParentGuide,
+              icon: const Icon(Icons.gavel_outlined, size: 20),
             ),
           ],
         ),
@@ -120,9 +122,9 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           const SizedBox(height: 20),
 
           // 6 Curriculum Phases Accordions
-          const Text(
-            'Curriculum Phases',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            context.l10n.coachCurriculumPhases,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           ...CurriculumData.phases.map((phase) {
@@ -178,19 +180,19 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Overall Curriculum Mastery',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  Text(
+                    context.l10n.coachOverallMastery,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '$masteredCount of $totalCount micro-skills mastered (Level 3)',
+                    context.l10n.coachMicroSkillsMastered(masteredCount, totalCount),
                     style: TextStyle(fontSize: 13, color: Colors.grey.shade400),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    '6 Phases • 21 Lessons • Rubric Evaluated',
-                    style: TextStyle(fontSize: 11, color: Colors.white60),
+                  Text(
+                    context.l10n.coachPhasesSummary,
+                    style: const TextStyle(fontSize: 11, color: Colors.white60),
                   ),
                 ],
               ),
@@ -213,12 +215,12 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Phase Milestone Badges',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            Text(
+              context.l10n.coachBadgesTitle,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             Text(
-              '$earnedCount/6 Unlocked',
+              context.l10n.coachBadgesUnlockedCount(earnedCount),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
@@ -276,9 +278,9 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                     ),
                     const SizedBox(height: 4),
                     if (hasBadge)
-                      const Text(
-                        'UNLOCKED',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.coachBadgeUnlocked,
+                        style: const TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
                           color: Colors.amberAccent,
@@ -287,7 +289,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                       )
                     else
                       Text(
-                        '${(progress * 100).toInt()}% Done',
+                        context.l10n.coachBadgeDonePercent((progress * 100).toInt()),
                         style: const TextStyle(fontSize: 9, color: Colors.grey),
                       ),
                   ],
@@ -333,7 +335,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                 ),
         ),
         title: Text(
-          'Phase ${phase.phaseNumber}: ${phase.title}',
+          context.l10n.coachPhaseTitle(phase.phaseNumber, phase.title),
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
         ),
         subtitle: Column(
@@ -341,7 +343,11 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           children: [
             const SizedBox(height: 2),
             Text(
-              '${phase.targetHoursMin}–${phase.targetHoursMax} hrs • ${phase.environment}',
+              context.l10n.coachPhaseTargetHours(
+                phase.targetHoursMin,
+                phase.targetHoursMax,
+                phase.environment,
+              ),
               style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 6),
@@ -383,11 +389,11 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
       ),
       child: ExpansionTile(
         title: Text(
-          'Lesson ${lesson.lessonNumber}: ${lesson.title}',
+          context.l10n.homeLessonTitle(lesson.lessonNumber, lesson.title),
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
         subtitle: Text(
-          '$masteredInLesson/$totalInLesson tasks mastered',
+          context.l10n.coachTasksMastered(masteredInLesson, totalInLesson),
           style: TextStyle(
             fontSize: 12,
             color: masteredInLesson == totalInLesson
@@ -418,9 +424,9 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'PARENT COACHING CUE',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.activeDriveCoachingCueHeader,
+                        style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           color: Colors.amberAccent,
@@ -475,7 +481,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           Text(task.description, style: const TextStyle(fontSize: 11)),
           if (progress.timesPracticed > 0)
             Text(
-              'Practiced ${progress.timesPracticed} time${progress.timesPracticed == 1 ? '' : 's'}',
+              context.l10n.coachPracticedTimes(progress.timesPracticed),
               style: TextStyle(fontSize: 10, color: Colors.grey.shade400),
             ),
         ],
@@ -505,29 +511,30 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
     String label;
     IconData icon;
 
+    final l10n = context.l10n;
     switch (rating) {
       case 3:
         bg = Colors.greenAccent.withValues(alpha: 0.15);
         fg = Colors.greenAccent;
-        label = 'Independent';
+        label = l10n.ratingIndependent;
         icon = Icons.check_circle_outline;
         break;
       case 2:
         bg = Colors.blueAccent.withValues(alpha: 0.15);
         fg = Colors.blueAccent;
-        label = 'Proficient';
+        label = l10n.ratingProficient;
         icon = Icons.thumb_up_alt_outlined;
         break;
       case 1:
         bg = Colors.orangeAccent.withValues(alpha: 0.15);
         fg = Colors.orangeAccent;
-        label = 'Needs Help';
+        label = l10n.ratingNeedsHelp;
         icon = Icons.warning_amber_rounded;
         break;
       default:
         bg = Colors.white.withValues(alpha: 0.05);
         fg = Colors.grey;
-        label = 'Not Graded';
+        label = l10n.ratingNotGraded;
         icon = Icons.circle_outlined;
     }
 
@@ -588,14 +595,14 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
               style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Evaluation Rubric:',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              context.l10n.activeDriveEvaluationRubric,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             _buildRubricTile(
               1,
-              'Needs Help',
+              context.l10n.ratingNeedsHelp,
               rubric.level1Description,
               Icons.warning_amber_rounded,
               Colors.orangeAccent,
@@ -603,7 +610,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             const SizedBox(height: 6),
             _buildRubricTile(
               2,
-              'Proficient',
+              context.l10n.ratingProficient,
               rubric.level2Description,
               Icons.thumb_up_alt_outlined,
               Colors.blueAccent,
@@ -611,15 +618,15 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             const SizedBox(height: 6),
             _buildRubricTile(
               3,
-              'Independent',
+              context.l10n.ratingIndependent,
               rubric.level3Description,
               Icons.check_circle_outline,
               Colors.greenAccent,
             ),
             const SizedBox(height: 20),
-            const Text(
-              'Manually Set / Update Rating:',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              context.l10n.coachManualSetRating,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Row(
@@ -630,7 +637,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                   learnerId,
                   task.id,
                   1,
-                  'Needs Help',
+                  context.l10n.ratingNeedsHelp,
                   Icons.warning_amber_rounded,
                   Colors.orangeAccent,
                 ),
@@ -641,7 +648,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                   learnerId,
                   task.id,
                   2,
-                  'Proficient',
+                  context.l10n.ratingProficient,
                   Icons.thumb_up_alt_outlined,
                   Colors.blueAccent,
                 ),
@@ -652,7 +659,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                   learnerId,
                   task.id,
                   3,
-                  'Independent',
+                  context.l10n.ratingIndependent,
                   Icons.check_circle_outline,
                   Colors.greenAccent,
                 ),
@@ -760,20 +767,20 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.verified_outlined, size: 18, color: Colors.blueAccent),
-              SizedBox(width: 8),
+              const Icon(Icons.verified_outlined, size: 18, color: Colors.blueAccent),
+              const SizedBox(width: 8),
               Text(
-                'Curriculum & Framework Attributions',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                context.l10n.coachAttributionsTitle,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'This structured curriculum is adapted from public domain teen driver education frameworks and standards, including:',
-            style: TextStyle(fontSize: 12, color: Colors.white70),
+          Text(
+            context.l10n.coachAttributionsIntro,
+            style: const TextStyle(fontSize: 12, color: Colors.white70),
           ),
           const SizedBox(height: 10),
           ...CurriculumData.attributions.map((attr) {
@@ -839,28 +846,28 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             children: [
               _buildStatCard(
                 context,
-                'Mastered',
+                context.l10n.coachStatMastered,
                 masteredTasks.length,
                 Colors.greenAccent,
               ),
               const SizedBox(width: 8),
               _buildStatCard(
                 context,
-                'Proficient',
+                context.l10n.ratingProficient,
                 proficientTasks.length,
                 Colors.blueAccent,
               ),
               const SizedBox(width: 8),
               _buildStatCard(
                 context,
-                'Needs Help',
+                context.l10n.ratingNeedsHelp,
                 needsHelpTasks.length,
                 Colors.orangeAccent,
               ),
               const SizedBox(width: 8),
               _buildStatCard(
                 context,
-                'Remaining',
+                context.l10n.coachStatRemaining,
                 unattemptedTasks.length,
                 Colors.grey,
               ),
@@ -872,7 +879,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           if (needsHelpTasks.isNotEmpty) ...[
             _buildBreakdownCategory(
               context,
-              title: 'Needs Help (Level 1)',
+              title: context.l10n.coachCatNeedsHelp,
               tasks: needsHelpTasks,
               color: Colors.orangeAccent,
               icon: Icons.warning_amber_rounded,
@@ -885,7 +892,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           if (proficientTasks.isNotEmpty) ...[
             _buildBreakdownCategory(
               context,
-              title: 'Proficient (Level 2)',
+              title: context.l10n.coachCatProficient,
               tasks: proficientTasks,
               color: Colors.blueAccent,
               icon: Icons.thumb_up_alt_outlined,
@@ -898,7 +905,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           if (masteredTasks.isNotEmpty) ...[
             _buildBreakdownCategory(
               context,
-              title: 'Mastered (Level 3)',
+              title: context.l10n.coachCatMastered,
               tasks: masteredTasks,
               color: Colors.greenAccent,
               icon: Icons.check_circle_outline,
@@ -911,7 +918,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           if (unattemptedTasks.isNotEmpty) ...[
             _buildBreakdownCategory(
               context,
-              title: 'Upcoming / Untested Skills',
+              title: context.l10n.coachCatUpcoming,
               tasks: unattemptedTasks,
               color: Colors.grey,
               icon: Icons.schedule,
@@ -1018,7 +1025,10 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                           ),
                           if (phase != null && lesson != null)
                             Text(
-                              'Phase ${phase.phaseNumber} • Lesson ${lesson.lessonNumber}',
+                              context.l10n.coachPhaseLessonRef(
+                                phase.phaseNumber,
+                                lesson.lessonNumber,
+                              ),
                               style: TextStyle(
                                 fontSize: 10,
                                 color: Colors.grey.shade400,
@@ -1029,7 +1039,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                     ),
                     if (progress.lastPracticedTimestamp != null)
                       Text(
-                        DateFormat.MMMd().format(
+                        DateFormat.MMMd(context.localeTag).format(
                           progress.lastPracticedTimestamp!,
                         ),
                         style: TextStyle(
@@ -1051,6 +1061,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
   // TAB 3: PARENT GUIDE & STATE RULES
   // ==========================================
   Widget _buildParentGuideTab(BuildContext context) {
+    final l10n = context.l10n;
     final rules = context.watch<SettingsProvider>().activeStateRules;
 
     return ListView(
@@ -1081,15 +1092,18 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                 size: 20,
               ),
               title: Text(
-                '${rules.stateName} (${rules.stateCode}) Requirements',
+                l10n.coachStateRequirementsTitle(
+                  rules.stateName,
+                  rules.stateCode,
+                ),
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               subtitle: Text(
-                '${rules.totalHoursRequired > 0 ? '${rules.totalHoursRequired} hrs total' : 'No required hours'} · '
-                '${rules.nightHoursRequired > 0 ? '${rules.nightHoursRequired} night' : 'Rec. ${rules.recommendedNightHours}+ night'}',
+                '${rules.totalHoursRequired > 0 ? l10n.coachTotalHrsTotal(rules.totalHoursRequired) : l10n.coachNoRequiredHours} · '
+                '${rules.nightHoursRequired > 0 ? l10n.coachNightHrsShort(rules.nightHoursRequired) : l10n.coachRecNightHrsShort(rules.recommendedNightHours)}',
                 style: const TextStyle(
                   fontSize: 12.5,
                   color: AppTheme.textSecondary,
@@ -1100,20 +1114,20 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                   children: [
                     Expanded(
                       child: _guideStatTile(
-                        'Total Required',
+                        l10n.coachTotalRequiredLabel,
                         rules.totalHoursRequired > 0
-                            ? '${rules.totalHoursRequired} hrs'
-                            : 'None',
+                            ? l10n.onboardingHoursCount(rules.totalHoursRequired)
+                            : l10n.commonNone,
                         AppTheme.interstateGreenBright,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: _guideStatTile(
-                        'Night Required',
+                        l10n.coachNightRequiredLabel,
                         rules.nightHoursRequired > 0
-                            ? '${rules.nightHoursRequired} hrs'
-                            : 'Rec. ${rules.recommendedNightHours}+ hrs',
+                            ? l10n.onboardingHoursCount(rules.nightHoursRequired)
+                            : l10n.coachRecNightHrsFull(rules.recommendedNightHours),
                         AppTheme.halogenAmber,
                       ),
                     ),
@@ -1130,9 +1144,9 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                 ),
                 if (rules.requiresParentCourse) ...[
                   const SizedBox(height: 8),
-                  const Text(
-                    '• Parent / guardian orientation class required in this state.',
-                    style: TextStyle(
+                  Text(
+                    l10n.coachParentClassRequired,
+                    style: const TextStyle(
                       fontSize: 12.5,
                       color: AppTheme.halogenAmber,
                       fontWeight: FontWeight.w600,
@@ -1141,9 +1155,9 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                 ],
                 if (rules.hasWeatherRequirement) ...[
                   const SizedBox(height: 6),
-                  const Text(
-                    '• Inclement weather practice required in this state.',
-                    style: TextStyle(
+                  Text(
+                    l10n.coachWeatherRequired,
+                    style: const TextStyle(
                       fontSize: 12.5,
                       color: AppTheme.halogenAmber,
                       fontWeight: FontWeight.w600,
@@ -1160,15 +1174,15 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                     minimumSize: const Size(double.infinity, 44),
                   ),
                   icon: const Icon(Icons.open_in_new, size: 17),
-                  label: Text('Official ${rules.stateName} DMV/RMV (.gov)'),
+                  label: Text(l10n.coachOfficialDmvButton(rules.stateName)),
                 ),
                 const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Rules last verified: ${AppConfig.stateRulesLastVerified}',
-                      style: TextStyle(
+                    Text(
+                      l10n.coachRulesLastVerified(AppConfig.stateRulesLastVerified),
+                      style: const TextStyle(
                         fontSize: 11.5,
                         color: AppTheme.textMuted,
                       ),
@@ -1196,9 +1210,9 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                           mode: LaunchMode.externalApplication,
                         );
                       },
-                      child: const Text(
-                        'Report an error',
-                        style: TextStyle(fontSize: 11.5),
+                      child: Text(
+                        l10n.coachReportError,
+                        style: const TextStyle(fontSize: 11.5),
                       ),
                     ),
                   ],
@@ -1211,8 +1225,8 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
         _buildRoadTestPrepCard(context),
         const SizedBox(height: 18),
 
-        const Text(
-          'PASSENGER-SEAT COACHING PLAYBOOK',
+        Text(
+          l10n.coachPlaybookHeader,
           style: AppTheme.sectionLabelStyle,
         ),
         const SizedBox(height: 10),
@@ -1220,29 +1234,29 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
         _coachingTipCard(
           icon: Icons.alt_route,
           color: AppTheme.interstateGreenBright,
-          title: 'Use "Action + Location" Directions',
-          body: 'Give directions early and specifically: say "At the next stop sign, turn right" instead of "Turn right up here!"',
+          title: l10n.coachTip1Title,
+          body: l10n.coachTip1Body,
         ),
         const SizedBox(height: 10),
         _coachingTipCard(
           icon: Icons.pan_tool_outlined,
           color: AppTheme.plateRed,
-          title: 'Agree on an Emergency Stop Word',
-          body: 'Before pulling out, agree on one non-negotiable stop word (e.g. "FREEZE" or "STOP NOW"). If you say it, the driver brakes immediately with zero debate.',
+          title: l10n.coachTip2Title,
+          body: l10n.coachTip2Body,
         ),
         const SizedBox(height: 10),
         _coachingTipCard(
           icon: Icons.forum_outlined,
           color: AppTheme.halogenAmber,
-          title: 'Debrief Parked — Don\'t Lecture in Traffic',
-          body: 'While moving, keep feedback calm, short, and actionable. Save detailed reviews and rubric scoring for once the car is safely in Park.',
+          title: l10n.coachTip3Title,
+          body: l10n.coachTip3Body,
         ),
         const SizedBox(height: 10),
         _coachingTipCard(
           icon: Icons.visibility_outlined,
           color: AppTheme.plateBlue,
-          title: 'Build 12–15 Second Visual Lead Time',
-          body: 'Ask your learner to call out hazards 1–2 blocks ahead (brake lights, opening doors, pedestrians, stale green lights) so they stop staring at the hood.',
+          title: l10n.coachTip4Title,
+          body: l10n.coachTip4Body,
         ),
         const SizedBox(height: 18),
 
@@ -1254,15 +1268,15 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppTheme.hairlineBorder),
           ),
-          child: const Row(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_outline, size: 18, color: AppTheme.textMuted),
-              SizedBox(width: 10),
+              const Icon(Icons.info_outline, size: 18, color: AppTheme.textMuted),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Independent coaching aid by JoyMonkey Labs. Not affiliated with any state RMV or DMV. Always confirm current rules with your state\'s official .gov site.',
-                  style: TextStyle(
+                  l10n.coachDisclaimer(AppConfig.publisherName),
+                  style: const TextStyle(
                     fontSize: 12,
                     color: AppTheme.textSecondary,
                     height: 1.4,
@@ -1335,32 +1349,32 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             color: AppTheme.interstateGreenBright,
             size: 20,
           ),
-          title: const Text(
-            'Road Test Day Checklist',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          title: Text(
+            context.l10n.coachRoadTestTitle,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
-          subtitle: const Text(
-            'Documents, vehicle check & common fail points',
-            style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
+          subtitle: Text(
+            context.l10n.coachRoadTestSubtitle,
+            style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
           ),
           children: [
-            group('What to bring', [
-              'Valid learner\'s permit and required ID / application forms.',
-              'Signed printable driving log (export PDF from Logbook or Settings).',
-              'Licensed sponsor (21+ with 1+ year licensed) and their license.',
-              'Current vehicle registration and proof of insurance.',
+            group(context.l10n.coachRoadTestBringHeading, [
+              context.l10n.coachRoadTestBring1,
+              context.l10n.coachRoadTestBring2,
+              context.l10n.coachRoadTestBring3,
+              context.l10n.coachRoadTestBring4,
             ]),
-            group('Vehicle check (examiners inspect before starting)', [
-              'Brake lights, turn signals, headlights, horn, and wipers all work.',
-              'Valid inspection sticker, no cracked windshield blocking view, and safe tire tread.',
-              'Center-accessible emergency / parking brake (required in states like MA).',
-              'Clean passenger seat and dashboard free of warning lights.',
+            group(context.l10n.coachRoadTestVehicleHeading, [
+              context.l10n.coachRoadTestVehicle1,
+              context.l10n.coachRoadTestVehicle2,
+              context.l10n.coachRoadTestVehicle3,
+              context.l10n.coachRoadTestVehicle4,
             ]),
-            group('Common automatic fail mistakes', [
-              'Rolling through a stop sign instead of coming to a full, dead stop.',
-              'Skipping shoulder / blind-spot checks on lane changes, merges, or pulling out.',
-              'Failing to yield to pedestrians in crosswalks or oncoming traffic on left turns.',
-              'Speeding in a school or residential zone, or hitting a curb during parking.',
+            group(context.l10n.coachRoadTestFailHeading, [
+              context.l10n.coachRoadTestFail1,
+              context.l10n.coachRoadTestFail2,
+              context.l10n.coachRoadTestFail3,
+              context.l10n.coachRoadTestFail4,
             ]),
           ],
         ),

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../config/license_path.dart';
 import '../config/state_rules.dart';
+import '../l10n/l10n_ext.dart';
 import '../theme/app_theme.dart';
 
 /// Vertical stepper showing the state's permit-to-license path and where the
@@ -38,20 +39,23 @@ class LicenseRoadmapCard extends StatelessWidget {
     return 0;
   }
 
-  String? _liveStatus(int index) {
+  String? _liveStatus(BuildContext context, int index) {
     if (index != LicensePath.practiceIndex || index != _currentStep) {
       return null;
     }
+    final l10n = context.l10n;
     final parts = <String>[];
     if (rules.totalHoursRequired > 0) {
-      parts.add('${hoursLogged.floor()} of ${rules.totalHoursRequired} hrs');
+      parts.add(l10n.roadmapHoursOf(hoursLogged.floor(), rules.totalHoursRequired));
     }
     final date = _eligibleDate;
     if (date != null) {
       parts.add(
         date.isAfter(DateTime.now())
-            ? 'test eligible ${DateFormat.yMMMd().format(date)}'
-            : 'permit hold complete',
+            ? l10n.roadmapTestEligibleLower(
+                DateFormat.yMMMd(context.localeTag).format(date),
+              )
+            : l10n.roadmapPermitHoldCompleteLower,
       );
     }
     return parts.isEmpty ? null : parts.join(' · ');
@@ -77,12 +81,16 @@ class LicenseRoadmapCard extends StatelessWidget {
             color: AppTheme.interstateGreenBright,
             size: 20,
           ),
-          title: const Text(
-            'Road to a full license',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          title: Text(
+            context.l10n.roadmapCardTitle,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           subtitle: Text(
-            'Step ${current + 1} of ${path.steps.length}: $currentStepTitle',
+            context.l10n.roadmapStepProgress(
+              current + 1,
+              path.steps.length,
+              currentStepTitle,
+            ),
             style: const TextStyle(
               fontSize: 12.5,
               color: AppTheme.textSecondary,
@@ -97,13 +105,13 @@ class LicenseRoadmapCard extends StatelessWidget {
                 state: i < current
                     ? _StepState.done
                     : (i == current ? _StepState.current : _StepState.upcoming),
-                liveStatus: _liveStatus(i),
+                liveStatus: _liveStatus(context, i),
               ),
             if (!hasStateSpecificPath(rules.stateCode))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  'General outline. Check ${rules.stateName} rules for details.',
+                  context.l10n.roadmapGeneralOutline(rules.stateName),
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppTheme.textMuted,

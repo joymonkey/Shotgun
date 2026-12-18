@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_config.dart';
+import '../l10n/l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
@@ -43,26 +44,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
       text: rules.nightHoursRequired.toString(),
     );
 
+    final l10n = context.l10n;
     final result = await showDialog<Map<String, int>>(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Edit Target Hours'),
+          title: Text(l10n.settingsEditTargetHoursTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: totalController,
-                decoration: const InputDecoration(
-                  labelText: 'Total Supervised Hours',
+                decoration: InputDecoration(
+                  labelText: l10n.settingsTotalSupervisedHours,
                 ),
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: nightController,
-                decoration: const InputDecoration(
-                  labelText: 'Night Driving Hours',
+                decoration: InputDecoration(
+                  labelText: l10n.settingsNightDrivingHours,
                 ),
                 keyboardType: TextInputType.number,
               ),
@@ -71,7 +73,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(l10n.commonCancel),
             ),
             ElevatedButton(
               onPressed: () {
@@ -81,7 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Navigator.pop(context, {'total': total, 'night': night});
                 }
               },
-              child: const Text('Save'),
+              child: Text(l10n.commonSave),
             ),
           ],
         );
@@ -101,24 +103,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final currentName = provider.currentLearner?.name ?? '';
     final controller = TextEditingController(text: currentName);
 
+    final l10n = context.l10n;
     final newName = await showDialog<String>(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Edit Learner Name'),
+          title: Text(l10n.settingsEditLearnerNameTitle),
           content: TextField(
             controller: controller,
-            decoration: const InputDecoration(hintText: "e.g., Alex"),
+            decoration: InputDecoration(hintText: l10n.onboardingLearnerNameHint),
             autofocus: true,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(l10n.commonCancel),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(context, controller.text.trim()),
-              child: const Text('Save'),
+              child: Text(l10n.commonSave),
             ),
           ],
         );
@@ -137,24 +140,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final provider = context.read<DriveHoursProvider>();
     final controller = TextEditingController();
 
+    final l10n = context.l10n;
     final newName = await showDialog<String>(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Add New Learner'),
+          title: Text(l10n.settingsAddNewLearnerTitle),
           content: TextField(
             controller: controller,
-            decoration: const InputDecoration(hintText: "e.g., Sarah"),
+            decoration: InputDecoration(hintText: l10n.settingsAddNewLearnerHint),
             autofocus: true,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(l10n.commonCancel),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(context, controller.text.trim()),
-              child: const Text('Add'),
+              child: Text(l10n.commonAdd),
             ),
           ],
         );
@@ -168,20 +172,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _deleteLearner() async {
     final provider = context.read<DriveHoursProvider>();
-    final currentName = provider.currentLearner?.name ?? 'this learner';
+    final l10n = context.l10n;
+    final currentName = provider.currentLearner?.name ?? l10n.settingsThisLearner;
 
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Delete Learner?'),
-          content: Text(
-            'Are you sure you want to delete "$currentName" and all their associated driving logs?',
-          ),
+          title: Text(l10n.settingsDeleteLearnerTitle),
+          content: Text(l10n.settingsDeleteLearnerBody(currentName)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(l10n.commonCancel),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -189,7 +192,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Delete'),
+              child: Text(l10n.commonDelete),
             ),
           ],
         );
@@ -226,30 +229,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _wipeData() async {
+    final l10n = context.l10n;
     String typed = '';
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            final canWipe = typed.trim().toUpperCase() == 'DELETE';
+            final upper = typed.trim().toUpperCase();
+            final canWipe = upper == 'DELETE' ||
+                upper == l10n.settingsWipeConfirmKeyword.toUpperCase();
             return AlertDialog(
-              title: const Text('Wipe all app data?'),
+              title: Text(l10n.settingsWipeDialogTitle),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'This permanently deletes all learners, driving logs, and '
-                    'skill progress on this device. This cannot be undone.',
-                  ),
+                  Text(l10n.settingsWipeDialogBody),
                   const SizedBox(height: 14),
                   TextField(
                     autofocus: true,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      labelText: 'Type DELETE to confirm',
-                      hintText: 'DELETE',
+                    decoration: InputDecoration(
+                      labelText: l10n.settingsWipeConfirmLabel,
+                      hintText: l10n.settingsWipeConfirmKeyword,
                     ),
                     onChanged: (value) =>
                         setDialogState(() => typed = value),
@@ -259,7 +262,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Cancel'),
+                  child: Text(l10n.commonCancel),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -268,7 +271,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   onPressed:
                       canWipe ? () => Navigator.pop(context, true) : null,
-                  child: const Text('Wipe data'),
+                  child: Text(l10n.settingsWipeButton),
                 ),
               ],
             );
@@ -291,8 +294,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (learner == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No learner profile available to back up.'),
+        SnackBar(
+          content: Text(context.l10n.settingsNoLearnerBackup),
         ),
       );
       return;
@@ -314,8 +317,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (learner == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select or create a learner profile first.'),
+        SnackBar(
+          content: Text(context.l10n.settingsSelectLearnerFirst),
         ),
       );
       return;
@@ -334,9 +337,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Merged backup: ${result.drivesAdded} new drives, '
-            '${result.drivesUpdated} updated, '
-            '${result.evaluationsMerged} skill ratings!',
+            context.l10n.settingsMergedBackup(
+              result.drivesAdded,
+              result.drivesUpdated,
+              result.evaluationsMerged,
+            ),
           ),
           backgroundColor: Colors.green,
         ),
@@ -359,18 +364,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final initialsController =
         TextEditingController(text: current?.initials ?? '');
 
+    final l10n = context.l10n;
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Your name'),
+        title: Text(l10n.settingsYourNameTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                hintText: 'e.g., Mom, Dad, or full name',
+              decoration: InputDecoration(
+                labelText: l10n.settingsNameLabel,
+                hintText: l10n.settingsNameHint,
               ),
               textCapitalization: TextCapitalization.words,
               autofocus: true,
@@ -378,9 +384,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: initialsController,
-              decoration: const InputDecoration(
-                labelText: 'Initials (for the PDF log)',
-                hintText: 'e.g., JS',
+              decoration: InputDecoration(
+                labelText: l10n.settingsInitialsLabel,
+                hintText: l10n.settingsInitialsHint,
               ),
               textCapitalization: TextCapitalization.characters,
             ),
@@ -389,11 +395,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
+            child: Text(l10n.commonSave),
           ),
         ],
       ),
@@ -444,7 +450,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (learner == null || logs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No drive logs available to export.')),
+        SnackBar(content: Text(context.l10n.settingsNoLogsPdf)),
       );
       return;
     }
@@ -459,8 +465,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  String _languageSubtitle(BuildContext context, String? localeCode) {
+    final l10n = context.l10n;
+    switch (localeCode) {
+      case 'en':
+        return l10n.settingsLanguageEnglish;
+      case 'es':
+        return l10n.settingsLanguageSpanish;
+      default:
+        return l10n.settingsLanguageSystem;
+    }
+  }
+
+  Future<void> _pickLanguage(SettingsProvider settingsProvider) async {
+    final l10n = context.l10n;
+    final options = <(String?, String)>[
+      (null, l10n.settingsLanguageSystem),
+      ('en', l10n.settingsLanguageEnglish),
+      ('es', l10n.settingsLanguageSpanish),
+    ];
+
+    final chosen = await showModalBottomSheet<String?>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            for (final (code, label) in options)
+              ListTile(
+                title: Text(label),
+                trailing: settingsProvider.localeCode == code
+                    ? const Icon(
+                        Icons.check,
+                        color: AppTheme.interstateGreenBright,
+                      )
+                    : null,
+                onTap: () => Navigator.pop(ctx, code ?? '__system__'),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+
+    if (chosen != null && mounted) {
+      await settingsProvider.updateLocaleCode(
+        chosen == '__system__' ? null : chosen,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !widget.embeddedInTab,
@@ -473,7 +531,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               filterQuality: FilterQuality.medium,
             ),
             const SizedBox(width: 10),
-            const Text('Settings'),
+            Text(l10n.navSettings),
           ],
         ),
       ),
@@ -481,28 +539,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
         builder: (context, driveProvider, settingsProvider, _) {
           final rules = settingsProvider.activeStateRules;
           final hoursSummary = rules.totalHoursRequired > 0
-              ? '${rules.totalHoursRequired} hrs total'
-                    '${rules.nightHoursRequired > 0 ? ' · ${rules.nightHoursRequired} night' : ''}'
-              : 'No required hours';
+              ? '${l10n.coachTotalHrsTotal(rules.totalHoursRequired)}'
+                    '${rules.nightHoursRequired > 0 ? ' · ${l10n.coachNightHrsShort(rules.nightHoursRequired)}' : ''}'
+              : l10n.coachNoRequiredHours;
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
-              _section('Profile', [
+              _section(l10n.settingsSectionProfile, [
                 ListTile(
                   leading: const Icon(Icons.person_outline),
-                  title: const Text('You (supervisor)'),
+                  title: Text(l10n.settingsYouSupervisor),
                   subtitle: Text(
-                    driveProvider.defaultSupervisor?.name ?? 'Not set',
+                    driveProvider.defaultSupervisor?.name ?? l10n.commonNotSet,
                   ),
                   trailing: const Icon(Icons.edit_outlined, size: 18),
                   onTap: _editSupervisorDialog,
                 ),
                 ListTile(
                   leading: const Icon(Icons.school_outlined),
-                  title: const Text('Learner'),
+                  title: Text(l10n.settingsLearner),
                   subtitle: Text(
-                    driveProvider.currentLearner?.name ?? 'Not set',
+                    driveProvider.currentLearner?.name ?? l10n.commonNotSet,
                   ),
                   trailing: PopupMenuButton<String>(
                     icon: const Icon(Icons.more_vert),
@@ -517,20 +575,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       }
                     },
                     itemBuilder: (_) => [
-                      const PopupMenuItem(
-                          value: 'rename', child: Text('Rename learner')),
-                      const PopupMenuItem(
-                          value: 'add', child: Text('Add another learner')),
+                      PopupMenuItem(
+                          value: 'rename', child: Text(l10n.settingsRenameLearner)),
+                      PopupMenuItem(
+                          value: 'add', child: Text(l10n.settingsAddAnotherLearner)),
                       if (driveProvider.allLearners.length > 1)
-                        const PopupMenuItem(
-                            value: 'delete', child: Text('Delete learner')),
+                        PopupMenuItem(
+                            value: 'delete', child: Text(l10n.settingsDeleteLearnerMenu)),
                     ],
                   ),
                 ),
                 if (driveProvider.allLearners.length > 1)
                   ListTile(
                     leading: const Icon(Icons.swap_horiz),
-                    title: const Text('Switch learner'),
+                    title: Text(l10n.settingsSwitchLearner),
                     trailing: DropdownButton<String>(
                       value: driveProvider.currentLearner?.learnerId,
                       underline: const SizedBox(),
@@ -547,48 +605,57 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ListTile(
                   leading: const Icon(Icons.map_outlined),
-                  title: const Text('State'),
+                  title: Text(l10n.settingsState),
                   subtitle: Text(rules.stateName),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => _pickState(settingsProvider),
                 ),
                 ListTile(
                   leading: const Icon(Icons.badge_outlined),
-                  title: const Text('Permit issue date'),
+                  title: Text(l10n.settingsPermitIssueDate),
                   subtitle: Text(
                     driveProvider.currentLearner?.permitIssueDate != null
-                        ? DateFormat.yMMMd().format(
+                        ? DateFormat.yMMMd(context.localeTag).format(
                             driveProvider.currentLearner!.permitIssueDate!)
-                        : 'Not set',
+                        : l10n.commonNotSet,
                   ),
                   trailing: const Icon(Icons.calendar_today_outlined, size: 18),
                   onTap: _selectPermitIssueDate,
                 ),
+                ListTile(
+                  leading: const Icon(Icons.translate_outlined),
+                  title: Text(l10n.settingsLanguage),
+                  subtitle: Text(
+                    _languageSubtitle(context, settingsProvider.localeCode),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _pickLanguage(settingsProvider),
+                ),
               ]),
-              _section('Driving & goals', [
+              _section(l10n.settingsSectionDrivingGoals, [
                 ListTile(
                   leading: const Icon(Icons.flag_outlined),
-                  title: const Text('Target hours'),
+                  title: Text(l10n.settingsTargetHours),
                   subtitle: Text(hoursSummary),
                   trailing: const Icon(Icons.edit_outlined, size: 18),
                   onTap: () => _editTargetHours(settingsProvider),
                 ),
                 ListTile(
                   leading: const Icon(Icons.nights_stay_outlined),
-                  title: const Text('Night driving starts'),
+                  title: Text(l10n.settingsNightStarts),
                   trailing:
                       Text(settingsProvider.nightTimeStart.format(context)),
                   onTap: () => _selectTime(context, true),
                 ),
                 ListTile(
                   leading: const Icon(Icons.wb_sunny_outlined),
-                  title: const Text('Night driving ends'),
+                  title: Text(l10n.settingsNightEnds),
                   trailing: Text(settingsProvider.nightTimeEnd.format(context)),
                   onTap: () => _selectTime(context, false),
                 ),
                 SwitchListTile(
                   secondary: const Icon(Icons.checklist_rounded),
-                  title: const Text('Pre-drive checklist'),
+                  title: Text(l10n.settingsPreDriveChecklist),
                   value: _showPreDriveChecklist,
                   onChanged: (val) async {
                     setState(() => _showPreDriveChecklist = val);
@@ -596,28 +663,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   },
                 ),
               ]),
-              _section('Backup & export', [
+              _section(l10n.settingsSectionBackupExport, [
                 ListTile(
                   leading: const Icon(Icons.picture_as_pdf_outlined),
-                  title: const Text('Printable driving log (PDF)'),
+                  title: Text(l10n.logbookMenuPdf),
                   onTap: _exportPdf,
                 ),
                 ListTile(
                   leading: const Icon(Icons.backup_outlined),
-                  title: const Text('Back up (.shotgun)'),
-                  subtitle: const Text('Drives, skills and badges'),
+                  title: Text(l10n.logbookMenuBackup),
+                  subtitle: Text(l10n.settingsBackupSubtitle),
                   onTap: _exportShotgunBackup,
                 ),
                 ListTile(
                   leading: const Icon(Icons.merge_type),
-                  title: const Text('Restore or merge backup'),
+                  title: Text(l10n.logbookMenuRestore),
                   onTap: _importShotgunBackup,
                 ),
               ]),
-              _section('About', [
+              _section(l10n.settingsSectionAbout, [
                 ListTile(
                   leading: const Icon(Icons.account_balance_outlined),
-                  title: Text('${rules.stateName} DMV/RMV'),
+                  title: Text(l10n.settingsStateDmv(rules.stateName)),
                   trailing: const Icon(Icons.open_in_new, size: 18),
                   onTap: () => launchUrl(
                     Uri.parse(rules.officialAgencyUrl),
@@ -626,7 +693,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.language_outlined),
-                  title: const Text('Website & user guide'),
+                  title: Text(l10n.settingsWebsiteGuide),
                   trailing: const Icon(Icons.open_in_new, size: 18),
                   onTap: () => launchUrl(
                     Uri.parse(AppConfig.websiteUrl),
@@ -635,7 +702,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.shield_outlined),
-                  title: const Text('Privacy policy'),
+                  title: Text(l10n.settingsPrivacyPolicy),
                   trailing: const Icon(Icons.open_in_new, size: 18),
                   onTap: () => launchUrl(
                     Uri.parse(AppConfig.privacyPolicyUrl),
@@ -647,7 +714,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       .copyWith(dividerColor: Colors.transparent),
                   child: ExpansionTile(
                     leading: const Icon(Icons.menu_book_outlined),
-                    title: const Text('Curriculum sources'),
+                    title: Text(l10n.settingsCurriculumSources),
                     childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                     expandedCrossAxisAlignment: CrossAxisAlignment.start,
                     children: CurriculumData.attributions.map((attr) {
@@ -678,10 +745,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     }).toList(),
                   ),
                 ),
-                const ListTile(
-                  leading: Icon(Icons.info_outline),
-                  title: Text('Version'),
-                  trailing: Text(
+                ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: Text(l10n.settingsVersion),
+                  trailing: const Text(
                     AppConfig.appVersion,
                     style: TextStyle(color: AppTheme.textSecondary),
                   ),
@@ -689,7 +756,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
                   child: Text(
-                    'Independent app by ${AppConfig.publisherName}. Not affiliated with any state RMV or DMV.',
+                    l10n.settingsIndependentDisclaimer(AppConfig.publisherName),
                     style: const TextStyle(
                       fontSize: 11.5,
                       color: AppTheme.textMuted,
@@ -697,15 +764,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ]),
-              _section('Danger zone', [
+              _section(l10n.settingsSectionDangerZone, [
                 ListTile(
                   leading: const Icon(
                     Icons.delete_forever_outlined,
                     color: AppTheme.plateRed,
                   ),
-                  title: const Text(
-                    'Wipe all app data',
-                    style: TextStyle(color: AppTheme.plateRed),
+                  title: Text(
+                    l10n.settingsWipeAllData,
+                    style: const TextStyle(color: AppTheme.plateRed),
                   ),
                   onTap: _wipeData,
                 ),
@@ -771,9 +838,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                     child: TextField(
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.search),
-                        hintText: 'Search state or code (e.g. MA)',
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search),
+                        hintText: context.l10n.settingsSearchStateHint,
                       ),
                       onChanged: (value) =>
                           setSheetState(() => query = value),
@@ -781,10 +848,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   Expanded(
                     child: filtered.isEmpty
-                        ? const Center(
+                        ? Center(
                             child: Text(
-                              'No matching states',
-                              style: TextStyle(color: AppTheme.textMuted),
+                              context.l10n.settingsNoMatchingStates,
+                              style: const TextStyle(color: AppTheme.textMuted),
                             ),
                           )
                         : ListView.builder(

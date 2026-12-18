@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n_ext.dart';
 import '../theme/app_theme.dart';
 
 const String _kShowPreDriveChecklist = 'show_predrive_checklist';
@@ -21,12 +22,13 @@ Future<bool> showPreDriveChecklistIfEnabled(BuildContext context) async {
   final show = await getShowPreDriveChecklist();
   if (!show || !context.mounted) return true;
 
-  const items = [
-    (Icons.event_seat_outlined, 'Seat & steering wheel adjusted'),
-    (Icons.flip_outlined, 'Mirrors set (rearview & side)'),
-    (Icons.airline_seat_recline_normal_outlined, 'Seatbelts buckled'),
-    (Icons.highlight_outlined, 'Lights, wipers & climate ready'),
-    (Icons.phonelink_erase_outlined, 'Learner\'s phone stowed away'),
+  final l10n = context.l10n;
+  final items = [
+    (Icons.event_seat_outlined, l10n.checklistItemSeat),
+    (Icons.flip_outlined, l10n.checklistItemMirrors),
+    (Icons.airline_seat_recline_normal_outlined, l10n.checklistItemSeatbelts),
+    (Icons.highlight_outlined, l10n.checklistItemLights),
+    (Icons.phonelink_erase_outlined, l10n.checklistItemPhone),
   ];
 
   final checked = List<bool>.filled(items.length, false);
@@ -52,10 +54,10 @@ Future<bool> showPreDriveChecklistIfEnabled(BuildContext context) async {
                       size: 22,
                     ),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Pre-drive check',
-                        style: TextStyle(
+                        l10n.checklistTitle,
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                         ),
@@ -63,7 +65,7 @@ Future<bool> showPreDriveChecklistIfEnabled(BuildContext context) async {
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Skip'),
+                      child: Text(l10n.commonSkip),
                     ),
                   ],
                 ),
@@ -105,9 +107,9 @@ Future<bool> showPreDriveChecklistIfEnabled(BuildContext context) async {
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: EdgeInsets.zero,
                   dense: true,
-                  title: const Text(
-                    'Don\'t show before drives (can re-enable in Settings)',
-                    style: TextStyle(
+                  title: Text(
+                    l10n.checklistDontShow,
+                    style: const TextStyle(
                       fontSize: 12.5,
                       color: AppTheme.textSecondary,
                     ),
@@ -117,7 +119,7 @@ Future<bool> showPreDriveChecklistIfEnabled(BuildContext context) async {
                 ElevatedButton.icon(
                   onPressed: () => Navigator.pop(ctx, true),
                   icon: const Icon(Icons.play_arrow_rounded, size: 22),
-                  label: const Text('START TIMER'),
+                  label: Text(l10n.checklistStartTimer),
                 ),
               ],
             ),
