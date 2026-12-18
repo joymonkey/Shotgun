@@ -1,5 +1,7 @@
 import 'dart:ui' show Locale;
 import 'license_path_es.dart';
+import 'license_path_fr.dart';
+import 'license_path_pt.dart';
 
 /// One stage on a state's path from learner's permit to a full license.
 class LicenseStep {
@@ -722,10 +724,16 @@ const Map<String, LicensePath> licensePaths = {
 };
 
 LicensePath licensePathFor(String stateCode, {Locale? locale}) {
-  if (locale?.languageCode == 'es') {
-    return licensePathsEs[stateCode] ?? genericPathEs;
+  switch (locale?.languageCode) {
+    case 'es':
+      return licensePathsEs[stateCode] ?? genericPathEs;
+    case 'pt':
+      return licensePathsPt[stateCode] ?? genericPathPt;
+    case 'fr':
+      return licensePathsFr[stateCode] ?? genericPathFr;
+    default:
+      return licensePaths[stateCode] ?? genericPath;
   }
-  return licensePaths[stateCode] ?? genericPath;
 }
 
 bool hasStateSpecificPath(String stateCode) =>

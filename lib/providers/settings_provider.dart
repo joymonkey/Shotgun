@@ -9,11 +9,13 @@ class SettingsProvider with ChangeNotifier {
   TimeOfDay _nightTimeStart = const TimeOfDay(hour: 20, minute: 0);
   TimeOfDay _nightTimeEnd = const TimeOfDay(hour: 6, minute: 0);
   
+  static const Set<String> supportedLocaleCodes = {'en', 'es', 'pt', 'fr'};
+
   String _activeStateCode = 'MA';
   int? _customTotalHours;
   int? _customNightHours;
   bool _isOfflineMode = false;
-  String? _localeCode; // null = system default, 'en', 'es'
+  String? _localeCode; // null = system default, 'en', 'es', 'pt', 'fr'
 
   TimeOfDay get nightTimeStart => _nightTimeStart;
   TimeOfDay get nightTimeEnd => _nightTimeEnd;
@@ -59,7 +61,8 @@ class SettingsProvider with ChangeNotifier {
     if (savedTotalHours != null) _customTotalHours = savedTotalHours;
     if (savedNightHours != null) _customNightHours = savedNightHours;
     if (savedOfflineMode != null) _isOfflineMode = savedOfflineMode;
-    if (savedLocaleCode == 'en' || savedLocaleCode == 'es') {
+    if (savedLocaleCode != null &&
+        supportedLocaleCodes.contains(savedLocaleCode)) {
       _localeCode = savedLocaleCode;
     }
 
@@ -127,7 +130,8 @@ class SettingsProvider with ChangeNotifier {
   }
 
   Future<void> updateLocaleCode(String? code) async {
-    final normalized = (code == 'en' || code == 'es') ? code : null;
+    final normalized =
+        (code != null && supportedLocaleCodes.contains(code)) ? code : null;
     _localeCode = normalized;
     notifyListeners();
     if (_prefs != null) {

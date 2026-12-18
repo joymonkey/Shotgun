@@ -506,6 +506,8 @@
   "settingsLanguageSystem": "System default",
   "settingsLanguageEnglish": "English",
   "settingsLanguageSpanish": "Español",
+  "settingsLanguagePortuguese": "Português (Brasil)",
+  "settingsLanguageFrench": "Français",
   "settingsTargetHours": "Target hours",
   "settingsNightStarts": "Night driving starts",
   "settingsNightEnds": "Night driving ends",

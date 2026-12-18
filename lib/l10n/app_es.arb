@@ -315,6 +315,8 @@
   "settingsLanguageSystem": "Predeterminado del sistema",
   "settingsLanguageEnglish": "English",
   "settingsLanguageSpanish": "Español",
+  "settingsLanguagePortuguese": "Português (Brasil)",
+  "settingsLanguageFrench": "Français",
   "settingsTargetHours": "Meta de horas",
   "settingsNightStarts": "Inicio de horario nocturno",
   "settingsNightEnds": "Fin de horario nocturno",

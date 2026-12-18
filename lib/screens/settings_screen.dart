@@ -478,9 +478,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _languageSubtitle(BuildContext context, String? localeCode) {
     final l10n = context.l10n;
     final activeCode = localeCode ?? context.activeLocale.languageCode;
-    return activeCode == 'es'
-        ? l10n.settingsLanguageSpanish
-        : l10n.settingsLanguageEnglish;
+    switch (activeCode) {
+      case 'es':
+        return l10n.settingsLanguageSpanish;
+      case 'pt':
+        return l10n.settingsLanguagePortuguese;
+      case 'fr':
+        return l10n.settingsLanguageFrench;
+      default:
+        return l10n.settingsLanguageEnglish;
+    }
   }
 
   Future<void> _pickLanguage(SettingsProvider settingsProvider) async {
@@ -490,6 +497,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final options = <(String, String)>[
       ('en', l10n.settingsLanguageEnglish),
       ('es', l10n.settingsLanguageSpanish),
+      ('pt', l10n.settingsLanguagePortuguese),
+      ('fr', l10n.settingsLanguageFrench),
     ];
 
     final chosen = await showModalBottomSheet<String>(

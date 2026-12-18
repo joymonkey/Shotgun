@@ -121,6 +121,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final options = <(String, String)>[
       ('en', l10n.settingsLanguageEnglish),
       ('es', l10n.settingsLanguageSpanish),
+      ('pt', l10n.settingsLanguagePortuguese),
+      ('fr', l10n.settingsLanguageFrench),
     ];
 
     final chosen = await showModalBottomSheet<String>(

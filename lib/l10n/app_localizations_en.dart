@@ -1036,6 +1036,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageSpanish => 'Español';
 
   @override
+  String get settingsLanguagePortuguese => 'Português (Brasil)';
+
+  @override
+  String get settingsLanguageFrench => 'Français';
+
+  @override
   String get settingsTargetHours => 'Target hours';
 
   @override

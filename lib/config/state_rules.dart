@@ -1,5 +1,7 @@
 import 'dart:ui' show Locale;
 import 'state_rules_es.dart';
+import 'state_rules_fr.dart';
+import 'state_rules_pt.dart';
 
 class StateRules {
   final String stateCode;
@@ -32,10 +34,16 @@ class StateRules {
 
   /// Returns localized state notes for [locale], defaulting to English [notes].
   String localizedNotes(Locale locale) {
-    if (locale.languageCode == 'es') {
-      return stateNotesEs[stateCode] ?? notes;
+    switch (locale.languageCode) {
+      case 'es':
+        return stateNotesEs[stateCode] ?? notes;
+      case 'pt':
+        return stateNotesPt[stateCode] ?? notes;
+      case 'fr':
+        return stateNotesFr[stateCode] ?? notes;
+      default:
+        return notes;
     }
-    return notes;
   }
 }
 

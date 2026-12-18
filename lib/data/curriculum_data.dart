@@ -1,6 +1,8 @@
 import 'dart:ui' show Locale;
 import '../models/curriculum.dart';
 import 'curriculum_data_es.dart';
+import 'curriculum_data_fr.dart';
+import 'curriculum_data_pt.dart';
 
 class EducationalAttribution {
   final String title;
@@ -731,11 +733,31 @@ class CurriculumData {
   ];
 
   // Locale-aware accessors
-  static List<CurriculumPhase> phasesForLocale(Locale? locale) =>
-      locale?.languageCode == 'es' ? curriculumPhasesEs : phases;
+  static List<CurriculumPhase> phasesForLocale(Locale? locale) {
+    switch (locale?.languageCode) {
+      case 'es':
+        return curriculumPhasesEs;
+      case 'pt':
+        return curriculumPhasesPt;
+      case 'fr':
+        return curriculumPhasesFr;
+      default:
+        return phases;
+    }
+  }
 
-  static List<EducationalAttribution> attributionsForLocale(Locale? locale) =>
-      locale?.languageCode == 'es' ? curriculumAttributionsEs : attributions;
+  static List<EducationalAttribution> attributionsForLocale(Locale? locale) {
+    switch (locale?.languageCode) {
+      case 'es':
+        return curriculumAttributionsEs;
+      case 'pt':
+        return curriculumAttributionsPt;
+      case 'fr':
+        return curriculumAttributionsFr;
+      default:
+        return attributions;
+    }
+  }
 
   static List<CurriculumTask> allTasksForLocale(Locale? locale) =>
       phasesForLocale(locale).expand((p) => p.allTasks).toList();
