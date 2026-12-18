@@ -2111,6 +2111,81 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No matching states'**
   String get settingsNoMatchingStates;
+
+  /// No description provided for @goalReachedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'GOAL REACHED'**
+  String get goalReachedBadge;
+
+  /// No description provided for @goalReachedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All required hours logged'**
+  String get goalReachedTitle;
+
+  /// No description provided for @goalReachedBodyWithNight.
+  ///
+  /// In en, this message translates to:
+  /// **'{learnerName} has logged the {totalHours} hours (including {nightHours} night hours) required for {stateName}. Take a moment to celebrate this milestone together.'**
+  String goalReachedBodyWithNight(
+    String learnerName,
+    int totalHours,
+    int nightHours,
+    String stateName,
+  );
+
+  /// No description provided for @goalReachedBodyNoNight.
+  ///
+  /// In en, this message translates to:
+  /// **'{learnerName} has logged the {totalHours} supervised hours required for {stateName}. Take a moment to celebrate this milestone together.'**
+  String goalReachedBodyNoNight(
+    String learnerName,
+    int totalHours,
+    String stateName,
+  );
+
+  /// No description provided for @goalReachedTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total hours'**
+  String get goalReachedTotalLabel;
+
+  /// No description provided for @goalReachedNightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Night hours'**
+  String get goalReachedNightLabel;
+
+  /// No description provided for @goalReachedDrivesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Drives logged'**
+  String get goalReachedDrivesLabel;
+
+  /// No description provided for @goalReachedExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Official PDF Log'**
+  String get goalReachedExportPdf;
+
+  /// No description provided for @homeHoursCompleteReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Required hours complete · Export PDF'**
+  String get homeHoursCompleteReady;
+
+  /// No description provided for @homeTotalMetNightRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Total hours met · {hours} night hrs left'**
+  String homeTotalMetNightRemaining(String hours);
+
+  /// No description provided for @roadmapNightRemainingLower.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} night hrs left'**
+  String roadmapNightRemainingLower(String hours);
 }
 
 class _AppLocalizationsDelegate

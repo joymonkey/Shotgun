@@ -1175,4 +1175,55 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsNoMatchingStates => 'Aucun État correspondant';
+
+  @override
+  String get goalReachedBadge => 'OBJECTIF ATTEINT';
+
+  @override
+  String get goalReachedTitle => 'Toutes les heures requises enregistrées';
+
+  @override
+  String goalReachedBodyWithNight(
+    String learnerName,
+    int totalHours,
+    int nightHours,
+    String stateName,
+  ) {
+    return '$learnerName a accompli les $totalHours heures (dont $nightHours heures de nuit) requises pour $stateName. Prenez un moment pour célébrer cette étape ensemble.';
+  }
+
+  @override
+  String goalReachedBodyNoNight(
+    String learnerName,
+    int totalHours,
+    String stateName,
+  ) {
+    return '$learnerName a accompli les $totalHours heures supervisées requises pour $stateName. Prenez un moment pour célébrer cette étape ensemble.';
+  }
+
+  @override
+  String get goalReachedTotalLabel => 'Heures totales';
+
+  @override
+  String get goalReachedNightLabel => 'Heures de nuit';
+
+  @override
+  String get goalReachedDrivesLabel => 'Séances enregistrées';
+
+  @override
+  String get goalReachedExportPdf => 'Exporter le carnet officiel PDF';
+
+  @override
+  String get homeHoursCompleteReady =>
+      'Heures requises complètes · Exporter PDF';
+
+  @override
+  String homeTotalMetNightRemaining(String hours) {
+    return 'Total atteint · $hours h de nuit restantes';
+  }
+
+  @override
+  String roadmapNightRemainingLower(String hours) {
+    return '$hours h de nuit restantes';
+  }
 }

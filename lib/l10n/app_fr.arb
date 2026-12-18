@@ -353,5 +353,16 @@
   "settingsInitialsHint": "ex. : JS",
   "settingsNoLogsPdf": "Aucune séance disponible à exporter.",
   "settingsSearchStateHint": "Rechercher un État ou code (ex. : MA)",
-  "settingsNoMatchingStates": "Aucun État correspondant"
+  "settingsNoMatchingStates": "Aucun État correspondant",
+  "goalReachedBadge": "OBJECTIF ATTEINT",
+  "goalReachedTitle": "Toutes les heures requises enregistrées",
+  "goalReachedBodyWithNight": "{learnerName} a accompli les {totalHours} heures (dont {nightHours} heures de nuit) requises pour {stateName}. Prenez un moment pour célébrer cette étape ensemble.",
+  "goalReachedBodyNoNight": "{learnerName} a accompli les {totalHours} heures supervisées requises pour {stateName}. Prenez un moment pour célébrer cette étape ensemble.",
+  "goalReachedTotalLabel": "Heures totales",
+  "goalReachedNightLabel": "Heures de nuit",
+  "goalReachedDrivesLabel": "Séances enregistrées",
+  "goalReachedExportPdf": "Exporter le carnet officiel PDF",
+  "homeHoursCompleteReady": "Heures requises complètes · Exporter PDF",
+  "homeTotalMetNightRemaining": "Total atteint · {hours} h de nuit restantes",
+  "roadmapNightRemainingLower": "{hours} h de nuit restantes"
 }

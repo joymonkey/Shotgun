@@ -560,5 +560,41 @@
   "settingsInitialsHint": "e.g., JS",
   "settingsNoLogsPdf": "No drive logs available to export.",
   "settingsSearchStateHint": "Search state or code (e.g. MA)",
-  "settingsNoMatchingStates": "No matching states"
+  "settingsNoMatchingStates": "No matching states",
+  "goalReachedBadge": "GOAL REACHED",
+  "goalReachedTitle": "All required hours logged",
+  "goalReachedBodyWithNight": "{learnerName} has logged the {totalHours} hours (including {nightHours} night hours) required for {stateName}. Take a moment to celebrate this milestone together.",
+  "@goalReachedBodyWithNight": {
+    "placeholders": {
+      "learnerName": { "type": "String" },
+      "totalHours": { "type": "int" },
+      "nightHours": { "type": "int" },
+      "stateName": { "type": "String" }
+    }
+  },
+  "goalReachedBodyNoNight": "{learnerName} has logged the {totalHours} supervised hours required for {stateName}. Take a moment to celebrate this milestone together.",
+  "@goalReachedBodyNoNight": {
+    "placeholders": {
+      "learnerName": { "type": "String" },
+      "totalHours": { "type": "int" },
+      "stateName": { "type": "String" }
+    }
+  },
+  "goalReachedTotalLabel": "Total hours",
+  "goalReachedNightLabel": "Night hours",
+  "goalReachedDrivesLabel": "Drives logged",
+  "goalReachedExportPdf": "Export Official PDF Log",
+  "homeHoursCompleteReady": "Required hours complete · Export PDF",
+  "homeTotalMetNightRemaining": "Total hours met · {hours} night hrs left",
+  "@homeTotalMetNightRemaining": {
+    "placeholders": {
+      "hours": { "type": "String" }
+    }
+  },
+  "roadmapNightRemainingLower": "{hours} night hrs left",
+  "@roadmapNightRemainingLower": {
+    "placeholders": {
+      "hours": { "type": "String" }
+    }
+  }
 }

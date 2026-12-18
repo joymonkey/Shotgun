@@ -1073,6 +1073,8 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
         LicenseRoadmapCard(
           rules: rules,
           hoursLogged: context.watch<DriveHoursProvider>().totalMinutes / 60,
+          nightHoursLogged:
+              context.watch<DriveHoursProvider>().totalNightMinutes / 60,
           permitIssueDate: context
               .watch<DriveHoursProvider>()
               .currentLearner

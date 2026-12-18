@@ -1162,4 +1162,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsNoMatchingStates => 'No matching states';
+
+  @override
+  String get goalReachedBadge => 'GOAL REACHED';
+
+  @override
+  String get goalReachedTitle => 'All required hours logged';
+
+  @override
+  String goalReachedBodyWithNight(
+    String learnerName,
+    int totalHours,
+    int nightHours,
+    String stateName,
+  ) {
+    return '$learnerName has logged the $totalHours hours (including $nightHours night hours) required for $stateName. Take a moment to celebrate this milestone together.';
+  }
+
+  @override
+  String goalReachedBodyNoNight(
+    String learnerName,
+    int totalHours,
+    String stateName,
+  ) {
+    return '$learnerName has logged the $totalHours supervised hours required for $stateName. Take a moment to celebrate this milestone together.';
+  }
+
+  @override
+  String get goalReachedTotalLabel => 'Total hours';
+
+  @override
+  String get goalReachedNightLabel => 'Night hours';
+
+  @override
+  String get goalReachedDrivesLabel => 'Drives logged';
+
+  @override
+  String get goalReachedExportPdf => 'Export Official PDF Log';
+
+  @override
+  String get homeHoursCompleteReady => 'Required hours complete · Export PDF';
+
+  @override
+  String homeTotalMetNightRemaining(String hours) {
+    return 'Total hours met · $hours night hrs left';
+  }
+
+  @override
+  String roadmapNightRemainingLower(String hours) {
+    return '$hours night hrs left';
+  }
 }

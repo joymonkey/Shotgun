@@ -11,12 +11,14 @@ import '../theme/app_theme.dart';
 class LicenseRoadmapCard extends StatelessWidget {
   final StateRules rules;
   final double hoursLogged;
+  final double nightHoursLogged;
   final DateTime? permitIssueDate;
 
   const LicenseRoadmapCard({
     super.key,
     required this.rules,
     required this.hoursLogged,
+    this.nightHoursLogged = 0.0,
     required this.permitIssueDate,
   });
 
@@ -29,8 +31,11 @@ class LicenseRoadmapCard extends StatelessWidget {
 
   int get _currentStep {
     final path = licensePathFor(rules.stateCode);
-    final hoursDone =
+    final totalDone =
         rules.totalHoursRequired > 0 && hoursLogged >= rules.totalHoursRequired;
+    final nightDone = rules.nightHoursRequired <= 0 ||
+        nightHoursLogged >= rules.nightHoursRequired;
+    final hoursDone = totalDone && nightDone;
     final holdDone =
         path.holdingMonths == 0 ||
         (_eligibleDate != null && !_eligibleDate!.isAfter(DateTime.now()));
@@ -47,6 +52,12 @@ class LicenseRoadmapCard extends StatelessWidget {
     final parts = <String>[];
     if (rules.totalHoursRequired > 0) {
       parts.add(l10n.roadmapHoursOf(hoursLogged.floor(), rules.totalHoursRequired));
+    }
+    if (rules.nightHoursRequired > 0 &&
+        nightHoursLogged < rules.nightHoursRequired) {
+      final remainingNight =
+          (rules.nightHoursRequired - nightHoursLogged).clamp(0.1, 999.0);
+      parts.add(l10n.roadmapNightRemainingLower(remainingNight.toStringAsFixed(1)));
     }
     final date = _eligibleDate;
     if (date != null) {

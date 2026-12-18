@@ -353,5 +353,16 @@
   "settingsInitialsHint": "ex.: JS",
   "settingsNoLogsPdf": "Não há sessões disponíveis para exportar.",
   "settingsSearchStateHint": "Buscar estado ou sigla (ex.: MA)",
-  "settingsNoMatchingStates": "Nenhum estado encontrado"
+  "settingsNoMatchingStates": "Nenhum estado encontrado",
+  "goalReachedBadge": "META ALCANÇADA",
+  "goalReachedTitle": "Todas as horas exigidas registradas",
+  "goalReachedBodyWithNight": "{learnerName} concluiu as {totalHours} horas (incluindo {nightHours} horas noturnas) exigidas para {stateName}. Tirem um momento para celebrar essa conquista juntos.",
+  "goalReachedBodyNoNight": "{learnerName} concluiu as {totalHours} horas supervisionadas exigidas para {stateName}. Tirem um momento para celebrar essa conquista juntos.",
+  "goalReachedTotalLabel": "Horas totais",
+  "goalReachedNightLabel": "Horas noturnas",
+  "goalReachedDrivesLabel": "Sessões registradas",
+  "goalReachedExportPdf": "Exportar diário oficial em PDF",
+  "homeHoursCompleteReady": "Horas exigidas concluídas · Exportar PDF",
+  "homeTotalMetNightRemaining": "Total concluído · faltam {hours} h noturnas",
+  "roadmapNightRemainingLower": "faltam {hours} h noturnas"
 }

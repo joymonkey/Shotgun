@@ -13,6 +13,7 @@ import '../utils/time_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/weather_options.dart';
 import '../config/road_type_options.dart';
+import '../widgets/hours_goal_celebration_sheet.dart';
 
 class DriveSummaryScreen extends StatefulWidget {
   final DateTime startTime;
@@ -212,6 +213,12 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
 
     final driveHoursProvider = context.read<DriveHoursProvider>();
     final curriculumProvider = context.read<CurriculumProvider>();
+    final rules = context.read<SettingsProvider>().activeStateRules;
+    final wasGoalCompleteBefore = areRequiredHoursComplete(
+      totalMinutes: driveHoursProvider.totalMinutes,
+      nightMinutes: driveHoursProvider.totalNightMinutes,
+      rules: rules,
+    );
 
     setState(() => _isLoading = true);
 
@@ -279,6 +286,16 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
 
     if (newlyEarnedBadges.isNotEmpty) {
       await _showBadgeCelebrationDialog(newlyEarnedBadges);
+    }
+
+    if (!mounted) return;
+    final isGoalCompleteNow = areRequiredHoursComplete(
+      totalMinutes: driveHoursProvider.totalMinutes,
+      nightMinutes: driveHoursProvider.totalNightMinutes,
+      rules: rules,
+    );
+    if (!wasGoalCompleteBefore && isGoalCompleteNow) {
+      await showHoursGoalCelebrationSheet(context);
     }
 
     if (!mounted) return;

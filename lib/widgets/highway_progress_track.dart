@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../l10n/l10n_ext.dart';
 import '../theme/app_theme.dart';
@@ -79,6 +80,7 @@ class VectorVehicleIcon extends StatelessWidget {
   final double width;
   final double height;
   final bool showHeadlightGlow;
+  final double headlightBoost;
 
   const VectorVehicleIcon({
     super.key,
@@ -87,6 +89,7 @@ class VectorVehicleIcon extends StatelessWidget {
     this.width = 48,
     this.height = 24,
     this.showHeadlightGlow = false,
+    this.headlightBoost = 0.0,
   });
 
   @override
@@ -99,6 +102,7 @@ class VectorVehicleIcon extends StatelessWidget {
           vehicleId: vehicleId,
           paintColor: paintColor,
           showHeadlightGlow: showHeadlightGlow,
+          headlightBoost: headlightBoost,
         ),
       ),
     );
@@ -109,11 +113,13 @@ class _VehicleSilhouettePainter extends CustomPainter {
   final String vehicleId;
   final Color paintColor;
   final bool showHeadlightGlow;
+  final double headlightBoost;
 
   _VehicleSilhouettePainter({
     required this.vehicleId,
     required this.paintColor,
     required this.showHeadlightGlow,
+    this.headlightBoost = 0.0,
   });
 
   @override
@@ -123,19 +129,26 @@ class _VehicleSilhouettePainter extends CustomPainter {
 
     // Optional soft headlight beam cone extending slightly to the right
     if (showHeadlightGlow) {
+      final boost = headlightBoost.clamp(0.0, 1.0);
+      final beamReach = w * (1.24 + 0.28 * boost);
+      final beamTop = h * (0.30 - 0.10 * boost);
+      final beamBottom = h * (0.80 + 0.10 * boost);
       final beamPath = Path()
         ..moveTo(w * 0.94, h * 0.48)
-        ..lineTo(w * 1.24, h * 0.30)
-        ..lineTo(w * 1.24, h * 0.80)
+        ..lineTo(beamReach, beamTop)
+        ..lineTo(beamReach, beamBottom)
         ..lineTo(w * 0.94, h * 0.66)
         ..close();
       final beamPaint = Paint()
         ..shader = LinearGradient(
           colors: [
-            AppTheme.halogenAmber.withValues(alpha: 0.42),
+            Color.lerp(AppTheme.halogenAmber, const Color(0xFFFEF3C7), boost * 0.6)!
+                .withValues(alpha: 0.42 + 0.48 * boost),
             AppTheme.halogenAmber.withValues(alpha: 0.0),
           ],
-        ).createShader(Rect.fromLTWH(w * 0.94, h * 0.28, w * 0.30, h * 0.54));
+        ).createShader(
+          Rect.fromLTWH(w * 0.94, beamTop, beamReach - w * 0.94, beamBottom - beamTop),
+        );
       canvas.drawPath(beamPath, beamPaint);
     }
 
@@ -293,10 +306,24 @@ class _VehicleSilhouettePainter extends CustomPainter {
     canvas.drawPath(window, windowPaint);
 
     // Subtle headlight & taillight dots
+    if (headlightBoost > 0.01) {
+      canvas.drawCircle(
+        Offset(w * 0.92, h * 0.56),
+        h * (0.11 + 0.06 * headlightBoost),
+        Paint()
+          ..color = const Color(0xFFFEF3C7)
+              .withValues(alpha: 0.45 * headlightBoost),
+      );
+    }
     canvas.drawCircle(
       Offset(w * 0.92, h * 0.56),
       h * 0.055,
-      Paint()..color = const Color(0xFFFDE68A),
+      Paint()
+        ..color = Color.lerp(
+          const Color(0xFFFDE68A),
+          Colors.white,
+          headlightBoost * 0.7,
+        )!,
     );
     canvas.drawCircle(
       Offset(w * 0.09, h * 0.56),
@@ -319,16 +346,19 @@ class _VehicleSilhouettePainter extends CustomPainter {
   bool shouldRepaint(covariant _VehicleSilhouettePainter oldDelegate) {
     return oldDelegate.vehicleId != vehicleId ||
         oldDelegate.paintColor != paintColor ||
-        oldDelegate.showHeadlightGlow != showHeadlightGlow;
+        oldDelegate.showHeadlightGlow != showHeadlightGlow ||
+        oldDelegate.headlightBoost != headlightBoost;
   }
 }
 
 /// Interactive "Highway Lane" progress track where the learner's chosen vector
 /// vehicle drives along a dashed-asphalt lane toward a green ROAD TEST sign.
-class HighwayProgressTrack extends StatelessWidget {
+class HighwayProgressTrack extends StatefulWidget {
   final double progress;
   final String vehicleId;
   final String vehicleColorHex;
+  final bool isGoalComplete;
+  final int arrivalTrigger;
   final VoidCallback? onCustomizeTap;
 
   const HighwayProgressTrack({
@@ -336,112 +366,275 @@ class HighwayProgressTrack extends StatelessWidget {
     required this.progress,
     required this.vehicleId,
     required this.vehicleColorHex,
+    this.isGoalComplete = false,
+    this.arrivalTrigger = 0,
     this.onCustomizeTap,
   });
 
   @override
+  State<HighwayProgressTrack> createState() => _HighwayProgressTrackState();
+}
+
+class _HighwayProgressTrackState extends State<HighwayProgressTrack>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _arrivalController;
+
+  @override
+  void initState() {
+    super.initState();
+    _arrivalController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1650),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant HighwayProgressTrack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final triggered = widget.arrivalTrigger != oldWidget.arrivalTrigger &&
+        widget.isGoalComplete;
+    final justCompleted = !oldWidget.isGoalComplete && widget.isGoalComplete;
+    if (triggered || justCompleted) {
+      _arrivalController.forward(from: 0.0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _arrivalController.dispose();
+    super.dispose();
+  }
+
+  double _headlightFlashBoost(double t) {
+    if (t >= 0.12 && t <= 0.34) {
+      return math.sin(((t - 0.12) / 0.22) * math.pi);
+    }
+    if (t >= 0.42 && t <= 0.64) {
+      return math.sin(((t - 0.42) / 0.22) * math.pi);
+    }
+    return 0.0;
+  }
+
+  double _signGlowBoost(double t) {
+    if (t < 0.25 || t > 1.0) return 0.0;
+    return math.sin(((t - 0.25) / 0.75) * math.pi);
+  }
+
+  double? _signShimmerProgress(double t) {
+    if (t < 0.30 || t > 0.90) return null;
+    return ((t - 0.30) / 0.60).clamp(0.0, 1.0);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final clamped = progress.clamp(0.0, 1.0);
-    final paintColor = parseVehicleColor(vehicleColorHex);
+    final clamped = widget.progress.clamp(0.0, 1.0);
+    final paintColor = parseVehicleColor(widget.vehicleColorHex);
 
     return GestureDetector(
-      onTap: onCustomizeTap,
-      child: Container(
-        height: 52,
-        decoration: BoxDecoration(
-          color: AppTheme.asphaltDeep,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppTheme.hairlineBorder),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(11),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              const vehicleWidth = 46.0;
-              const rightSignPadding = 56.0;
-              const leftPadding = 10.0;
-              final usableTravel = (constraints.maxWidth -
-                      leftPadding -
-                      rightSignPadding -
-                      vehicleWidth)
-                  .clamp(0.0, double.infinity);
-              final vehicleLeft = leftPadding + (usableTravel * clamped);
+      onTap: widget.onCustomizeTap,
+      child: AnimatedBuilder(
+        animation: _arrivalController,
+        builder: (context, _) {
+          final t = _arrivalController.value;
+          final flashBoost =
+              _arrivalController.isAnimating ? _headlightFlashBoost(t) : 0.0;
+          final glowBoost =
+              _arrivalController.isAnimating ? _signGlowBoost(t) : 0.0;
+          final shimmer =
+              _arrivalController.isAnimating ? _signShimmerProgress(t) : null;
 
-              return Stack(
-                children: [
-                  // Road markings & green progress trail
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _HighwayRoadPainter(
-                        progressEndX: vehicleLeft + (vehicleWidth * 0.5),
-                      ),
-                    ),
-                  ),
+          return Container(
+            height: 52,
+            decoration: BoxDecoration(
+              color: AppTheme.asphaltDeep,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: widget.isGoalComplete
+                    ? AppTheme.interstateGreenBright.withValues(
+                        alpha: 0.45 + 0.35 * glowBoost,
+                      )
+                    : AppTheme.hairlineBorder,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(11),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  const vehicleWidth = 46.0;
+                  const rightSignPadding = 56.0;
+                  const leftPadding = 10.0;
+                  final usableTravel = (constraints.maxWidth -
+                          leftPadding -
+                          rightSignPadding -
+                          vehicleWidth)
+                      .clamp(0.0, double.infinity);
+                  final vehicleLeft = leftPadding + (usableTravel * clamped);
 
-                  // Miniature Interstate "ROAD TEST" finish sign
-                  Positioned(
-                    right: 8,
-                    top: 8,
-                    bottom: 8,
-                    child: Container(
-                      width: 42,
-                      decoration: BoxDecoration(
-                        color: AppTheme.interstateGreen,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          width: 1.1,
+                  return Stack(
+                    children: [
+                      // Road markings & green progress trail
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _HighwayRoadPainter(
+                            progressEndX: vehicleLeft + (vehicleWidth * 0.5),
+                          ),
                         ),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            context.l10n.highwayRoadTop,
-                            style: const TextStyle(
-                              fontSize: 7.5,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                              letterSpacing: 0.5,
-                              height: 1.05,
-                            ),
-                          ),
-                          Text(
-                            context.l10n.highwayRoadBottom,
-                            style: const TextStyle(
-                              fontSize: 8,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                              letterSpacing: 0.5,
-                              height: 1.05,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
 
-                  // Animated vector vehicle driving along the lane
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 450),
-                    curve: Curves.easeOutCubic,
-                    left: vehicleLeft,
-                    top: 13,
-                    child: VectorVehicleIcon(
-                      vehicleId: vehicleId,
-                      paintColor: paintColor,
-                      width: vehicleWidth,
-                      height: 24,
-                      showHeadlightGlow: true,
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
+                      // Miniature Interstate "ROAD TEST" finish sign
+                      Positioned(
+                        right: 8,
+                        top: 8,
+                        bottom: 8,
+                        child: Container(
+                          width: 42,
+                          decoration: BoxDecoration(
+                            color: AppTheme.interstateGreen,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: widget.isGoalComplete
+                                  ? Color.lerp(
+                                      Colors.white,
+                                      AppTheme.interstateGreenBright,
+                                      0.35,
+                                    )!
+                                  : Colors.white.withValues(alpha: 0.85),
+                              width: widget.isGoalComplete ? 1.4 : 1.1,
+                            ),
+                            boxShadow: widget.isGoalComplete
+                                ? [
+                                    BoxShadow(
+                                      color: AppTheme.interstateGreenBright
+                                          .withValues(
+                                        alpha: 0.30 + 0.45 * glowBoost,
+                                      ),
+                                      blurRadius: 8 + 8 * glowBoost,
+                                      spreadRadius: 0.5 + 1.5 * glowBoost,
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(5),
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      context.l10n.highwayRoadTop,
+                                      style: const TextStyle(
+                                        fontSize: 7.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                        letterSpacing: 0.5,
+                                        height: 1.05,
+                                      ),
+                                    ),
+                                    Text(
+                                      context.l10n.highwayRoadBottom,
+                                      style: const TextStyle(
+                                        fontSize: 8,
+                                        fontWeight: FontWeight.w900,
+                                        color: Colors.white,
+                                        letterSpacing: 0.5,
+                                        height: 1.05,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (shimmer != null)
+                                  Positioned.fill(
+                                    child: CustomPaint(
+                                      painter: _SignShimmerPainter(
+                                        progress: shimmer,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // Subtle completed checkmark badge on the ROAD TEST sign
+                      if (widget.isGoalComplete)
+                        Positioned(
+                          right: 4,
+                          top: 4,
+                          child: Container(
+                            width: 14,
+                            height: 14,
+                            decoration: BoxDecoration(
+                              color: AppTheme.interstateGreenBright,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppTheme.asphaltDeep,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.check,
+                              size: 9,
+                              color: AppTheme.asphaltDeep,
+                            ),
+                          ),
+                        ),
+
+                      // Animated vector vehicle driving along the lane
+                      AnimatedPositioned(
+                        duration: const Duration(milliseconds: 450),
+                        curve: Curves.easeOutCubic,
+                        left: vehicleLeft,
+                        top: 13,
+                        child: VectorVehicleIcon(
+                          vehicleId: widget.vehicleId,
+                          paintColor: paintColor,
+                          width: vehicleWidth,
+                          height: 24,
+                          showHeadlightGlow: true,
+                          headlightBoost: flashBoost,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          );
+        },
       ),
     );
+  }
+}
+
+class _SignShimmerPainter extends CustomPainter {
+  final double progress;
+
+  _SignShimmerPainter({required this.progress});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centerX = -size.width * 0.4 + (size.width * 1.8 * progress);
+    final shimmerPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: 0.0),
+          Colors.white.withValues(alpha: 0.42),
+          Colors.white.withValues(alpha: 0.0),
+        ],
+      ).createShader(
+        Rect.fromLTWH(centerX - 12, 0, 24, size.height),
+      );
+    canvas.drawRect(Offset.zero & size, shimmerPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SignShimmerPainter oldDelegate) {
+    return oldDelegate.progress != progress;
   }
 }
 

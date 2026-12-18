@@ -1173,4 +1173,55 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsNoMatchingStates => 'No se encontraron estados';
+
+  @override
+  String get goalReachedBadge => 'META ALCANZADA';
+
+  @override
+  String get goalReachedTitle => 'Todas las horas requeridas registradas';
+
+  @override
+  String goalReachedBodyWithNight(
+    String learnerName,
+    int totalHours,
+    int nightHours,
+    String stateName,
+  ) {
+    return '$learnerName completó las $totalHours horas (incluyendo $nightHours horas nocturnas) requeridas para $stateName. Tómense un momento para celebrar juntos este logro.';
+  }
+
+  @override
+  String goalReachedBodyNoNight(
+    String learnerName,
+    int totalHours,
+    String stateName,
+  ) {
+    return '$learnerName completó las $totalHours horas supervisadas requeridas para $stateName. Tómense un momento para celebrar juntos este logro.';
+  }
+
+  @override
+  String get goalReachedTotalLabel => 'Horas totales';
+
+  @override
+  String get goalReachedNightLabel => 'Horas nocturnas';
+
+  @override
+  String get goalReachedDrivesLabel => 'Sesiones registradas';
+
+  @override
+  String get goalReachedExportPdf => 'Exportar bitácora oficial en PDF';
+
+  @override
+  String get homeHoursCompleteReady =>
+      'Horas requeridas completas · Exportar PDF';
+
+  @override
+  String homeTotalMetNightRemaining(String hours) {
+    return 'Horas totales listas · faltan $hours h nocturnas';
+  }
+
+  @override
+  String roadmapNightRemainingLower(String hours) {
+    return 'faltan $hours h nocturnas';
+  }
 }

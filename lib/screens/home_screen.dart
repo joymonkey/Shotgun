@@ -15,9 +15,11 @@ import '../providers/active_drive_provider.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
+import '../services/pdf_export_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/time_utils.dart';
 import '../widgets/highway_progress_track.dart';
+import '../widgets/hours_goal_celebration_sheet.dart';
 import '../widgets/license_plate_header.dart';
 import '../widgets/pre_drive_checklist_sheet.dart';
 import 'active_drive_screen.dart';
@@ -26,20 +28,62 @@ import 'drive_log_detail_screen.dart';
 import 'drive_log_list_screen.dart';
 import 'manual_add_log_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final ValueChanged<int>? onSwitchTab;
 
   const HomeScreen({super.key, this.onSwitchTab});
 
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _arrivalTrigger = 0;
+
   void _openCoachSection(BuildContext context) {
-    if (onSwitchTab != null) {
-      onSwitchTab!(2);
+    if (widget.onSwitchTab != null) {
+      widget.onSwitchTab!(2);
     } else {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const CurriculumHubScreen()),
       );
     }
+  }
+
+  void _scheduleArrivalAnimationIfJustCompleted(
+    bool wasCompleteBefore,
+    DriveHoursProvider provider,
+    StateRules rules,
+  ) {
+    final isCompleteNow = areRequiredHoursComplete(
+      totalMinutes: provider.totalMinutes,
+      nightMinutes: provider.totalNightMinutes,
+      rules: rules,
+    );
+    if (!wasCompleteBefore && isCompleteNow && mounted) {
+      Future.delayed(const Duration(milliseconds: 160), () {
+        if (mounted) {
+          setState(() => _arrivalTrigger++);
+        }
+      });
+    }
+  }
+
+  Future<void> _exportPdfFromHome(BuildContext context) async {
+    final provider = context.read<DriveHoursProvider>();
+    final settings = context.read<SettingsProvider>();
+    final learner = provider.currentLearner;
+    final logs = provider.logs;
+    if (learner == null || logs.isEmpty) return;
+    await PdfExportService.exportLogsToPdf(
+      learner: learner,
+      logs: logs,
+      context: context,
+      stateRules: settings.activeStateRules,
+      supervisors: provider.supervisors,
+      isOfflineMode: settings.isOfflineMode,
+    );
   }
 
   void _openVehicleGarage(BuildContext context, LearnerProfile learner) {
@@ -116,6 +160,11 @@ class HomeScreen extends StatelessWidget {
                                   await showPreDriveChecklistIfEnabled(context);
                               if (!proceed || !context.mounted) return;
                             }
+                            final wasCompleteBefore = areRequiredHoursComplete(
+                              totalMinutes: provider.totalMinutes,
+                              nightMinutes: provider.totalNightMinutes,
+                              rules: rules,
+                            );
                             await Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -123,7 +172,14 @@ class HomeScreen extends StatelessWidget {
                               ),
                             );
                             if (context.mounted) {
-                              provider.loadLearnerAndLogs(learner.learnerId);
+                              await provider.loadLearnerAndLogs(
+                                learner.learnerId,
+                              );
+                              _scheduleArrivalAnimationIfJustCompleted(
+                                wasCompleteBefore,
+                                provider,
+                                rules,
+                              );
                             }
                           },
                           style: ElevatedButton.styleFrom(
@@ -158,6 +214,11 @@ class HomeScreen extends StatelessWidget {
                         flex: 2,
                         child: OutlinedButton.icon(
                           onPressed: () async {
+                            final wasCompleteBefore = areRequiredHoursComplete(
+                              totalMinutes: provider.totalMinutes,
+                              nightMinutes: provider.totalNightMinutes,
+                              rules: rules,
+                            );
                             await Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -167,7 +228,14 @@ class HomeScreen extends StatelessWidget {
                               ),
                             );
                             if (context.mounted) {
-                              provider.loadLearnerAndLogs(learner.learnerId);
+                              await provider.loadLearnerAndLogs(
+                                learner.learnerId,
+                              );
+                              _scheduleArrivalAnimationIfJustCompleted(
+                                wasCompleteBefore,
+                                provider,
+                                rules,
+                              );
                             }
                           },
                           style: OutlinedButton.styleFrom(
@@ -199,8 +267,8 @@ class HomeScreen extends StatelessWidget {
                       ),
                       TextButton(
                         onPressed: () {
-                          if (onSwitchTab != null) {
-                            onSwitchTab!(1);
+                          if (widget.onSwitchTab != null) {
+                            widget.onSwitchTab!(1);
                           } else {
                             Navigator.push(
                               context,
@@ -259,12 +327,23 @@ class HomeScreen extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () async {
+          final rules = context.read<SettingsProvider>().activeStateRules;
+          final wasCompleteBefore = areRequiredHoursComplete(
+            totalMinutes: provider.totalMinutes,
+            nightMinutes: provider.totalNightMinutes,
+            rules: rules,
+          );
           await Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const ActiveDriveScreen()),
           );
           if (context.mounted) {
-            provider.loadLearnerAndLogs(learner.learnerId);
+            await provider.loadLearnerAndLogs(learner.learnerId);
+            _scheduleArrivalAnimationIfJustCompleted(
+              wasCompleteBefore,
+              provider,
+              rules,
+            );
           }
         },
         child: Container(
@@ -340,6 +419,11 @@ class HomeScreen extends StatelessWidget {
 
     final curriculumProgress = curriculum.getOverallProgress();
     final badgeCount = curriculum.badges.length;
+    final isGoalComplete = areRequiredHoursComplete(
+      totalMinutes: provider.totalMinutes,
+      nightMinutes: provider.totalNightMinutes,
+      rules: rules,
+    );
 
     return Card(
       child: Padding(
@@ -411,6 +495,8 @@ class HomeScreen extends StatelessWidget {
               progress: totalProgress,
               vehicleId: learner.vehicleIconId,
               vehicleColorHex: learner.vehicleColorHex,
+              isGoalComplete: isGoalComplete,
+              arrivalTrigger: _arrivalTrigger,
               onCustomizeTap: () => _openVehicleGarage(context, learner),
             ),
 
@@ -452,6 +538,9 @@ class HomeScreen extends StatelessWidget {
               logs: provider.logs,
               totalHoursCurrent: totalHoursCurrent,
               totalHoursReq: totalHoursReq,
+              nightHoursCurrent: nightHoursCurrent,
+              nightHoursReq: nightHoursReq,
+              isGoalComplete: isGoalComplete,
             ),
           ],
         ),
@@ -466,10 +555,13 @@ class HomeScreen extends StatelessWidget {
     required List<DriveLog> logs,
     required double totalHoursCurrent,
     required int totalHoursReq,
+    required double nightHoursCurrent,
+    required int nightHoursReq,
+    required bool isGoalComplete,
   }) {
     final l10n = context.l10n;
     final localeTag = context.localeTag;
-    final items = <(IconData, String)>[];
+    final items = <(IconData, String, Color?, VoidCallback?)>[];
 
     // 1. Permit holding period eligibility date
     final holdingMonths = licensePathFor(rules.stateCode).holdingMonths;
@@ -484,14 +576,39 @@ class HomeScreen extends StatelessWidget {
         items.add((
           Icons.event_available_outlined,
           l10n.homeTestEligible(DateFormat.yMMMd(localeTag).format(eligibleDate)),
+          null,
+          null,
         ));
       } else {
-        items.add((Icons.check_circle_outline, l10n.homePermitHoldComplete));
+        items.add((
+          Icons.check_circle_outline,
+          l10n.homePermitHoldComplete,
+          AppTheme.interstateGreenBright,
+          null,
+        ));
       }
     }
 
-    // 2. Recent weekly pace & projected completion date
-    if (totalHoursReq > 0 &&
+    // 2. Completion status, remaining night hours, or weekly pace & ETA
+    if (isGoalComplete) {
+      items.add((
+        Icons.verified_outlined,
+        l10n.homeHoursCompleteReady,
+        AppTheme.interstateGreenBright,
+        () => _exportPdfFromHome(context),
+      ));
+    } else if (totalHoursReq > 0 &&
+        totalHoursCurrent >= totalHoursReq &&
+        nightHoursReq > 0 &&
+        nightHoursCurrent < nightHoursReq) {
+      final remainingNight = (nightHoursReq - nightHoursCurrent).clamp(0.1, 999.0);
+      items.add((
+        Icons.nightlight_round,
+        l10n.homeTotalMetNightRemaining(remainingNight.toStringAsFixed(1)),
+        AppTheme.halogenAmber,
+        null,
+      ));
+    } else if (totalHoursReq > 0 &&
         totalHoursCurrent < totalHoursReq &&
         logs.isNotEmpty) {
       final now = DateTime.now();
@@ -516,7 +633,7 @@ class HomeScreen extends StatelessWidget {
           final etaText = weeksLeft <= 104
               ? l10n.homeEstDate(DateFormat.yMMM(localeTag).format(projected))
               : '';
-          items.add((Icons.trending_up_rounded, '$paceText$etaText'));
+          items.add((Icons.trending_up_rounded, '$paceText$etaText', null, null));
         }
       }
     }
@@ -529,29 +646,42 @@ class HomeScreen extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: AppTheme.asphaltDeep.withValues(alpha: 0.65),
+          color: isGoalComplete
+              ? AppTheme.interstateGreen.withValues(alpha: 0.12)
+              : AppTheme.asphaltDeep.withValues(alpha: 0.65),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppTheme.hairlineBorder),
+          border: Border.all(
+            color: isGoalComplete
+                ? AppTheme.interstateGreen.withValues(alpha: 0.45)
+                : AppTheme.hairlineBorder,
+          ),
         ),
         child: Wrap(
           spacing: 14,
           runSpacing: 6,
           children: [
             for (final item in items)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(item.$1, size: 13.5, color: AppTheme.textSecondary),
-                  const SizedBox(width: 5),
-                  Text(
-                    item.$2,
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      color: AppTheme.textSecondary,
-                      fontWeight: FontWeight.w600,
+              GestureDetector(
+                onTap: item.$4,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      item.$1,
+                      size: 13.5,
+                      color: item.$3 ?? AppTheme.textSecondary,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 5),
+                    Text(
+                      item.$2,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: item.$3 ?? AppTheme.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
           ],
         ),

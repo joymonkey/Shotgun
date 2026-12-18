@@ -7,8 +7,10 @@ import '../l10n/l10n_ext.dart';
 import '../models/drive_log.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/curriculum_provider.dart';
+import '../providers/settings_provider.dart';
 import '../config/weather_options.dart';
 import '../config/road_type_options.dart';
+import '../widgets/hours_goal_celebration_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 
@@ -287,6 +289,12 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
     setState(() => _isLoading = true);
 
     final provider = context.read<DriveHoursProvider>();
+    final rules = context.read<SettingsProvider>().activeStateRules;
+    final wasGoalCompleteBefore = areRequiredHoursComplete(
+      totalMinutes: provider.totalMinutes,
+      nightMinutes: provider.totalNightMinutes,
+      rules: rules,
+    );
     final nextDriveNumber = widget.existingLog?.driveNumber ??
         ((provider.currentLearner?.latestDriveNumber ?? 0) + 1);
 
@@ -351,6 +359,16 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
             learnerId: widget.learnerId,
             customRatings: _evaluations,
           );
+    }
+
+    if (!mounted) return;
+    final isGoalCompleteNow = areRequiredHoursComplete(
+      totalMinutes: provider.totalMinutes,
+      nightMinutes: provider.totalNightMinutes,
+      rules: rules,
+    );
+    if (!wasGoalCompleteBefore && isGoalCompleteNow) {
+      await showHoursGoalCelebrationSheet(context);
     }
 
     if (!mounted) return;
