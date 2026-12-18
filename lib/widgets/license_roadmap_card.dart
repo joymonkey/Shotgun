@@ -63,7 +63,7 @@ class LicenseRoadmapCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final path = licensePathFor(rules.stateCode);
+    final path = licensePathFor(rules.stateCode, locale: context.activeLocale);
     final current = _currentStep;
 
     final currentStepTitle = path.steps[current].title;

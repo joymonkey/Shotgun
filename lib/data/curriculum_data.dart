@@ -1,4 +1,6 @@
+import 'dart:ui' show Locale;
 import '../models/curriculum.dart';
+import 'curriculum_data_es.dart';
 
 class EducationalAttribution {
   final String title;
@@ -728,22 +730,32 @@ class CurriculumData {
     ),
   ];
 
+  // Locale-aware accessors
+  static List<CurriculumPhase> phasesForLocale(Locale? locale) =>
+      locale?.languageCode == 'es' ? curriculumPhasesEs : phases;
+
+  static List<EducationalAttribution> attributionsForLocale(Locale? locale) =>
+      locale?.languageCode == 'es' ? curriculumAttributionsEs : attributions;
+
+  static List<CurriculumTask> allTasksForLocale(Locale? locale) =>
+      phasesForLocale(locale).expand((p) => p.allTasks).toList();
+
   // Helper Lookups
   static List<CurriculumTask> get allTasks =>
       phases.expand((p) => p.allTasks).toList();
 
   static int get totalTaskCount => allTasks.length;
 
-  static CurriculumPhase? getPhaseById(String phaseId) {
+  static CurriculumPhase? getPhaseById(String phaseId, {Locale? locale}) {
     try {
-      return phases.firstWhere((p) => p.id == phaseId);
+      return phasesForLocale(locale).firstWhere((p) => p.id == phaseId);
     } catch (_) {
       return null;
     }
   }
 
-  static CurriculumLesson? getLessonById(String lessonId) {
-    for (final phase in phases) {
+  static CurriculumLesson? getLessonById(String lessonId, {Locale? locale}) {
+    for (final phase in phasesForLocale(locale)) {
       for (final lesson in phase.lessons) {
         if (lesson.id == lessonId) return lesson;
       }
@@ -751,8 +763,8 @@ class CurriculumData {
     return null;
   }
 
-  static CurriculumTask? getTaskById(String taskId) {
-    for (final phase in phases) {
+  static CurriculumTask? getTaskById(String taskId, {Locale? locale}) {
+    for (final phase in phasesForLocale(locale)) {
       for (final lesson in phase.lessons) {
         for (final task in lesson.tasks) {
           if (task.id == taskId) return task;
@@ -762,8 +774,8 @@ class CurriculumData {
     return null;
   }
 
-  static CurriculumPhase? getPhaseForTask(String taskId) {
-    for (final phase in phases) {
+  static CurriculumPhase? getPhaseForTask(String taskId, {Locale? locale}) {
+    for (final phase in phasesForLocale(locale)) {
       for (final lesson in phase.lessons) {
         for (final task in lesson.tasks) {
           if (task.id == taskId) return phase;
@@ -773,8 +785,8 @@ class CurriculumData {
     return null;
   }
 
-  static CurriculumLesson? getLessonForTask(String taskId) {
-    for (final phase in phases) {
+  static CurriculumLesson? getLessonForTask(String taskId, {Locale? locale}) {
+    for (final phase in phasesForLocale(locale)) {
       for (final lesson in phase.lessons) {
         for (final task in lesson.tasks) {
           if (task.id == taskId) return lesson;

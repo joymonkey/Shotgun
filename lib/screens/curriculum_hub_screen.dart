@@ -127,7 +127,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
-          ...CurriculumData.phases.map((phase) {
+          ...CurriculumData.phasesForLocale(context.activeLocale).map((phase) {
             return _buildPhaseCard(context, curriculum, phase);
           }),
           const SizedBox(height: 20),
@@ -234,10 +234,10 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
           height: 120,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: CurriculumData.phases.length,
+            itemCount: CurriculumData.phasesForLocale(context.activeLocale).length,
             separatorBuilder: (context, index) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
-              final phase = CurriculumData.phases[index];
+              final phase = CurriculumData.phasesForLocale(context.activeLocale)[index];
               final hasBadge = curriculum.hasBadgeForPhase(phase.id);
               final progress = curriculum.getPhaseProgress(phase.id);
 
@@ -783,7 +783,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             style: const TextStyle(fontSize: 12, color: Colors.white70),
           ),
           const SizedBox(height: 10),
-          ...CurriculumData.attributions.map((attr) {
+          ...CurriculumData.attributionsForLocale(context.activeLocale).map((attr) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 8.0),
               child: Column(
@@ -822,7 +822,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
     BuildContext context,
     CurriculumProvider curriculum,
   ) {
-    final allTasks = CurriculumData.allTasks;
+    final allTasks = CurriculumData.allTasksForLocale(context.activeLocale);
     final masteredTasks = allTasks
         .where((t) => curriculum.isTaskMastered(t.id))
         .toList();
@@ -1003,8 +1003,11 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             ),
             const Divider(height: 16),
             ...tasks.map((task) {
-              final phase = CurriculumData.getPhaseForTask(task.id);
-              final lesson = CurriculumData.getLessonForTask(task.id);
+              final locale = context.activeLocale;
+              final phase =
+                  CurriculumData.getPhaseForTask(task.id, locale: locale);
+              final lesson =
+                  CurriculumData.getLessonForTask(task.id, locale: locale);
               final progress = curriculum.getTaskProgress(task.id);
 
               return Padding(
@@ -1135,7 +1138,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  rules.notes,
+                  rules.localizedNotes(context.activeLocale),
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppTheme.textSecondary,

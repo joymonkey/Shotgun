@@ -717,7 +717,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(l10n.settingsCurriculumSources),
                     childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                     expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                    children: CurriculumData.attributions.map((attr) {
+                    children: CurriculumData.attributionsForLocale(
+                      context.activeLocale,
+                    ).map((attr) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Column(

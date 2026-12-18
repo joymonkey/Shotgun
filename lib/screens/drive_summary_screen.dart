@@ -141,9 +141,9 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                       child: ListView.builder(
                         controller: scrollController,
                         padding: const EdgeInsets.all(16),
-                        itemCount: CurriculumData.phases.length,
+                        itemCount: CurriculumData.phasesForLocale(context.activeLocale).length,
                         itemBuilder: (context, phaseIdx) {
-                          final phase = CurriculumData.phases[phaseIdx];
+                          final phase = CurriculumData.phasesForLocale(context.activeLocale)[phaseIdx];
                           return Card(
                             margin: const EdgeInsets.only(bottom: 12),
                             child: ExpansionTile(
@@ -303,7 +303,10 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
             ),
             const SizedBox(height: 12),
             ...badges.map((b) {
-              final phase = CurriculumData.getPhaseById(b.phaseId);
+              final phase = CurriculumData.getPhaseById(
+                b.phaseId,
+                locale: context.activeLocale,
+              );
               return Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(12),
@@ -315,7 +318,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                 child: Column(
                   children: [
                     Text(
-                      b.badgeName,
+                      phase?.milestoneBadgeName ?? b.badgeName,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -616,8 +619,10 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
           )
         else
           ..._evaluations.entries.map((entry) {
-            final task = CurriculumData.getTaskById(entry.key);
-            final lesson = CurriculumData.getLessonForTask(entry.key);
+            final locale = context.activeLocale;
+            final task = CurriculumData.getTaskById(entry.key, locale: locale);
+            final lesson =
+                CurriculumData.getLessonForTask(entry.key, locale: locale);
             final rating = entry.value;
 
             if (task == null) return const SizedBox.shrink();

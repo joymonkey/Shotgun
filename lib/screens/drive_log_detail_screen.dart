@@ -314,10 +314,14 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                           }
 
                           final evals = snapshot.data!;
+                          final locale = context.activeLocale;
                           // Group evaluations by parent lesson
                           final Map<String, List<TaskEvaluation>> evalsByLesson = {};
                           for (final e in evals) {
-                            final lesson = CurriculumData.getLessonForTask(e.taskId);
+                            final lesson = CurriculumData.getLessonForTask(
+                              e.taskId,
+                              locale: locale,
+                            );
                             final lessonKey = lesson?.id ?? 'other';
                             evalsByLesson.putIfAbsent(lessonKey, () => []).add(e);
                           }
@@ -325,7 +329,10 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: evalsByLesson.entries.map((entry) {
-                              final lesson = CurriculumData.getLessonById(entry.key);
+                              final lesson = CurriculumData.getLessonById(
+                                entry.key,
+                                locale: locale,
+                              );
                               final lessonTitle = lesson != null
                                   ? l10n.homeLessonTitle(lesson.lessonNumber, lesson.displayShortTitle)
                                   : l10n.detailGeneralSkills;
@@ -351,7 +358,10 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                                     ),
                                     const SizedBox(height: 8),
                                     ...entry.value.map((e) {
-                                      final task = CurriculumData.getTaskById(e.taskId);
+                                      final task = CurriculumData.getTaskById(
+                                        e.taskId,
+                                        locale: locale,
+                                      );
                                       final title = task?.title ?? e.taskId;
                                       return Padding(
                                         padding: const EdgeInsets.symmetric(vertical: 4.0),

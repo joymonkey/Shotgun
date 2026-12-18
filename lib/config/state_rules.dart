@@ -1,3 +1,6 @@
+import 'dart:ui' show Locale;
+import 'state_rules_es.dart';
+
 class StateRules {
   final String stateCode;
   final String stateName;
@@ -26,6 +29,14 @@ class StateRules {
   String get officialAgencyUrl =>
       officialStateDmvUrls[stateCode] ??
       'https://www.usa.gov/state-motor-vehicle-services';
+
+  /// Returns localized state notes for [locale], defaulting to English [notes].
+  String localizedNotes(Locale locale) {
+    if (locale.languageCode == 'es') {
+      return stateNotesEs[stateCode] ?? notes;
+    }
+    return notes;
+  }
 }
 
 const alRules = StateRules(

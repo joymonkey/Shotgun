@@ -191,9 +191,9 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                   child: ListView.builder(
                     controller: scrollController,
                     padding: const EdgeInsets.all(16),
-                    itemCount: CurriculumData.phases.length,
+                    itemCount: CurriculumData.phasesForLocale(context.activeLocale).length,
                     itemBuilder: (context, phaseIdx) {
-                      final phase = CurriculumData.phases[phaseIdx];
+                      final phase = CurriculumData.phasesForLocale(context.activeLocale)[phaseIdx];
                       return Card(
                         margin: const EdgeInsets.only(bottom: 12),
                         child: ExpansionTile(
@@ -296,9 +296,18 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final locale = context.activeLocale;
     final curriculumProvider = context.watch<CurriculumProvider>();
-    final activePhase = curriculumProvider.activeFocusPhase;
-    final activeLesson = curriculumProvider.activeFocusLesson;
+    final activePhase = CurriculumData.getPhaseById(
+          curriculumProvider.activeFocusPhaseId,
+          locale: locale,
+        ) ??
+        curriculumProvider.activeFocusPhase;
+    final activeLesson = CurriculumData.getLessonById(
+          curriculumProvider.activeFocusLessonId,
+          locale: locale,
+        ) ??
+        curriculumProvider.activeFocusLesson;
     final activeEvals = curriculumProvider.activeDriveEvaluations;
 
     return PopScope(

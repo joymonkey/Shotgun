@@ -418,9 +418,13 @@ class DriveLogListScreen extends StatelessWidget {
                     return const SizedBox.shrink();
                   }
                   final evals = snapshot.data!;
+                  final locale = context.activeLocale;
                   final Map<String, List<TaskEvaluation>> byLesson = {};
                   for (final e in evals) {
-                    final lesson = CurriculumData.getLessonForTask(e.taskId);
+                    final lesson = CurriculumData.getLessonForTask(
+                      e.taskId,
+                      locale: locale,
+                    );
                     byLesson.putIfAbsent(lesson?.id ?? 'other', () => []).add(e);
                   }
                   return Padding(
@@ -429,7 +433,10 @@ class DriveLogListScreen extends StatelessWidget {
                       spacing: 8,
                       runSpacing: 4,
                       children: byLesson.entries.map((entry) {
-                        final lesson = CurriculumData.getLessonById(entry.key);
+                        final lesson = CurriculumData.getLessonById(
+                          entry.key,
+                          locale: locale,
+                        );
                         final label = lesson != null
                             ? '${lesson.lessonNumber} ${lesson.displayShortTitle}'
                             : l10n.commonSkills;

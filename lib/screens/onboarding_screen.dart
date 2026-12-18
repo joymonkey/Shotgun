@@ -293,7 +293,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  rules.notes,
+                  rules.localizedNotes(context.activeLocale),
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppTheme.textSecondary,

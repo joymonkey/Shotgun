@@ -635,8 +635,17 @@ class HomeScreen extends StatelessWidget {
     BuildContext context,
     CurriculumProvider curriculum,
   ) {
-    final phase = curriculum.activeFocusPhase;
-    final lesson = curriculum.activeFocusLesson;
+    final locale = context.activeLocale;
+    final phase = CurriculumData.getPhaseById(
+          curriculum.activeFocusPhaseId,
+          locale: locale,
+        ) ??
+        curriculum.activeFocusPhase;
+    final lesson = CurriculumData.getLessonById(
+          curriculum.activeFocusLessonId,
+          locale: locale,
+        ) ??
+        curriculum.activeFocusLesson;
     if (phase == null || lesson == null) return const SizedBox.shrink();
 
     final unmastered = lesson.tasks
@@ -860,10 +869,12 @@ class HomeScreen extends StatelessWidget {
                           return const SizedBox.shrink();
                         }
                         final evals = snapshot.data!;
+                        final locale = context.activeLocale;
                         final Map<String, List<TaskEvaluation>> byLesson = {};
                         for (final e in evals) {
                           final lesson = CurriculumData.getLessonForTask(
                             e.taskId,
+                            locale: locale,
                           );
                           byLesson
                               .putIfAbsent(lesson?.id ?? 'other', () => [])
@@ -877,6 +888,7 @@ class HomeScreen extends StatelessWidget {
                             children: byLesson.entries.map((entry) {
                               final lesson = CurriculumData.getLessonById(
                                 entry.key,
+                                locale: locale,
                               );
                               final label = lesson != null
                                   ? '${lesson.lessonNumber} ${lesson.displayShortTitle}'

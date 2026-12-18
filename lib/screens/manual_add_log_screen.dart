@@ -176,9 +176,9 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                       child: ListView.builder(
                         controller: scrollController,
                         padding: const EdgeInsets.all(16),
-                        itemCount: CurriculumData.phases.length,
+                        itemCount: CurriculumData.phasesForLocale(context.activeLocale).length,
                         itemBuilder: (context, phaseIdx) {
-                          final phase = CurriculumData.phases[phaseIdx];
+                          final phase = CurriculumData.phasesForLocale(context.activeLocale)[phaseIdx];
                           return Card(
                             margin: const EdgeInsets.only(bottom: 12),
                             child: ExpansionTile(
@@ -581,8 +581,13 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                 ),
                 if (_evaluations.isNotEmpty) ...[
                   ..._evaluations.entries.map((entry) {
-                    final task = CurriculumData.getTaskById(entry.key);
-                    final lesson = CurriculumData.getLessonForTask(entry.key);
+                    final locale = context.activeLocale;
+                    final task =
+                        CurriculumData.getTaskById(entry.key, locale: locale);
+                    final lesson = CurriculumData.getLessonForTask(
+                      entry.key,
+                      locale: locale,
+                    );
                     final rating = entry.value;
                     if (task == null) return const SizedBox.shrink();
 
@@ -765,8 +770,9 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
 
   void _showChangeRatingDialog(String taskId, int currentRating) {
     final l10n = context.l10n;
-    final task = CurriculumData.getTaskById(taskId);
-    final lesson = CurriculumData.getLessonForTask(taskId);
+    final locale = context.activeLocale;
+    final task = CurriculumData.getTaskById(taskId, locale: locale);
+    final lesson = CurriculumData.getLessonForTask(taskId, locale: locale);
     if (task == null) return;
 
     showModalBottomSheet(
