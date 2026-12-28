@@ -114,3 +114,4 @@ flutter_launcher_icons:
   # Adaptive Icon Settings
   adaptive_icon_background: "#101216"
   adaptive_icon_foreground: "assets/icon/foreground.png"
+  adaptive_icon_monochrome: "assets/icon/monochrome.png"

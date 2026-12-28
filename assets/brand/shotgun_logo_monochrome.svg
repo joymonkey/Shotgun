@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="road-clip">
+      <rect x="383.00" y="431.00" width="258" height="258" rx="15" transform="rotate(45 512.00 560.00)"/>
+    </clipPath>
+    <clipPath id="dash-clip">
+      <rect x="391.00" y="439.00" width="242" height="242" rx="13" transform="rotate(45 512.00 560.00)"/>
+    </clipPath>
+    <mask id="mono-cutout">
+      <rect width="1024" height="1024" fill="#FFFFFF"/>
+      <circle cx="512.00" cy="560.00" r="232.00" fill="#000000"/>
+    </mask>
+    <mask id="diamond-cutout">
+      <rect width="1024" height="1024" fill="#FFFFFF"/>
+      <rect x="378.00" y="426.00" width="268" height="268" rx="19" fill="none" stroke="#000000" stroke-width="10" transform="rotate(45 512.00 560.00)"/>
+      <g clip-path="url(#road-clip)">
+        <path d="M 470.00,728.00 C 600.00,674.00 592.00,592.00 512.00,560.00 C 432.00,528.00 424.00,446.00 554.00,392.00" fill="none" stroke="#000000" stroke-width="74" stroke-linecap="butt" stroke-linejoin="round"/>
+      </g>
+    </mask>
+  </defs>
+  <rect x="483.00" y="222.00" width="58" height="70" rx="5" fill="#FFFFFF"/>
+  <rect x="448.00" y="168.00" width="128" height="62" rx="18" fill="#FFFFFF"/>
+  <g transform="rotate(-42 512.00 560.00)">
+    <rect x="489.00" y="230.00" width="46" height="62" rx="5" fill="#FFFFFF"/>
+    <rect x="465.00" y="186.00" width="94" height="52" rx="15" fill="#FFFFFF"/>
+  </g>
+  <g transform="rotate(42 512.00 560.00)">
+    <rect x="489.00" y="230.00" width="46" height="62" rx="5" fill="#FFFFFF"/>
+    <rect x="465.00" y="186.00" width="94" height="52" rx="15" fill="#FFFFFF"/>
+  </g>
+  <circle cx="512.00" cy="560.00" r="286.00" fill="#FFFFFF" mask="url(#mono-cutout)"/>
+  <line x1="605.00" y1="398.92" x2="619.00" y2="374.67" stroke="#FFFFFF" stroke-width="15.50" stroke-linecap="round"/>
+  <line x1="673.08" y1="467.00" x2="697.33" y2="453.00" stroke="#FFFFFF" stroke-width="15.50" stroke-linecap="round"/>
+  <line x1="673.08" y1="653.00" x2="697.33" y2="667.00" stroke="#FFFFFF" stroke-width="15.50" stroke-linecap="round"/>
+  <line x1="605.00" y1="721.08" x2="619.00" y2="745.33" stroke="#FFFFFF" stroke-width="15.50" stroke-linecap="round"/>
+  <line x1="419.00" y1="721.08" x2="405.00" y2="745.33" stroke="#FFFFFF" stroke-width="15.50" stroke-linecap="round"/>
+  <line x1="350.92" y1="653.00" x2="326.67" y2="667.00" stroke="#FFFFFF" stroke-width="15.50" stroke-linecap="round"/>
+  <line x1="350.92" y1="467.00" x2="326.67" y2="453.00" stroke="#FFFFFF" stroke-width="15.50" stroke-linecap="round"/>
+  <line x1="419.00" y1="398.92" x2="405.00" y2="374.67" stroke="#FFFFFF" stroke-width="15.50" stroke-linecap="round"/>
+  <rect x="360.00" y="408.00" width="304" height="304" rx="28" fill="#FFFFFF" transform="rotate(45 512.00 560.00)" mask="url(#diamond-cutout)"/>
+  <g clip-path="url(#dash-clip)">
+    <path d="M 517.68,703.22 L 520.35,701.43 L 523.05,699.56 L 525.71,697.65 L 528.29,695.73 L 530.94,693.68 L 533.56,691.57 L 536.08,689.46 L 538.51,687.33 L 540.84,685.20 L 543.13,683.01 L 545.52,680.60 L 547.80,678.20" fill="none" stroke="#FFFFFF" stroke-width="9.0" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path d="M 564.27,654.14 L 565.56,651.17 L 566.69,648.21 L 567.72,645.07 L 568.58,641.90 L 569.27,638.74 L 569.77,635.58 L 570.11,632.30 L 570.26,629.03 L 570.22,625.80 L 569.99,622.56 L 569.56,619.33 L 568.95,616.13" fill="none" stroke="#FFFFFF" stroke-width="9.0" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path d="M 555.91,590.19 L 553.81,587.74 L 551.58,585.34 L 549.22,582.99 L 546.87,580.83 L 544.42,578.73 L 541.87,576.69 L 539.20,574.69 L 536.56,572.85 L 533.88,571.09 L 531.11,569.38 L 528.24,567.72 L 525.34,566.14" fill="none" stroke="#FFFFFF" stroke-width="9.0" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path d="M 498.66,553.86 L 495.76,552.28 L 492.89,550.62 L 490.12,548.91 L 487.44,547.15 L 484.80,545.31 L 482.13,543.31 L 479.58,541.27 L 477.13,539.17 L 474.78,537.01 L 472.42,534.66 L 470.19,532.26 L 468.09,529.81" fill="none" stroke="#FFFFFF" stroke-width="9.0" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path d="M 455.05,503.87 L 454.44,500.67 L 454.01,497.44 L 453.78,494.20 L 453.74,490.97 L 453.89,487.70 L 454.23,484.42 L 454.73,481.26 L 455.42,478.10 L 456.28,474.93 L 457.31,471.79 L 458.44,468.83 L 459.73,465.86" fill="none" stroke="#FFFFFF" stroke-width="9.0" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path d="M 476.20,441.80 L 478.48,439.40 L 480.87,436.99 L 483.16,434.80 L 485.49,432.67 L 487.92,430.54 L 490.44,428.43 L 493.06,426.32 L 495.71,424.27 L 498.29,422.35 L 500.95,420.44 L 503.65,418.57 L 506.32,416.78" fill="none" stroke="#FFFFFF" stroke-width="9.0" stroke-linecap="butt" stroke-linejoin="round"/>
+  </g>
+</svg>

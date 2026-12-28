@@ -16,6 +16,8 @@ import '../data/curriculum_data.dart';
 import '../services/pdf_export_service.dart';
 import '../services/shotgun_backup_service.dart';
 import '../widgets/pre_drive_checklist_sheet.dart';
+import '../widgets/shotgun_intro_splash.dart';
+import '../widgets/shotgun_logo.dart';
 
 class SettingsScreen extends StatefulWidget {
   final bool embeddedInTab;
@@ -539,11 +541,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset(
-              'assets/icon/plate_badge.png',
-              height: 24,
-              filterQuality: FilterQuality.medium,
-            ),
+            const ShotgunLogo(size: 28),
             const SizedBox(width: 10),
             Text(l10n.navSettings),
           ],
@@ -760,6 +758,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       );
                     }).toList(),
                   ),
+                ),
+                ListTile(
+                  leading: const ShotgunLogo(size: 38),
+                  title: Text(
+                    AppConfig.fullName,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(AppConfig.publisherName),
+                  trailing: const Icon(
+                    Icons.play_circle_outline,
+                    color: AppTheme.textSecondary,
+                    size: 20,
+                  ),
+                  onTap: () {
+                    showGeneralDialog<void>(
+                      context: context,
+                      barrierDismissible: true,
+                      barrierLabel: 'Close',
+                      barrierColor: AppTheme.asphaltDeep,
+                      transitionDuration: const Duration(milliseconds: 120),
+                      pageBuilder: (dialogCtx, _, _) => ShotgunIntroSplash(
+                        onFinished: () {
+                          if (dialogCtx.mounted) {
+                            Navigator.of(dialogCtx).pop();
+                          }
+                        },
+                      ),
+                    );
+                  },
                 ),
                 ListTile(
                   leading: const Icon(Icons.info_outline),

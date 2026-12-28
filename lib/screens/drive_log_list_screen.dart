@@ -15,6 +15,7 @@ import '../services/pdf_export_service.dart';
 import '../services/shotgun_backup_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/time_utils.dart';
+import '../widgets/shotgun_logo.dart';
 import 'drive_log_detail_screen.dart';
 import 'manual_add_log_screen.dart';
 
@@ -42,11 +43,7 @@ class DriveLogListScreen extends StatelessWidget {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset(
-              'assets/icon/plate_badge.png',
-              height: 24,
-              filterQuality: FilterQuality.medium,
-            ),
+            const ShotgunLogo(size: 28),
             const SizedBox(width: 10),
             Text(l10n.navLogbook),
           ],

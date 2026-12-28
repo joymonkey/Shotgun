@@ -9,6 +9,7 @@ import '../providers/curriculum_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/drive_hours_provider.dart';
 import '../widgets/license_roadmap_card.dart';
+import '../widgets/shotgun_logo.dart';
 import '../data/curriculum_data.dart';
 import '../models/curriculum.dart';
 import '../theme/app_theme.dart';
@@ -58,11 +59,7 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset(
-              'assets/icon/plate_badge.png',
-              height: 24,
-              filterQuality: FilterQuality.medium,
-            ),
+            const ShotgunLogo(size: 28),
             const SizedBox(width: 10),
             Text(
               widget.embeddedInTab ? l10n.navCoach : l10n.coachFullTitle,

@@ -13,6 +13,7 @@ import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/highway_progress_track.dart';
+import '../widgets/shotgun_logo.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -165,14 +166,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Branded License-Plate Header with compact top-right Language pill
+              // Branded Vector Logo Lockup with compact top-right Language pill
               Stack(
                 alignment: Alignment.center,
                 children: [
-                  Image.asset(
-                    'assets/icon/plate_badge.png',
-                    height: 92,
-                    fit: BoxFit.contain,
+                  const SizedBox(width: double.infinity),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: ShotgunLogoLockup(iconSize: 78),
                   ),
                   Positioned(
                     top: 0,

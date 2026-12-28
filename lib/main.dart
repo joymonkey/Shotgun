@@ -9,6 +9,7 @@ import 'providers/active_drive_provider.dart';
 import 'providers/curriculum_provider.dart';
 import 'screens/main_shell_screen.dart';
 import 'screens/onboarding_screen.dart';
+import 'widgets/shotgun_intro_splash.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -56,34 +57,59 @@ class RootWrapper extends StatefulWidget {
 
 class _RootWrapperState extends State<RootWrapper> {
   String? _lastLoadedLearnerId;
+  bool _introDismissed = false;
+  bool _checkedInitialActiveDrive = false;
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<DriveHoursProvider>(
-      builder: (context, provider, _) {
-        if (!provider.isLoaded) {
+    return Consumer2<DriveHoursProvider, ActiveDriveProvider>(
+      builder: (context, provider, activeDrive, _) {
+        if (!provider.isLoaded || !activeDrive.isRestored) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+            backgroundColor: AppTheme.asphaltDeep,
           );
         }
-        
+
+        if (!_checkedInitialActiveDrive) {
+          _checkedInitialActiveDrive = true;
+          if (activeDrive.isTracking) {
+            _introDismissed = true;
+          }
+        }
+
+        final Widget content;
         if (provider.currentLearner == null) {
           _lastLoadedLearnerId = null;
-          return const OnboardingScreen();
+          content = const OnboardingScreen();
+        } else {
+          // Trigger curriculum load when learner changes
+          final currentId = provider.currentLearner!.learnerId;
+          if (_lastLoadedLearnerId != currentId) {
+            _lastLoadedLearnerId = currentId;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                context
+                    .read<CurriculumProvider>()
+                    .loadCurriculumForLearner(currentId);
+              }
+            });
+          }
+          content = const MainShellScreen();
         }
 
-        // Trigger curriculum load when learner changes
-        final currentId = provider.currentLearner!.learnerId;
-        if (_lastLoadedLearnerId != currentId) {
-          _lastLoadedLearnerId = currentId;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              context.read<CurriculumProvider>().loadCurriculumForLearner(currentId);
-            }
-          });
-        }
-
-        return const MainShellScreen();
+        return Stack(
+          children: [
+            content,
+            if (!_introDismissed)
+              ShotgunIntroSplash(
+                onFinished: () {
+                  if (mounted) {
+                    setState(() => _introDismissed = true);
+                  }
+                },
+              ),
+          ],
+        );
       },
     );
   }
