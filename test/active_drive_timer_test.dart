@@ -69,5 +69,41 @@ void main() {
       restored.dispose();
       afterDiscard.dispose();
     });
+
+    test('snapshotCurrentDrive preserves tracking across pause and resume until stopTracking', () async {
+      final backdatedStart = DateTime.now().subtract(const Duration(minutes: 15));
+      final provider = ActiveDriveProvider();
+      await provider.startTracking(
+        learnerId: 'learner-1',
+        customStartTime: backdatedStart,
+      );
+
+      await provider.pauseTracking();
+      final snapshot = provider.snapshotCurrentDrive();
+      expect(snapshot, isNotNull);
+      expect(snapshot!.durationMinutes, equals(15));
+      expect(provider.isTracking, isTrue);
+      expect(provider.isPaused, isTrue);
+
+      // Persisted state should still be intact if user navigates back or app restarts
+      final restored = ActiveDriveProvider();
+      await restored.restoreActiveDrive();
+      expect(restored.isTracking, isTrue);
+      expect(restored.isPaused, isTrue);
+      expect(restored.activeLearnerId, equals('learner-1'));
+
+      // Resuming continues the same drive seamlessly
+      await provider.resumeTracking();
+      expect(provider.isTracking, isTrue);
+      expect(provider.isPaused, isFalse);
+
+      // Only stopTracking clears the active drive
+      final finalResult = await provider.stopTracking();
+      expect(finalResult, isNotNull);
+      expect(provider.isTracking, isFalse);
+
+      provider.dispose();
+      restored.dispose();
+    });
   });
 }

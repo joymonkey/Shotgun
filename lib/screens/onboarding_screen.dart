@@ -12,7 +12,6 @@ import '../models/supervisor_access.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
-import '../widgets/highway_progress_track.dart';
 import '../widgets/shotgun_logo.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -31,8 +30,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool _isLoading = false;
   String _selectedStateCode = 'MA';
   DateTime? _permitIssueDate;
-  String _selectedVehicleId = 'sedan';
-  String _selectedColorHex = '#1E8E5A';
+  static const String _defaultVehicleId = 'sedan';
+  static const String _defaultColorHex = '#1E8E5A';
 
   @override
   void dispose() {
@@ -86,8 +85,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       createdBy: uid,
       createdTimestamp: DateTime.now(),
       permitIssueDate: _permitIssueDate,
-      vehicleIconId: _selectedVehicleId,
-      vehicleColorHex: _selectedColorHex,
+      vehicleIconId: _defaultVehicleId,
+      vehicleColorHex: _defaultColorHex,
     );
 
     final access = SupervisorAccess(
@@ -457,123 +456,61 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildStep2(BuildContext context) {
     final l10n = context.l10n;
-    final previewColor = parseVehicleColor(_selectedColorHex);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          l10n.onboardingTrackerTitle,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          l10n.onboardingGuideTitle(AppConfig.shortName),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
         Text(
-          l10n.onboardingTrackerSubtitle,
+          l10n.onboardingGuideSubtitle,
           style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
         ),
         const SizedBox(height: 16),
 
-        HighwayProgressTrack(
-          progress: 0.45,
-          vehicleId: _selectedVehicleId,
-          vehicleColorHex: _selectedColorHex,
+        _guideCard(
+          icon: Icons.timer_outlined,
+          accentColor: AppTheme.interstateGreenBright,
+          title: l10n.onboardingCardHoursTitle,
+          body: l10n.onboardingCardHoursBody,
         ),
-        const SizedBox(height: 18),
-
-        Text(l10n.onboardingVehicleStyle, style: AppTheme.sectionLabelStyle),
         const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: vehicleOptions.map((opt) {
-            final isSelected = opt.id == _selectedVehicleId;
-            return InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => setState(() => _selectedVehicleId = opt.id),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppTheme.interstateGreen.withValues(alpha: 0.2)
-                      : AppTheme.cockpitSurface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isSelected
-                        ? AppTheme.interstateGreenBright
-                        : AppTheme.hairlineBorder,
-                    width: isSelected ? 1.5 : 1,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    VectorVehicleIcon(
-                      vehicleId: opt.id,
-                      paintColor: previewColor,
-                      width: 34,
-                      height: 18,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      localizedVehicleLabel(context, opt.id),
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }).toList(),
+        _guideCard(
+          icon: Icons.route_outlined,
+          accentColor: Colors.lightBlueAccent,
+          title: l10n.onboardingCardCurriculumTitle,
+          body: l10n.onboardingCardCurriculumBody,
         ),
-        const SizedBox(height: 18),
-
-        Text(l10n.onboardingPaintColor, style: AppTheme.sectionLabelStyle),
         const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: paintColorOptions.map((opt) {
-            final isSelected =
-                opt.hex.toUpperCase() == _selectedColorHex.toUpperCase();
-            return GestureDetector(
-              onTap: () => setState(() => _selectedColorHex = opt.hex),
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: opt.color,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isSelected
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.2),
-                    width: isSelected ? 3 : 1,
-                  ),
-                ),
-                child: isSelected
-                    ? const Icon(Icons.check, size: 18, color: Colors.black87)
-                    : null,
-              ),
-            );
-          }).toList(),
+        _guideCard(
+          icon: Icons.record_voice_over_outlined,
+          accentColor: AppTheme.halogenAmber,
+          title: l10n.onboardingCardCuesTitle,
+          body: l10n.onboardingCardCuesBody,
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
 
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(
-            color: AppTheme.cockpitSurface,
+            color: AppTheme.halogenAmber.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppTheme.hairlineBorder),
+            border: Border.all(
+              color: AppTheme.halogenAmber.withValues(alpha: 0.35),
+            ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.info_outline, size: 17, color: AppTheme.halogenAmber),
-              const SizedBox(width: 8),
+              const Icon(
+                Icons.info_outline,
+                size: 18,
+                color: AppTheme.halogenAmber,
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   l10n.onboardingDisclaimer(
@@ -581,16 +518,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     AppConfig.publisherName,
                   ),
                   style: const TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     color: AppTheme.textSecondary,
-                    height: 1.35,
+                    height: 1.38,
                   ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
 
         if (_isLoading)
           const Center(child: CircularProgressIndicator())
@@ -615,6 +552,62 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ],
           ),
       ],
+    );
+  }
+
+  Widget _guideCard({
+    required IconData icon,
+    required Color accentColor,
+    required String title,
+    required String body,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.cockpitSurface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.hairlineBorder),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: accentColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: accentColor.withValues(alpha: 0.3)),
+            ),
+            child: Icon(icon, size: 20, color: accentColor),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  body,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppTheme.textSecondary,
+                    height: 1.38,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

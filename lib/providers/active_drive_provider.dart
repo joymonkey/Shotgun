@@ -167,8 +167,8 @@ class ActiveDriveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  /// Stops tracking and returns wall-clock session results for DriveSummaryScreen.
-  Future<ActiveDriveResult?> stopTracking() async {
+  /// Returns a snapshot of the active drive without clearing or stopping it.
+  ActiveDriveResult? snapshotCurrentDrive() {
     if (!_isTracking || _startTime == null) return null;
 
     final seconds = elapsedSeconds;
@@ -178,12 +178,18 @@ class ActiveDriveProvider with ChangeNotifier {
         : DateTime.now();
     final durationMinutes = seconds >= 30 ? (seconds / 60).round() : 0;
 
-    final result = ActiveDriveResult(
+    return ActiveDriveResult(
       startTime: start,
       endTime: end,
       elapsedSeconds: seconds,
       durationMinutes: durationMinutes,
     );
+  }
+
+  /// Stops tracking and returns wall-clock session results for DriveSummaryScreen.
+  Future<ActiveDriveResult?> stopTracking() async {
+    final result = snapshotCurrentDrive();
+    if (result == null) return null;
 
     await _clearState();
     return result;

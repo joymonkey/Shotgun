@@ -381,7 +381,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingStep2.
   ///
   /// In en, this message translates to:
-  /// **'2. Pick Your Ride'**
+  /// **'2. How It Works'**
   String get onboardingStep2;
 
   /// No description provided for @onboardingLearnerNameLabel.
@@ -477,8 +477,56 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingNextButton.
   ///
   /// In en, this message translates to:
-  /// **'Next: Pick Your Ride'**
+  /// **'Next: How It Works'**
   String get onboardingNextButton;
+
+  /// No description provided for @onboardingGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How {appName} Works'**
+  String onboardingGuideTitle(String appName);
+
+  /// No description provided for @onboardingGuideSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick overview before your first supervised drive.'**
+  String get onboardingGuideSubtitle;
+
+  /// No description provided for @onboardingCardHoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Supervised Hours'**
+  String get onboardingCardHoursTitle;
+
+  /// No description provided for @onboardingCardHoursBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time your learner\'s drives privately offline and export a printable driving log when ready for their road test.'**
+  String get onboardingCardHoursBody;
+
+  /// No description provided for @onboardingCardCurriculumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phases, Lessons & Tasks'**
+  String get onboardingCardCurriculumTitle;
+
+  /// No description provided for @onboardingCardCurriculumBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress at your learner\'s pace through 6 structured Phases broken into focused Lessons and bite-sized Tasks you can rate on the go.'**
+  String get onboardingCardCurriculumBody;
+
+  /// No description provided for @onboardingCardCuesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor Cues'**
+  String get onboardingCardCuesTitle;
+
+  /// No description provided for @onboardingCardCuesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Short passenger-seat coaching prompts remind you what to focus on during a drive—keep feedback calm and debrief once parked.'**
+  String get onboardingCardCuesBody;
 
   /// No description provided for @onboardingTrackerTitle.
   ///
@@ -507,7 +555,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'{appName} is an independent practice & coaching aid by {publisher}, not affiliated with any state RMV/DMV, and does not replace certified driver education.'**
+  /// **'{appName} is a practice log and coaching companion by {publisher}—not a primary teaching aid or replacement for professional driving instruction, and not affiliated with any state RMV/DMV. Always verify current licensing requirements with your state.'**
   String onboardingDisclaimer(String appName, String publisher);
 
   /// No description provided for @onboardingLetsDrive.
@@ -1001,6 +1049,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time Split (Editable)'**
   String get summaryTimeSplit;
+
+  /// No description provided for @summaryTimeSplitHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-split from your drive\'s start & stop times using your Settings Night Window (zero GPS).'**
+  String get summaryTimeSplitHelper;
 
   /// No description provided for @summaryDayMinutes.
   ///
@@ -1907,6 +1961,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Night driving ends'**
   String get settingsNightEnds;
+
+  /// No description provided for @settingsNightWindowHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your device clock (zero GPS) to auto-split Day vs. Night minutes from each drive\'s start & stop times.'**
+  String get settingsNightWindowHelper;
 
   /// No description provided for @settingsPreDriveChecklist.
   ///

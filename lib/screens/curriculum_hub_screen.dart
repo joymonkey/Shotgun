@@ -573,15 +573,18 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Theme.of(context).scaffoldBackgroundColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
             Text(
               task.title,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -663,7 +666,9 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
               ],
             ),
             const SizedBox(height: 16),
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );

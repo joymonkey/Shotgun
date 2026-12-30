@@ -665,6 +665,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   trailing: Text(settingsProvider.nightTimeEnd.format(context)),
                   onTap: () => _selectTime(context, false),
                 ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Text(
+                    l10n.settingsNightWindowHelper,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.textSecondary,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
                 SwitchListTile(
                   secondary: const Icon(Icons.checklist_rounded),
                   title: Text(l10n.settingsPreDriveChecklist),
@@ -898,6 +909,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           )
                         : ListView.builder(
+                            padding: EdgeInsets.only(
+                              bottom: MediaQuery.paddingOf(ctx).bottom + 16,
+                            ),
                             itemCount: filtered.length,
                             itemBuilder: (_, i) {
                               final e = filtered[i];

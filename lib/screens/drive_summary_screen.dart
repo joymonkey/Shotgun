@@ -6,6 +6,7 @@ import '../data/curriculum_data.dart';
 import '../l10n/l10n_ext.dart';
 import '../models/drive_log.dart';
 import '../models/curriculum.dart';
+import '../providers/active_drive_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
@@ -141,7 +142,12 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                     Expanded(
                       child: ListView.builder(
                         controller: scrollController,
-                        padding: const EdgeInsets.all(16),
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          16,
+                          16,
+                          16 + MediaQuery.paddingOf(context).bottom,
+                        ),
                         itemCount: CurriculumData.phasesForLocale(context.activeLocale).length,
                         itemBuilder: (context, phaseIdx) {
                           final phase = CurriculumData.phasesForLocale(context.activeLocale)[phaseIdx];
@@ -213,6 +219,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
 
     final driveHoursProvider = context.read<DriveHoursProvider>();
     final curriculumProvider = context.read<CurriculumProvider>();
+    final activeDriveProvider = context.read<ActiveDriveProvider>();
     final rules = context.read<SettingsProvider>().activeStateRules;
     final wasGoalCompleteBefore = areRequiredHoursComplete(
       totalMinutes: driveHoursProvider.totalMinutes,
@@ -271,6 +278,9 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
 
     // Save drive log through provider to notify listeners and update recent logs / total hours immediately
     await driveHoursProvider.addDriveLog(log);
+
+    // Finalize and clear the active drive tracking state & wakelock
+    await activeDriveProvider.stopTracking();
 
     // Commit skill evaluations & check for new milestone badges
     List<LearnerBadge> newlyEarnedBadges = [];
@@ -377,11 +387,12 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.summaryTitle),
-        automaticallyImplyLeading: false,
-      ),
+    return PopScope(
+      canPop: !_isLoading,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.summaryTitle),
+        ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -401,7 +412,16 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                 // Time Split
                 Text(l10n.summaryTimeSplit,
                     style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.summaryTimeSplitHelper,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade400,
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
@@ -586,7 +606,20 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                   ),
                 const SizedBox(height: 8),
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: _isLoading
+                      ? null
+                      : () async {
+                          final activeDriveProvider =
+                              context.read<ActiveDriveProvider>();
+                          final curriculumProvider =
+                              context.read<CurriculumProvider>();
+                          await activeDriveProvider.discardTracking();
+                          curriculumProvider.clearInDriveEvaluations();
+                          if (context.mounted) {
+                            Navigator.of(context)
+                                .popUntil((route) => route.isFirst);
+                          }
+                        },
                   child: Text(l10n.summaryDiscardButton,
                       style: const TextStyle(color: Colors.redAccent)),
                 ),
@@ -594,6 +627,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

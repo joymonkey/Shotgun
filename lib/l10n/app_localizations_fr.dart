@@ -151,7 +151,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingStep1 => '1. Profil et État';
 
   @override
-  String get onboardingStep2 => '2. Votre véhicule';
+  String get onboardingStep2 => '2. Fonctionnement';
 
   @override
   String get onboardingLearnerNameLabel => 'Nom de l\'apprenti';
@@ -210,7 +210,37 @@ class AppLocalizationsFr extends AppLocalizations {
       'Appuyez pour suivre la période de 6 mois';
 
   @override
-  String get onboardingNextButton => 'Suivant : Choisir le véhicule';
+  String get onboardingNextButton => 'Suivant : Fonctionnement';
+
+  @override
+  String onboardingGuideTitle(String appName) {
+    return 'Comment fonctionne $appName';
+  }
+
+  @override
+  String get onboardingGuideSubtitle =>
+      'Un aperçu rapide avant votre première séance supervisée.';
+
+  @override
+  String get onboardingCardHoursTitle => 'Suivre les heures supervisées';
+
+  @override
+  String get onboardingCardHoursBody =>
+      'Chronométrez les sorties en privé et hors ligne, puis exportez un carnet imprimable lorsque l\'apprenti est prêt pour l\'examen pratique.';
+
+  @override
+  String get onboardingCardCurriculumTitle => 'Phases, leçons et tâches';
+
+  @override
+  String get onboardingCardCurriculumBody =>
+      'Progressez au rythme de l\'apprenti à travers 6 phases structurées découpées en leçons ciblées et tâches simples à évaluer en direct.';
+
+  @override
+  String get onboardingCardCuesTitle => 'Conseils de l\'accompagnateur';
+
+  @override
+  String get onboardingCardCuesBody =>
+      'De courts rappels côté passager vous indiquent sur quoi vous concentrer pendant la conduite : restez calme et faites le bilan une fois stationné.';
 
   @override
   String get onboardingTrackerTitle => 'Votre piste de progression';
@@ -227,7 +257,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String onboardingDisclaimer(String appName, String publisher) {
-    return '$appName est un outil indépendant d\'aide à la conduite créé par $publisher, sans affiliation avec aucun RMV/DMV d\'État, et ne remplace pas une formation certifiée.';
+    return '$appName est un carnet de pratique et un outil d\'accompagnement proposé par $publisher : ce n\'est pas un support d\'enseignement principal ni un substitut à des cours de conduite professionnels, et il n\'est affilié à aucun RMV/DMV d\'État. Vérifiez toujours les exigences en vigueur de votre État.';
   }
 
   @override
@@ -530,6 +560,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get summaryTimeSplit => 'Répartition du temps (modifiable)';
+
+  @override
+  String get summaryTimeSplitHelper =>
+      'Calculée selon les heures de début et de fin avec la plage nocturne des Réglages (sans GPS).';
 
   @override
   String get summaryDayMinutes => 'Minutes de jour';
@@ -1062,6 +1096,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsNightEnds => 'Fin de conduite de nuit';
+
+  @override
+  String get settingsNightWindowHelper =>
+      'Utilise l\'horloge de l\'appareil (sans GPS) pour répartir automatiquement jour et nuit selon les heures de début et de fin.';
 
   @override
   String get settingsPreDriveChecklist => 'Vérification avant départ';

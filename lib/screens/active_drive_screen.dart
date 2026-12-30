@@ -19,15 +19,40 @@ class ActiveDriveScreen extends StatefulWidget {
 }
 
 class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _timerCardKey = GlobalKey();
+  bool _showCompactTimerBar = false;
   bool _isCoachingCueExpanded = false;
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_handleScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final learnerId = context.read<DriveHoursProvider>().currentLearner?.learnerId;
       context.read<ActiveDriveProvider>().startTracking(learnerId: learnerId);
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_handleScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _handleScroll() {
+    double threshold = 90.0;
+    final renderBox =
+        _timerCardKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox != null && renderBox.hasSize) {
+      threshold = (renderBox.size.height * 0.42).clamp(72.0, 110.0);
+    }
+    final shouldShow =
+        _scrollController.hasClients && _scrollController.offset > threshold;
+    if (shouldShow != _showCompactTimerBar) {
+      setState(() => _showCompactTimerBar = shouldShow);
+    }
   }
 
   Future<bool> _onWillPop() async {
@@ -120,11 +145,15 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
       }
 
       if (shouldStop == true && mounted) {
-        final result = await trackingProvider.stopTracking();
+        final wasPaused = trackingProvider.isPaused;
+        if (!wasPaused) {
+          await trackingProvider.pauseTracking();
+        }
+        final result = trackingProvider.snapshotCurrentDrive();
         if (result != null && mounted) {
           final evaluations = Map<String, int>.from(
               context.read<CurriculumProvider>().activeDriveEvaluations);
-          Navigator.of(context).pushReplacement(
+          await Navigator.of(context).push(
             MaterialPageRoute(
               builder: (_) => DriveSummaryScreen(
                 startTime: result.startTime,
@@ -134,6 +163,9 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
               ),
             ),
           );
+          if (mounted && trackingProvider.isTracking && !wasPaused) {
+            await trackingProvider.resumeTracking();
+          }
         }
         return false;
       }
@@ -190,7 +222,12 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                 Expanded(
                   child: ListView.builder(
                     controller: scrollController,
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      16,
+                      16,
+                      16 + MediaQuery.paddingOf(context).bottom,
+                    ),
                     itemCount: CurriculumData.phasesForLocale(context.activeLocale).length,
                     itemBuilder: (context, phaseIdx) {
                       final phase = CurriculumData.phasesForLocale(context.activeLocale)[phaseIdx];
@@ -361,46 +398,223 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
           ],
         ),
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Timer & Controls Card
-                _buildTimerCard(context),
-                const SizedBox(height: 16),
+          child: Stack(
+            children: [
+              SingleChildScrollView(
+                controller: _scrollController,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Timer & Controls Card
+                    KeyedSubtree(
+                      key: _timerCardKey,
+                      child: _buildTimerCard(context),
+                    ),
+                    const SizedBox(height: 16),
 
-                // In-Drive Curriculum Assistant Header
-                if (activePhase != null && activeLesson != null) ...[
-                  _buildCurriculumAssistantHeader(
-                      context, curriculumProvider, activePhase, activeLesson),
-                  const SizedBox(height: 12),
+                    // In-Drive Curriculum Assistant Header
+                    if (activePhase != null && activeLesson != null) ...[
+                      _buildCurriculumAssistantHeader(
+                          context, curriculumProvider, activePhase, activeLesson),
+                      const SizedBox(height: 12),
 
-                  // Parent Coaching Cue Card
-                  _buildCoachingCueCard(context, activeLesson.parentCoachingCue),
-                  const SizedBox(height: 16),
+                      // Parent Coaching Cue Card
+                      _buildCoachingCueCard(
+                          context, activeLesson.parentCoachingCue),
+                      const SizedBox(height: 16),
 
-                  // Lesson Tasks & Micro-Skills with 1-Tap Evaluation
-                  _buildTasksSection(
-                      context, curriculumProvider, activeLesson, activeEvals),
-                  const SizedBox(height: 16),
-                ],
+                      // Lesson Tasks & Micro-Skills with 1-Tap Evaluation
+                      _buildTasksSection(
+                          context, curriculumProvider, activeLesson, activeEvals),
+                      const SizedBox(height: 16),
+                    ],
 
-                // Action to browse full curriculum
-                OutlinedButton.icon(
-                  onPressed: () => _showCurriculumBrowser(context),
-                  icon: const Icon(Icons.list_alt),
-                  label: Text(context.l10n.activeDriveBrowseAllButton),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                    // Action to browse full curriculum
+                    OutlinedButton.icon(
+                      onPressed: () => _showCurriculumBrowser(context),
+                      icon: const Icon(Icons.list_alt),
+                      label: Text(context.l10n.activeDriveBrowseAllButton),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: IgnorePointer(
+                  ignoring: !_showCompactTimerBar,
+                  child: AnimatedSlide(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    offset: _showCompactTimerBar
+                        ? Offset.zero
+                        : const Offset(0, -1),
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 180),
+                      opacity: _showCompactTimerBar ? 1.0 : 0.0,
+                      child: _buildCompactTimerBar(context),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 24),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCompactTimerBar(BuildContext context) {
+    final l10n = context.l10n;
+    return Material(
+      color: AppTheme.cockpitSurface,
+      elevation: 4,
+      shadowColor: Colors.black54,
+      child: Container(
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: AppTheme.hairlineBorder),
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Consumer<ActiveDriveProvider>(
+          builder: (context, trackingProvider, _) {
+            final isPaused = trackingProvider.isPaused;
+            return Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () {
+                      if (_scrollController.hasClients) {
+                        _scrollController.animateTo(
+                          0,
+                          duration: const Duration(milliseconds: 280),
+                          curve: Curves.easeOutCubic,
+                        );
+                      }
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 6,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          trackingProvider.formattedTime,
+                          style: AppTheme.tabularStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.0,
+                            color: isPaused
+                                ? AppTheme.halogenAmber
+                                : AppTheme.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  flex: 0,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 118),
+                    child: OutlinedButton.icon(
+                      icon: Icon(
+                        isPaused ? Icons.play_arrow : Icons.pause,
+                        size: 18,
+                      ),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          isPaused
+                              ? l10n.activeDriveResume
+                              : l10n.activeDrivePause,
+                          maxLines: 1,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: isPaused
+                            ? AppTheme.interstateGreenBright
+                            : AppTheme.halogenAmber,
+                        side: BorderSide(
+                          color: isPaused
+                              ? AppTheme.interstateGreenBright
+                              : AppTheme.halogenAmber,
+                        ),
+                        minimumSize: const Size(0, 38),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 0,
+                        ),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      onPressed: () => trackingProvider.togglePause(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  flex: 0,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 108),
+                    child: ElevatedButton.icon(
+                      icon: const Icon(Icons.stop_rounded, size: 18),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          l10n.activeDriveStopButton,
+                          maxLines: 1,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.plateRed,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 38),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 0,
+                        ),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      onPressed: () async {
+                        final shouldPop = await _onWillPop();
+                        if (shouldPop && context.mounted) {
+                          Navigator.of(context).pop();
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -582,8 +796,34 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
     CurriculumPhase phase,
     CurriculumLesson lesson,
   ) {
-    final allLessonsInPhase = phase.lessons;
-    final currentIdx = allLessonsInPhase.indexWhere((l) => l.id == lesson.id);
+    final allPhases = CurriculumData.phasesForLocale(context.activeLocale);
+    final orderedLessons = <(CurriculumPhase, CurriculumLesson)>[
+      for (final p in allPhases)
+        for (final l in p.lessons) (p, l),
+    ];
+    final currentIdx =
+        orderedLessons.indexWhere((pair) => pair.$2.id == lesson.id);
+
+    void navigateTo((CurriculumPhase, CurriculumLesson) target) {
+      final (targetPhase, targetLesson) = target;
+      provider.setActiveFocus(targetPhase.id, targetLesson.id);
+      if (targetPhase.id != phase.id) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                context.l10n.activeDrivePhaseHeader(
+                  targetPhase.phaseNumber,
+                  targetPhase.title,
+                ),
+              ),
+              duration: const Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+      }
+    }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -595,38 +835,26 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    context.l10n.activeDrivePhaseHeader(
-                      phase.phaseNumber,
-                      phase.title.toUpperCase(),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.primary,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              context.l10n.activeDrivePhaseHeader(
+                phase.phaseNumber,
+                phase.title.toUpperCase(),
               ),
-              const SizedBox(width: 8),
-              Text(
-                phase.milestoneBadgeName,
-                style: const TextStyle(fontSize: 11, color: Colors.amberAccent),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.primary,
+                letterSpacing: 0.5,
               ),
-            ],
+            ),
           ),
           const SizedBox(height: 6),
           Row(
@@ -636,10 +864,7 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                 onPressed: currentIdx > 0
-                    ? () {
-                        provider.setActiveFocus(
-                            phase.id, allLessonsInPhase[currentIdx - 1].id);
-                      }
+                    ? () => navigateTo(orderedLessons[currentIdx - 1])
                     : null,
               ),
               const SizedBox(width: 4),
@@ -660,12 +885,10 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                 icon: const Icon(Icons.chevron_right, size: 28),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                onPressed: currentIdx < allLessonsInPhase.length - 1
-                    ? () {
-                        provider.setActiveFocus(
-                            phase.id, allLessonsInPhase[currentIdx + 1].id);
-                      }
-                    : null,
+                onPressed:
+                    currentIdx >= 0 && currentIdx < orderedLessons.length - 1
+                        ? () => navigateTo(orderedLessons[currentIdx + 1])
+                        : null,
               ),
             ],
           ),

@@ -58,7 +58,7 @@
 
   "onboardingTagline": "100% Offline  •  Zero GPS  •  Zero Accounts",
   "onboardingStep1": "1. Profile & State",
-  "onboardingStep2": "2. Pick Your Ride",
+  "onboardingStep2": "2. How It Works",
   "onboardingLearnerNameLabel": "Learner's Name",
   "onboardingLearnerNameHint": "e.g., Alex",
   "onboardingLearnerNameError": "Enter learner name",
@@ -86,12 +86,23 @@
   "onboardingRecommended": "Recommended",
   "onboardingPermitDateLabel": "Permit Issue Date (Optional)",
   "onboardingPermitDateHint": "Tap to track 6-month holding period",
-  "onboardingNextButton": "Next: Pick Your Ride",
+  "onboardingNextButton": "Next: How It Works",
+  "onboardingGuideTitle": "How {appName} Works",
+  "@onboardingGuideTitle": {
+    "placeholders": { "appName": { "type": "String" } }
+  },
+  "onboardingGuideSubtitle": "A quick overview before your first supervised drive.",
+  "onboardingCardHoursTitle": "Log Supervised Hours",
+  "onboardingCardHoursBody": "Time your learner's drives privately offline and export a printable driving log when ready for their road test.",
+  "onboardingCardCurriculumTitle": "Phases, Lessons & Tasks",
+  "onboardingCardCurriculumBody": "Progress at your learner's pace through 6 structured Phases broken into focused Lessons and bite-sized Tasks you can rate on the go.",
+  "onboardingCardCuesTitle": "Supervisor Cues",
+  "onboardingCardCuesBody": "Short passenger-seat coaching prompts remind you what to focus on during a drive—keep feedback calm and debrief once parked.",
   "onboardingTrackerTitle": "Your Highway Progress Tracker",
   "onboardingTrackerSubtitle": "Choose the vehicle silhouette & paint color that drives toward the Road Test sign as you log hours.",
   "onboardingVehicleStyle": "VEHICLE STYLE",
   "onboardingPaintColor": "PAINT COLOR",
-  "onboardingDisclaimer": "{appName} is an independent practice & coaching aid by {publisher}, not affiliated with any state RMV/DMV, and does not replace certified driver education.",
+  "onboardingDisclaimer": "{appName} is a practice log and coaching companion by {publisher}—not a primary teaching aid or replacement for professional driving instruction, and not affiliated with any state RMV/DMV. Always verify current licensing requirements with your state.",
   "@onboardingDisclaimer": {
     "placeholders": {
       "appName": { "type": "String" },
@@ -272,6 +283,7 @@
     "placeholders": { "minutes": { "type": "int" } }
   },
   "summaryTimeSplit": "Time Split (Editable)",
+  "summaryTimeSplitHelper": "Auto-split from your drive's start & stop times using your Settings Night Window (zero GPS).",
   "summaryDayMinutes": "Day Minutes",
   "summaryNightMinutes": "Night Minutes",
   "summaryLocationLabel": "Location",
@@ -511,6 +523,7 @@
   "settingsTargetHours": "Target hours",
   "settingsNightStarts": "Night driving starts",
   "settingsNightEnds": "Night driving ends",
+  "settingsNightWindowHelper": "Uses your device clock (zero GPS) to auto-split Day vs. Night minutes from each drive's start & stop times.",
   "settingsPreDriveChecklist": "Pre-drive checklist",
   "settingsBackupSubtitle": "Drives, skills and badges",
   "settingsStateDmv": "{stateName} DMV/RMV",

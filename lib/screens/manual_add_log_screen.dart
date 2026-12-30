@@ -177,7 +177,12 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                     Expanded(
                       child: ListView.builder(
                         controller: scrollController,
-                        padding: const EdgeInsets.all(16),
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          16,
+                          16,
+                          16 + MediaQuery.paddingOf(context).bottom,
+                        ),
                         itemCount: CurriculumData.phasesForLocale(context.activeLocale).length,
                         itemBuilder: (context, phaseIdx) {
                           final phase = CurriculumData.phasesForLocale(context.activeLocale)[phaseIdx];

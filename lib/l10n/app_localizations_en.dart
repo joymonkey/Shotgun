@@ -150,7 +150,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingStep1 => '1. Profile & State';
 
   @override
-  String get onboardingStep2 => '2. Pick Your Ride';
+  String get onboardingStep2 => '2. How It Works';
 
   @override
   String get onboardingLearnerNameLabel => 'Learner\'s Name';
@@ -206,7 +206,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingPermitDateHint => 'Tap to track 6-month holding period';
 
   @override
-  String get onboardingNextButton => 'Next: Pick Your Ride';
+  String get onboardingNextButton => 'Next: How It Works';
+
+  @override
+  String onboardingGuideTitle(String appName) {
+    return 'How $appName Works';
+  }
+
+  @override
+  String get onboardingGuideSubtitle =>
+      'A quick overview before your first supervised drive.';
+
+  @override
+  String get onboardingCardHoursTitle => 'Log Supervised Hours';
+
+  @override
+  String get onboardingCardHoursBody =>
+      'Time your learner\'s drives privately offline and export a printable driving log when ready for their road test.';
+
+  @override
+  String get onboardingCardCurriculumTitle => 'Phases, Lessons & Tasks';
+
+  @override
+  String get onboardingCardCurriculumBody =>
+      'Progress at your learner\'s pace through 6 structured Phases broken into focused Lessons and bite-sized Tasks you can rate on the go.';
+
+  @override
+  String get onboardingCardCuesTitle => 'Supervisor Cues';
+
+  @override
+  String get onboardingCardCuesBody =>
+      'Short passenger-seat coaching prompts remind you what to focus on during a drive—keep feedback calm and debrief once parked.';
 
   @override
   String get onboardingTrackerTitle => 'Your Highway Progress Tracker';
@@ -223,7 +253,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String onboardingDisclaimer(String appName, String publisher) {
-    return '$appName is an independent practice & coaching aid by $publisher, not affiliated with any state RMV/DMV, and does not replace certified driver education.';
+    return '$appName is a practice log and coaching companion by $publisher—not a primary teaching aid or replacement for professional driving instruction, and not affiliated with any state RMV/DMV. Always verify current licensing requirements with your state.';
   }
 
   @override
@@ -524,6 +554,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get summaryTimeSplit => 'Time Split (Editable)';
+
+  @override
+  String get summaryTimeSplitHelper =>
+      'Auto-split from your drive\'s start & stop times using your Settings Night Window (zero GPS).';
 
   @override
   String get summaryDayMinutes => 'Day Minutes';
@@ -1049,6 +1083,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsNightEnds => 'Night driving ends';
+
+  @override
+  String get settingsNightWindowHelper =>
+      'Uses your device clock (zero GPS) to auto-split Day vs. Night minutes from each drive\'s start & stop times.';
 
   @override
   String get settingsPreDriveChecklist => 'Pre-drive checklist';
