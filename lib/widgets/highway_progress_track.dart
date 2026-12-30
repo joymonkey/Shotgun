@@ -483,17 +483,24 @@ class _HighwayProgressTrackState extends State<HighwayProgressTrack>
                         trackHeight * 0.52,
                       );
                       double tiltAngle = 0.0;
+                      const diamondSize = 34.0;
+                      Offset diamondPos = Offset(23.0, trackHeight * 0.52);
 
                       if (metric != null && metric.length > 0) {
-                        final startInset = math.min(28.0, metric.length * 0.25);
-                        final endInset = math.min(26.0, metric.length * 0.25);
+                        final startInset = math.min(82.0, metric.length * 0.28);
+                        final endInset = math.min(40.0, metric.length * 0.22);
                         final usableLength =
                             (metric.length - startInset - endInset)
                                 .clamp(0.0, metric.length);
                         final vehicleDist =
                             startInset + (usableLength * animatedProgress);
-                        trailDist =
-                            animatedProgress <= 0.001 ? 0.0 : vehicleDist;
+                        if (widget.isGoalComplete || animatedProgress >= 0.999) {
+                          trailDist = metric.length;
+                        } else if (animatedProgress <= 0.001) {
+                          trailDist = 0.0;
+                        } else {
+                          trailDist = vehicleDist;
+                        }
 
                         final tangent = metric.getTangentForOffset(vehicleDist);
                         if (tangent != null) {
@@ -505,7 +512,19 @@ class _HighwayProgressTrackState extends State<HighwayProgressTrack>
                                   0.45)
                               .clamp(-0.22, 0.22);
                         }
+
+                        final diamondTangent = metric.getTangentForOffset(
+                          math.min(44.0, metric.length * 0.14),
+                        );
+                        if (diamondTangent != null) {
+                          diamondPos = diamondTangent.position;
+                        }
                       }
+
+                      final diamondLeft =
+                          (diamondPos.dx - diamondSize / 2.0).clamp(4.0, 24.0);
+                      final diamondTop = (diamondPos.dy - diamondSize / 2.0)
+                          .clamp(4.0, trackHeight - diamondSize - 4.0);
 
                       return Stack(
                         children: [
@@ -520,11 +539,11 @@ class _HighwayProgressTrackState extends State<HighwayProgressTrack>
                           ),
 
                           // Left MUTCD yellow warning diamond start marker
-                          const Positioned(
-                            left: 7,
-                            top: (trackHeight - 24.0) / 2.0 + 5.0,
-                            child: MutcdDiamondGlyph(
-                              size: 24,
+                          Positioned(
+                            left: diamondLeft,
+                            top: diamondTop,
+                            child: const MutcdDiamondGlyph(
+                              size: diamondSize,
                               showSCurve: true,
                             ),
                           ),
@@ -693,15 +712,15 @@ class _SignShimmerPainter extends CustomPainter {
 /// Builds the shared 180°-symmetric C1 cubic Bézier S-curve centerline so the
 /// road painter and moving vehicle stay in exact geometric lockstep.
 Path _buildCurvedTrackPath(Size size) {
-  const startX = 24.0;
-  final endX = (size.width - 52.0).clamp(startX + 1.0, size.width);
+  const startX = -20.0;
+  final endX = (size.width - 36.0).clamp(startX + 1.0, size.width);
   final midX = (startX + endX) / 2.0;
   final spanX = endX - startX;
   final centerY = size.height * 0.52;
   const amp = 14.0;
 
   return Path()
-    ..moveTo(startX, centerY + 6.0)
+    ..moveTo(startX, centerY + 8.0)
     ..cubicTo(
       startX + spanX * 0.16,
       centerY - amp * 1.45,
@@ -716,7 +735,7 @@ Path _buildCurvedTrackPath(Size size) {
       endX - spanX * 0.16,
       centerY + amp * 1.45,
       endX,
-      centerY - 6.0,
+      centerY - 8.0,
     );
 }
 
@@ -827,8 +846,8 @@ class _HighwayRoadPainter extends CustomPainter {
       ..strokeCap = StrokeCap.butt
       ..strokeJoin = StrokeJoin.round;
 
-    double d = 8.0;
-    final limit = metric.length - 6.0;
+    double d = 4.0;
+    final limit = metric.length - 4.0;
     while (d < limit) {
       final end = math.min(d + dashLen, limit);
       if (end > d) {

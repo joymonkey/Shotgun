@@ -31,7 +31,6 @@ Future<bool> showPreDriveChecklistIfEnabled(BuildContext context) async {
     (Icons.phonelink_erase_outlined, l10n.checklistItemPhone),
   ];
 
-  final checked = List<bool>.filled(items.length, false);
   bool skipNextTime = false;
 
   final proceed = await showModalBottomSheet<bool>(
@@ -63,40 +62,30 @@ Future<bool> showPreDriveChecklistIfEnabled(BuildContext context) async {
                         ),
                       ),
                     ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: Text(l10n.commonSkip),
-                    ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                for (var i = 0; i < items.length; i++)
-                  CheckboxListTile(
-                    value: checked[i],
-                    onChanged: (v) =>
-                        setSheetState(() => checked[i] = v ?? false),
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    activeColor: AppTheme.interstateGreen,
-                    secondary: Icon(
-                      items[i].$1,
-                      size: 19,
-                      color: checked[i]
-                          ? AppTheme.interstateGreenBright
-                          : AppTheme.textMuted,
-                    ),
-                    title: Text(
-                      items[i].$2,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: checked[i]
-                            ? AppTheme.textSecondary
-                            : AppTheme.textPrimary,
-                        decoration: checked[i]
-                            ? TextDecoration.lineThrough
-                            : TextDecoration.none,
-                      ),
+                const SizedBox(height: 10),
+                for (final item in items)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    child: Row(
+                      children: [
+                        Icon(
+                          item.$1,
+                          size: 19,
+                          color: AppTheme.interstateGreenBright,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            item.$2,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 const Divider(height: 16),
@@ -107,6 +96,7 @@ Future<bool> showPreDriveChecklistIfEnabled(BuildContext context) async {
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: EdgeInsets.zero,
                   dense: true,
+                  activeColor: AppTheme.interstateGreen,
                   title: Text(
                     l10n.checklistDontShow,
                     style: const TextStyle(
