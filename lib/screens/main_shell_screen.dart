@@ -18,26 +18,37 @@ class MainShellScreen extends StatefulWidget {
 
 class _MainShellScreenState extends State<MainShellScreen> {
   late int _selectedIndex;
+  late final Set<int> _mountedTabs;
 
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.initialTabIndex;
+    _mountedTabs = {widget.initialTabIndex};
   }
 
   void _selectTab(int index) {
     setState(() {
       _selectedIndex = index;
+      _mountedTabs.add(index);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final screens = [
-      HomeScreen(onSwitchTab: _selectTab),
-      const DriveLogListScreen(embeddedInTab: true),
-      const CurriculumHubScreen(embeddedInTab: true),
-      const SettingsScreen(embeddedInTab: true),
+      _mountedTabs.contains(0)
+          ? HomeScreen(onSwitchTab: _selectTab)
+          : const SizedBox.shrink(),
+      _mountedTabs.contains(1)
+          ? const DriveLogListScreen(embeddedInTab: true)
+          : const SizedBox.shrink(),
+      _mountedTabs.contains(2)
+          ? const CurriculumHubScreen(embeddedInTab: true)
+          : const SizedBox.shrink(),
+      _mountedTabs.contains(3)
+          ? const SettingsScreen(embeddedInTab: true)
+          : const SizedBox.shrink(),
     ];
 
     final isAndroid = defaultTargetPlatform == TargetPlatform.android;

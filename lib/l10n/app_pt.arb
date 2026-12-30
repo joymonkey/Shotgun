@@ -87,7 +87,7 @@
 
   "homeStartDrive": "INICIAR SESSÃO",
   "homeResumeDrive": "RETOMAR",
-  "homeLogPast": "Registrar",
+  "homeLogPast": "Adicionar",
   "homeRecentDrives": "SESSÕES RECENTES",
   "homeOpenLogbook": "Abrir Diário",
   "homeViewAll": "Ver Tudo ({count})",
@@ -214,7 +214,7 @@
   "manualFallbackLevel2": "Executa com segurança com dicas ocasionais",
   "manualFallbackLevel3": "Execução impecável sem lembretes",
 
-  "logbookLogPastTooltip": "Registrar Sessão Anterior",
+  "logbookLogPastTooltip": "Adicionar Sessão",
   "logbookExportTooltip": "Exportar, Backup e Mesclar",
   "logbookMergedSummary": "Mesclado: {added} novas sessões, {updated} atualizadas, {evals} avaliações!",
   "logbookNoLogsExport": "Não há sessões para exportar.",

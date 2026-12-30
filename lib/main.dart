@@ -64,13 +64,9 @@ class _RootWrapperState extends State<RootWrapper> {
   Widget build(BuildContext context) {
     return Consumer2<DriveHoursProvider, ActiveDriveProvider>(
       builder: (context, provider, activeDrive, _) {
-        if (!provider.isLoaded || !activeDrive.isRestored) {
-          return const Scaffold(
-            backgroundColor: AppTheme.asphaltDeep,
-          );
-        }
+        final isReady = provider.isLoaded && activeDrive.isRestored;
 
-        if (!_checkedInitialActiveDrive) {
+        if (isReady && !_checkedInitialActiveDrive) {
           _checkedInitialActiveDrive = true;
           if (activeDrive.isTracking) {
             _introDismissed = true;
@@ -78,7 +74,9 @@ class _RootWrapperState extends State<RootWrapper> {
         }
 
         final Widget content;
-        if (provider.currentLearner == null) {
+        if (!isReady) {
+          content = const ColoredBox(color: AppTheme.asphaltDeep);
+        } else if (provider.currentLearner == null) {
           _lastLoadedLearnerId = null;
           content = const OnboardingScreen();
         } else {
@@ -102,6 +100,7 @@ class _RootWrapperState extends State<RootWrapper> {
             content,
             if (!_introDismissed)
               ShotgunIntroSplash(
+                isReady: isReady,
                 onFinished: () {
                   if (mounted) {
                     setState(() => _introDismissed = true);

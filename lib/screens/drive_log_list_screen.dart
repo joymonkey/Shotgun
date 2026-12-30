@@ -51,7 +51,7 @@ class DriveLogListScreen extends StatelessWidget {
         actions: [
           if (learner != null)
             IconButton(
-              icon: const Icon(Icons.add_circle_outline),
+              icon: const StopwatchAddIcon(size: 24),
               tooltip: l10n.logbookLogPastTooltip,
               onPressed: () async {
                 await Navigator.push(

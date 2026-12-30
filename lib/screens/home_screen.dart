@@ -22,6 +22,7 @@ import '../widgets/highway_progress_track.dart';
 import '../widgets/hours_goal_celebration_sheet.dart';
 import '../widgets/license_plate_header.dart';
 import '../widgets/pre_drive_checklist_sheet.dart';
+import '../widgets/shotgun_logo.dart';
 import 'active_drive_screen.dart';
 import 'curriculum_hub_screen.dart';
 import 'drive_log_detail_screen.dart';
@@ -242,10 +243,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             minimumSize: const Size(0, 48),
                             backgroundColor: AppTheme.cockpitSurface,
                           ),
-                          icon: const Icon(
-                            Icons.edit_calendar_outlined,
-                            size: 18,
-                          ),
+                          icon: const StopwatchAddIcon(size: 20),
                           label: Text(context.l10n.homeLogPast),
                         ),
                       ),
@@ -803,12 +801,11 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Row(
               children: [
-                const Icon(
-                  Icons.lightbulb_outline,
-                  size: 15,
-                  color: AppTheme.halogenAmber,
+                const MutcdDiamondGlyph(
+                  size: 16,
+                  showSCurve: true,
                 ),
-                const SizedBox(width: 5),
+                const SizedBox(width: 6),
                 Text(
                   context.l10n.homePracticeTodayPhase(phase.phaseNumber),
                   style: const TextStyle(
@@ -866,7 +863,12 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Column(
         children: [
-          const Icon(Icons.route_outlined, size: 36, color: AppTheme.textMuted),
+          ShotgunLogo(
+            size: 42,
+            monochrome: true,
+            monochromeColor: AppTheme.textMuted.withValues(alpha: 0.78),
+            detail: ShotgunLogoDetail.compact,
+          ),
           const SizedBox(height: 10),
           Text(
             l10n.homeNoDrivesTitle,

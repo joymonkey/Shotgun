@@ -214,7 +214,7 @@
   "manualFallbackLevel2": "Exécute en sécurité avec quelques rappels",
   "manualFallbackLevel3": "Exécution fluide sans aucun rappel",
 
-  "logbookLogPastTooltip": "Ajouter une séance passée",
+  "logbookLogPastTooltip": "Ajouter une séance",
   "logbookExportTooltip": "Exporter, sauvegarder et fusionner",
   "logbookMergedSummary": "Fusionné : {added} nouvelles séances, {updated} mises à jour, {evals} évaluations !",
   "logbookNoLogsExport": "Aucune séance à exporter.",

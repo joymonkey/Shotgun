@@ -579,7 +579,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeLogPast.
   ///
   /// In en, this message translates to:
-  /// **'Log Past'**
+  /// **'Add Drive'**
   String get homeLogPast;
 
   /// No description provided for @homeRecentDrives.
@@ -1293,7 +1293,7 @@ abstract class AppLocalizations {
   /// No description provided for @logbookLogPastTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Log Past Drive'**
+  /// **'Add Drive'**
   String get logbookLogPastTooltip;
 
   /// No description provided for @logbookExportTooltip.

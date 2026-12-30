@@ -267,7 +267,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeResumeDrive => 'RETOMAR';
 
   @override
-  String get homeLogPast => 'Registrar';
+  String get homeLogPast => 'Adicionar';
 
   @override
   String get homeRecentDrives => 'SESSÕES RECENTES';
@@ -687,7 +687,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get manualFallbackLevel3 => 'Execução impecável sem lembretes';
 
   @override
-  String get logbookLogPastTooltip => 'Registrar Sessão Anterior';
+  String get logbookLogPastTooltip => 'Adicionar Sessão';
 
   @override
   String get logbookExportTooltip => 'Exportar, Backup e Mesclar';

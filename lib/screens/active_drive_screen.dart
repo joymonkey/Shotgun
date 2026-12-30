@@ -9,6 +9,7 @@ import '../l10n/l10n_ext.dart';
 import '../models/curriculum.dart';
 import '../theme/app_theme.dart';
 import '../utils/time_utils.dart';
+import '../widgets/shotgun_logo.dart';
 import 'drive_summary_screen.dart';
 
 class ActiveDriveScreen extends StatefulWidget {
@@ -628,23 +629,45 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
       settings.nightTimeEnd,
     );
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 18.0, horizontal: 18.0),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Selector<ActiveDriveProvider, ({bool isRunning, bool isPaused})>(
+      selector: (_, p) => (
+        isRunning: p.isTracking && !p.isPaused,
+        isPaused: p.isPaused,
+      ),
+      builder: (context, state, _) {
+        final borderColor = state.isPaused
+            ? AppTheme.halogenAmber.withValues(alpha: 0.50)
+            : state.isRunning
+                ? AppTheme.interstateGreen.withValues(alpha: 0.45)
+                : AppTheme.hairlineBorder;
+
+        return Card(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: borderColor, width: 1),
+          ),
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(vertical: 18.0, horizontal: 18.0),
+            child: Column(
               children: [
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Icon(Icons.speed,
-                        size: 18, color: AppTheme.interstateGreenBright),
-                    const SizedBox(width: 6),
-                    Text(context.l10n.activeDriveTimeLabel,
-                        style: AppTheme.sectionLabelStyle),
-                  ],
-                ),
+                    Row(
+                      children: [
+                        ScrollingShotgunLogo(
+                          isActive: state.isRunning,
+                          size: 24,
+                          detail: ShotgunLogoDetail.compact,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          context.l10n.activeDriveTimeLabel,
+                          style: AppTheme.sectionLabelStyle,
+                        ),
+                      ],
+                    ),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -787,6 +810,8 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
           ],
         ),
       ),
+        );
+      },
     );
   }
 

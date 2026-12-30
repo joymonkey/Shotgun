@@ -68,15 +68,53 @@ void main() {
         ),
       );
 
+      // Clear deferred post-frame handoff and anchor ticker at t=0
+      await tester.pump();
+      await tester.pump();
       expect(finishedCount, equals(0));
-      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pump(const Duration(milliseconds: 700));
       expect(finishedCount, equals(0));
 
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 750));
       expect(finishedCount, equals(1));
     });
 
-    testWidgets('tap skips intro immediately', (tester) async {
+    testWidgets('holds steady while isReady is false, then plays once ready',
+        (tester) async {
+      var finishedCount = 0;
+
+      Widget buildSplash({required bool isReady}) {
+        return MaterialApp(
+          home: ShotgunIntroSplash(
+            isReady: isReady,
+            onFinished: () => finishedCount++,
+          ),
+        );
+      }
+
+      await tester.pumpWidget(buildSplash(isReady: false));
+      await tester.pump(const Duration(milliseconds: 2000));
+      expect(finishedCount, equals(0));
+
+      // Tap should be ignored while still loading
+      await tester.tap(find.byType(ShotgunIntroSplash));
+      await tester.pump();
+      expect(finishedCount, equals(0));
+
+      // Becoming ready starts the deferred intro animation and anchors ticker at t=0
+      await tester.pumpWidget(buildSplash(isReady: true));
+      await tester.pump();
+      await tester.pump();
+      expect(finishedCount, equals(0));
+
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(finishedCount, equals(0));
+
+      await tester.pump(const Duration(milliseconds: 750));
+      expect(finishedCount, equals(1));
+    });
+
+    testWidgets('tap skips intro immediately when ready', (tester) async {
       var finishedCount = 0;
 
       await tester.pumpWidget(

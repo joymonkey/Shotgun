@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -94,6 +95,7 @@ class _HoursGoalCelebrationContentState
   late final Animation<double> _ringScale;
   late final Animation<double> _ringOpacity;
   bool _isExporting = false;
+  bool _started = false;
 
   @override
   void initState() {
@@ -118,7 +120,18 @@ class _HoursGoalCelebrationContentState
         curve: const Interval(0.25, 1.0, curve: Curves.easeOut),
       ),
     );
-    _controller.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1.0;
+    } else {
+      _controller.forward();
+    }
   }
 
   @override
@@ -176,22 +189,26 @@ class _HoursGoalCelebrationContentState
             ),
             const SizedBox(height: 20),
 
-            // Subtle animated interstate-green arrival emblem
+            // Subtle animated stopwatch-bezel arrival emblem
             Center(
               child: SizedBox(
-                width: 84,
-                height: 84,
+                width: 92,
+                height: 92,
                 child: AnimatedBuilder(
                   animation: _controller,
                   builder: (context, child) {
+                    final rawT = _controller.value;
+                    final tickSweep = rawT < 0.15
+                        ? -1.0
+                        : ((rawT - 0.15) / 0.70).clamp(0.0, 1.0);
                     return Stack(
                       alignment: Alignment.center,
                       children: [
                         Transform.scale(
                           scale: _ringScale.value,
                           child: Container(
-                            width: 60,
-                            height: 60,
+                            width: 68,
+                            height: 68,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
@@ -204,33 +221,35 @@ class _HoursGoalCelebrationContentState
                         ),
                         Transform.scale(
                           scale: 0.72 + (0.28 * _badgeScale.value),
-                          child: child,
+                          child: Container(
+                            width: 68,
+                            height: 68,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppTheme.interstateGreenBright
+                                      .withValues(alpha: 0.30),
+                                  blurRadius: 16,
+                                  spreadRadius: 1,
+                                ),
+                              ],
+                            ),
+                            child: CustomPaint(
+                              painter: _StopwatchGoalEmblemPainter(
+                                tickSweep: tickSweep,
+                              ),
+                              child: child,
+                            ),
+                          ),
                         ),
                       ],
                     );
                   },
-                  child: Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      color: AppTheme.interstateGreen,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        width: 1.6,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.interstateGreenBright
-                              .withValues(alpha: 0.35),
-                          blurRadius: 16,
-                          spreadRadius: 1,
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
+                  child: const Center(
+                    child: Icon(
                       Icons.check_rounded,
-                      size: 34,
+                      size: 24,
                       color: Colors.white,
                     ),
                   ),
@@ -414,5 +433,91 @@ class _StatCell extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+class _StopwatchGoalEmblemPainter extends CustomPainter {
+  static const List<double> _nonCardinalDegrees = [
+    30.0,
+    60.0,
+    120.0,
+    150.0,
+    210.0,
+    240.0,
+    300.0,
+    330.0,
+  ];
+
+  final double tickSweep;
+
+  const _StopwatchGoalEmblemPainter({required this.tickSweep});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2.0, size.height / 2.0);
+    final r = math.min(size.width, size.height) / 2.0;
+
+    // White outer stopwatch bezel, Interstate Green rim, dark asphalt dial face
+    canvas.drawCircle(center, r, Paint()..color = AppTheme.textPrimary);
+    canvas.drawCircle(
+      center,
+      r * 0.87,
+      Paint()..color = AppTheme.interstateGreen,
+    );
+    canvas.drawCircle(
+      center,
+      r * 0.78,
+      Paint()..color = AppTheme.asphaltDeep,
+    );
+
+    // 8 non-cardinal dial ticks matching ShotgunLogoPainter
+    final rIn = r * 0.63;
+    final rOut = r * 0.73;
+    for (var i = 0; i < _nonCardinalDegrees.length; i++) {
+      final deg = _nonCardinalDegrees[i];
+      final tickPos = i / (_nonCardinalDegrees.length - 1);
+      final color = tickSweep < 0.0
+          ? AppTheme.textPrimary
+          : tickSweep >= tickPos
+              ? AppTheme.interstateGreenBright
+              : Color.lerp(
+                  AppTheme.textPrimary,
+                  AppTheme.interstateGreenBright,
+                  (1.0 - ((tickPos - tickSweep) / 0.22)).clamp(0.0, 1.0),
+                )!;
+      final rad = (deg - 90.0) * math.pi / 180.0;
+      canvas.drawLine(
+        Offset(center.dx + rIn * math.cos(rad), center.dy + rIn * math.sin(rad)),
+        Offset(
+          center.dx + rOut * math.cos(rad),
+          center.dy + rOut * math.sin(rad),
+        ),
+        Paint()
+          ..color = color
+          ..strokeWidth = 2.0
+          ..strokeCap = StrokeCap.round
+          ..style = PaintingStyle.stroke,
+      );
+    }
+
+    // Center Interstate Green circular medallion behind the checkmark icon
+    canvas.drawCircle(
+      center,
+      r * 0.51,
+      Paint()..color = AppTheme.interstateGreen,
+    );
+    canvas.drawCircle(
+      center,
+      r * 0.51,
+      Paint()
+        ..color = AppTheme.interstateGreenBright.withValues(alpha: 0.75)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _StopwatchGoalEmblemPainter oldDelegate) {
+    return oldDelegate.tickSweep != tickSweep;
   }
 }

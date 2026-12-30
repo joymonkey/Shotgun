@@ -266,7 +266,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeResumeDrive => 'RESUME DRIVE';
 
   @override
-  String get homeLogPast => 'Log Past';
+  String get homeLogPast => 'Add Drive';
 
   @override
   String get homeRecentDrives => 'RECENT DRIVES';
@@ -682,7 +682,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualFallbackLevel3 => 'Flawless execution without reminders';
 
   @override
-  String get logbookLogPastTooltip => 'Log Past Drive';
+  String get logbookLogPastTooltip => 'Add Drive';
 
   @override
   String get logbookExportTooltip => 'Export, Backup & Merge';

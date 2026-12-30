@@ -691,7 +691,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get manualFallbackLevel3 => 'Exécution fluide sans aucun rappel';
 
   @override
-  String get logbookLogPastTooltip => 'Ajouter une séance passée';
+  String get logbookLogPastTooltip => 'Ajouter une séance';
 
   @override
   String get logbookExportTooltip => 'Exporter, sauvegarder et fusionner';

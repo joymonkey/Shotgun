@@ -556,3 +556,327 @@ class ShotgunLogoLockup extends StatelessWidget {
     );
   }
 }
+
+/// Compact flat-vector MUTCD yellow warning diamond micro-glyph matching the
+/// inner sign of [ShotgunLogoPainter].
+class MutcdDiamondGlyph extends StatelessWidget {
+  final double size;
+  final bool showSCurve;
+
+  const MutcdDiamondGlyph({
+    super.key,
+    this.size = 16.0,
+    this.showSCurve = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _MutcdDiamondPainter(showSCurve: showSCurve),
+        ),
+      ),
+    );
+  }
+}
+
+class _MutcdDiamondPainter extends CustomPainter {
+  final bool showSCurve;
+
+  const _MutcdDiamondPainter({required this.showSCurve});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final minDim = math.min(size.width, size.height);
+    if (minDim <= 0) return;
+
+    final cx = size.width / 2.0;
+    final cy = size.height / 2.0;
+    final outerSide = minDim * 0.68;
+    final outerRadius = outerSide * 0.095;
+    final innerSide = outerSide * 0.82;
+    final innerRadius = innerSide * 0.075;
+    final borderWidth = (minDim * 0.065).clamp(1.0, 2.2);
+
+    canvas.save();
+    canvas.translate(cx, cy);
+    canvas.rotate(math.pi / 4.0);
+    canvas.translate(-cx, -cy);
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: Offset(cx, cy),
+          width: outerSide,
+          height: outerSide,
+        ),
+        Radius.circular(outerRadius),
+      ),
+      Paint()..color = AppTheme.halogenAmber,
+    );
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: Offset(cx, cy),
+          width: innerSide,
+          height: innerSide,
+        ),
+        Radius.circular(innerRadius),
+      ),
+      Paint()
+        ..color = AppTheme.asphaltDeep
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = borderWidth,
+    );
+    canvas.restore();
+
+    if (!showSCurve) return;
+
+    final clipSide = outerSide * 0.74;
+    final clipRadius = innerRadius * 0.85;
+    final clipBase = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: Offset(cx, cy),
+            width: clipSide,
+            height: clipSide,
+          ),
+          Radius.circular(clipRadius),
+        ),
+      );
+    final matrix = Matrix4.identity()
+      ..translateByDouble(cx, cy, 0.0, 1.0)
+      ..rotateZ(math.pi / 4.0)
+      ..translateByDouble(-cx, -cy, 0.0, 1.0);
+    final clipPath = clipBase.transform(matrix.storage);
+
+    final scale = outerSide / 304.0;
+    final centerline = Path()
+      ..moveTo(cx - 42.0 * scale, cy + 168.0 * scale)
+      ..cubicTo(
+        cx + 88.0 * scale,
+        cy + 114.0 * scale,
+        cx + 80.0 * scale,
+        cy + 32.0 * scale,
+        cx,
+        cy,
+      )
+      ..cubicTo(
+        cx - 80.0 * scale,
+        cy - 32.0 * scale,
+        cx - 88.0 * scale,
+        cy - 114.0 * scale,
+        cx + 42.0 * scale,
+        cy - 168.0 * scale,
+      );
+
+    canvas.save();
+    canvas.clipPath(clipPath);
+    canvas.drawPath(
+      centerline,
+      Paint()
+        ..color = AppTheme.asphaltDeep
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = (outerSide * 0.23).clamp(1.6, 5.0)
+        ..strokeCap = StrokeCap.butt
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    if (minDim >= 22.0) {
+      final metrics = centerline.computeMetrics().toList();
+      if (metrics.isNotEmpty) {
+        final metric = metrics.first;
+        final totalLen = metric.length;
+        final dashPaint = Paint()
+          ..color = AppTheme.textPrimary
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (outerSide * 0.045).clamp(0.8, 1.4)
+          ..strokeCap = StrokeCap.butt
+          ..strokeJoin = StrokeJoin.round;
+
+        const dashLenFrac = 0.11;
+        const starts = [0.16, 0.36, 0.56, 0.76];
+        for (final s0 in starts) {
+          final startDist = (s0 * totalLen).clamp(0.0, totalLen);
+          final endDist = ((s0 + dashLenFrac) * totalLen).clamp(0.0, totalLen);
+          if (endDist > startDist) {
+            canvas.drawPath(metric.extractPath(startDist, endDist), dashPaint);
+          }
+        }
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _MutcdDiamondPainter oldDelegate) {
+    return oldDelegate.showSCurve != showSCurve;
+  }
+}
+
+/// Animated [ShotgunLogo] whose S-curve center dashes scroll gently while
+/// [isActive] is true, freezing smoothly when paused and honoring reduced motion.
+class ScrollingShotgunLogo extends StatefulWidget {
+  final bool isActive;
+  final double size;
+  final ShotgunLogoDetail detail;
+  final Duration period;
+
+  const ScrollingShotgunLogo({
+    super.key,
+    required this.isActive,
+    this.size = 24.0,
+    this.detail = ShotgunLogoDetail.compact,
+    this.period = const Duration(milliseconds: 1800),
+  });
+
+  @override
+  State<ScrollingShotgunLogo> createState() => _ScrollingShotgunLogoState();
+}
+
+class _ScrollingShotgunLogoState extends State<ScrollingShotgunLogo>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: widget.period);
+  }
+
+  void _syncAnimation() {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (widget.isActive && !reduceMotion) {
+      if (!_controller.isAnimating) {
+        _controller.repeat();
+      }
+    } else if (_controller.isAnimating) {
+      _controller.stop();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant ScrollingShotgunLogo oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.period != widget.period) {
+      _controller.duration = widget.period;
+    }
+    _syncAnimation();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return ShotgunLogo(
+          size: widget.size,
+          detail: widget.detail,
+          roadScroll: _controller.value,
+        );
+      },
+    );
+  }
+}
+
+/// Crisp line-art stopwatch with a centered `+` symbol, shared by the
+/// Dashboard "Add Drive" button and Logbook AppBar add action.
+class StopwatchAddIcon extends StatelessWidget {
+  final double size;
+  final Color? color;
+
+  const StopwatchAddIcon({
+    super.key,
+    this.size = 22.0,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final effectiveColor =
+        color ?? IconTheme.of(context).color ?? AppTheme.textPrimary;
+    return RepaintBoundary(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _StopwatchAddIconPainter(color: effectiveColor),
+        ),
+      ),
+    );
+  }
+}
+
+class _StopwatchAddIconPainter extends CustomPainter {
+  final Color color;
+
+  const _StopwatchAddIconPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = math.min(size.width, size.height);
+    if (s <= 0) return;
+
+    final strokeWidth = (s * 0.085).clamp(1.5, 2.4);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final cx = size.width / 2.0;
+    final cy = size.height * 0.57;
+    final r = s * 0.35;
+
+    // Dial circle
+    canvas.drawCircle(Offset(cx, cy), r, paint);
+
+    // Top crown cap + stem
+    final crownY = cy - r - s * 0.12;
+    canvas.drawLine(
+      Offset(cx - s * 0.13, crownY),
+      Offset(cx + s * 0.13, crownY),
+      paint,
+    );
+    canvas.drawLine(Offset(cx, crownY), Offset(cx, cy - r), paint);
+
+    // Angled upper-right side pusher (-45°)
+    const sideAngle = -math.pi / 4.0;
+    final sideCos = math.cos(sideAngle);
+    final sideSin = math.sin(sideAngle);
+    final sideStart = Offset(cx + r * sideCos, cy + r * sideSin);
+    final sideEnd = Offset(
+      cx + (r + s * 0.11) * sideCos,
+      cy + (r + s * 0.11) * sideSin,
+    );
+    canvas.drawLine(sideStart, sideEnd, paint);
+
+    // Centered '+' inside the dial
+    final arm = r * 0.44;
+    canvas.drawLine(Offset(cx - arm, cy), Offset(cx + arm, cy), paint);
+    canvas.drawLine(Offset(cx, cy - arm), Offset(cx, cy + arm), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _StopwatchAddIconPainter oldDelegate) {
+    return oldDelegate.color != color;
+  }
+}

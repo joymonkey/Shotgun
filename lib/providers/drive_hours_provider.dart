@@ -265,20 +265,25 @@ class DriveHoursProvider extends ChangeNotifier {
 
     _allLearners = await _db.getAllLearnerProfiles();
 
-    if (savedId != null && _allLearners.any((p) => p.learnerId == savedId)) {
-      await loadLearnerAndLogs(savedId);
-      _isLoaded = true;
-      notifyListeners();
-      return true;
-    } else if (_allLearners.isNotEmpty) {
-      await loadLearnerAndLogs(_allLearners.first.learnerId);
-      _isLoaded = true;
-      notifyListeners();
-      return true;
-    } else {
+    if (_allLearners.isEmpty) {
+      _currentLearner = null;
+      _logs = [];
       _isLoaded = true;
       notifyListeners();
       return false;
     }
+
+    final target = (savedId != null && _allLearners.any((p) => p.learnerId == savedId))
+        ? _allLearners.firstWhere((p) => p.learnerId == savedId)
+        : _allLearners.first;
+
+    _currentLearner = target;
+    _logs = await _db.getDriveLogsForLearner(target.learnerId);
+    if (savedId != target.learnerId) {
+      await prefs.setString('current_learner_id', target.learnerId);
+    }
+    _isLoaded = true;
+    notifyListeners();
+    return true;
   }
 }

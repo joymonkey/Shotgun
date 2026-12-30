@@ -113,7 +113,7 @@
 
   "homeStartDrive": "START DRIVE",
   "homeResumeDrive": "RESUME DRIVE",
-  "homeLogPast": "Log Past",
+  "homeLogPast": "Add Drive",
   "homeRecentDrives": "RECENT DRIVES",
   "homeOpenLogbook": "Open Logbook",
   "homeViewAll": "View All ({count})",
@@ -328,7 +328,7 @@
   "manualFallbackLevel2": "Executes safely with occasional verbal cues",
   "manualFallbackLevel3": "Flawless execution without reminders",
 
-  "logbookLogPastTooltip": "Log Past Drive",
+  "logbookLogPastTooltip": "Add Drive",
   "logbookExportTooltip": "Export, Backup & Merge",
   "logbookMergedSummary": "Merged {added} new drives, {updated} updated, {evals} skill ratings!",
   "@logbookMergedSummary": {

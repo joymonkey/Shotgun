@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+import 'dart:ui' show PathMetric;
 import 'package:flutter/material.dart';
 import '../l10n/l10n_ext.dart';
 import '../theme/app_theme.dart';
+import 'shotgun_logo.dart';
 
 class VehicleOption {
   final String id;
@@ -27,8 +29,6 @@ const List<VehicleOption> vehicleOptions = [
   VehicleOption(id: 'hatchback', label: 'Hatchback'),
   VehicleOption(id: 'suv', label: 'SUV'),
   VehicleOption(id: 'pickup', label: 'Pickup'),
-  VehicleOption(id: 'wagon', label: 'Wagon'),
-  VehicleOption(id: 'muscle', label: 'Coupe'),
   VehicleOption(id: 'minivan', label: 'Minivan'),
 ];
 
@@ -444,9 +444,9 @@ class _HighwayProgressTrackState extends State<HighwayProgressTrack>
               _arrivalController.isAnimating ? _signShimmerProgress(t) : null;
 
           return Container(
-            height: 52,
+            height: 74,
             decoration: BoxDecoration(
-              color: AppTheme.asphaltDeep,
+              color: const Color(0xFF151920),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: widget.isGoalComplete
@@ -460,144 +460,196 @@ class _HighwayProgressTrackState extends State<HighwayProgressTrack>
               borderRadius: BorderRadius.circular(11),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  const vehicleWidth = 46.0;
-                  const rightSignPadding = 56.0;
-                  const leftPadding = 10.0;
-                  final usableTravel = (constraints.maxWidth -
-                          leftPadding -
-                          rightSignPadding -
-                          vehicleWidth)
-                      .clamp(0.0, double.infinity);
-                  final vehicleLeft = leftPadding + (usableTravel * clamped);
+                  const trackHeight = 74.0;
+                  const vehicleWidth = 44.0;
+                  const vehicleHeight = 22.0;
+                  final trackSize = Size(constraints.maxWidth, trackHeight);
+                  final path = _buildCurvedTrackPath(trackSize);
+                  final metrics = path.computeMetrics().toList();
+                  final PathMetric? metric =
+                      metrics.isNotEmpty ? metrics.first : null;
+                  final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-                  return Stack(
-                    children: [
-                      // Road markings & green progress trail
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _HighwayRoadPainter(
-                            progressEndX: vehicleLeft + (vehicleWidth * 0.5),
-                          ),
-                        ),
-                      ),
+                  return TweenAnimationBuilder<double>(
+                    tween: Tween<double>(end: clamped),
+                    duration: reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 500),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, animatedProgress, _) {
+                      double trailDist = 0.0;
+                      Offset vehicleCenter = Offset(
+                        constraints.maxWidth * 0.5,
+                        trackHeight * 0.52,
+                      );
+                      double tiltAngle = 0.0;
 
-                      // Miniature Interstate "ROAD TEST" finish sign
-                      Positioned(
-                        right: 8,
-                        top: 8,
-                        bottom: 8,
-                        child: Container(
-                          width: 42,
-                          decoration: BoxDecoration(
-                            color: AppTheme.interstateGreen,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: widget.isGoalComplete
-                                  ? Color.lerp(
-                                      Colors.white,
-                                      AppTheme.interstateGreenBright,
-                                      0.35,
-                                    )!
-                                  : Colors.white.withValues(alpha: 0.85),
-                              width: widget.isGoalComplete ? 1.4 : 1.1,
-                            ),
-                            boxShadow: widget.isGoalComplete
-                                ? [
-                                    BoxShadow(
-                                      color: AppTheme.interstateGreenBright
-                                          .withValues(
-                                        alpha: 0.30 + 0.45 * glowBoost,
-                                      ),
-                                      blurRadius: 8 + 8 * glowBoost,
-                                      spreadRadius: 0.5 + 1.5 * glowBoost,
-                                    ),
-                                  ]
-                                : null,
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(5),
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      context.l10n.highwayRoadTop,
-                                      style: const TextStyle(
-                                        fontSize: 7.5,
-                                        fontWeight: FontWeight.w800,
-                                        color: Colors.white,
-                                        letterSpacing: 0.5,
-                                        height: 1.05,
-                                      ),
-                                    ),
-                                    Text(
-                                      context.l10n.highwayRoadBottom,
-                                      style: const TextStyle(
-                                        fontSize: 8,
-                                        fontWeight: FontWeight.w900,
-                                        color: Colors.white,
-                                        letterSpacing: 0.5,
-                                        height: 1.05,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                if (shimmer != null)
-                                  Positioned.fill(
-                                    child: CustomPaint(
-                                      painter: _SignShimmerPainter(
-                                        progress: shimmer,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                      if (metric != null && metric.length > 0) {
+                        final startInset = math.min(28.0, metric.length * 0.25);
+                        final endInset = math.min(26.0, metric.length * 0.25);
+                        final usableLength =
+                            (metric.length - startInset - endInset)
+                                .clamp(0.0, metric.length);
+                        final vehicleDist =
+                            startInset + (usableLength * animatedProgress);
+                        trailDist =
+                            animatedProgress <= 0.001 ? 0.0 : vehicleDist;
 
-                      // Subtle completed checkmark badge on the ROAD TEST sign
-                      if (widget.isGoalComplete)
-                        Positioned(
-                          right: 4,
-                          top: 4,
-                          child: Container(
-                            width: 14,
-                            height: 14,
-                            decoration: BoxDecoration(
-                              color: AppTheme.interstateGreenBright,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppTheme.asphaltDeep,
-                                width: 1.5,
+                        final tangent = metric.getTangentForOffset(vehicleDist);
+                        if (tangent != null) {
+                          vehicleCenter = tangent.position;
+                          tiltAngle = (math.atan2(
+                                    tangent.vector.dy,
+                                    tangent.vector.dx,
+                                  ) *
+                                  0.45)
+                              .clamp(-0.22, 0.22);
+                        }
+                      }
+
+                      return Stack(
+                        children: [
+                          // Curved S-road markings, MUTCD amber edge, and green trail
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: _HighwayRoadPainter(
+                                path: path,
+                                trailDistance: trailDist,
                               ),
                             ),
-                            child: const Icon(
-                              Icons.check,
-                              size: 9,
-                              color: AppTheme.asphaltDeep,
+                          ),
+
+                          // Left MUTCD yellow warning diamond start marker
+                          const Positioned(
+                            left: 7,
+                            top: (trackHeight - 24.0) / 2.0 + 5.0,
+                            child: MutcdDiamondGlyph(
+                              size: 24,
+                              showSCurve: true,
                             ),
                           ),
-                        ),
 
-                      // Animated vector vehicle driving along the lane
-                      AnimatedPositioned(
-                        duration: const Duration(milliseconds: 450),
-                        curve: Curves.easeOutCubic,
-                        left: vehicleLeft,
-                        top: 13,
-                        child: VectorVehicleIcon(
-                          vehicleId: widget.vehicleId,
-                          paintColor: paintColor,
-                          width: vehicleWidth,
-                          height: 24,
-                          showHeadlightGlow: true,
-                          headlightBoost: flashBoost,
-                        ),
-                      ),
-                    ],
+                          // Miniature Interstate "ROAD TEST" finish sign
+                          Positioned(
+                            right: 8,
+                            top: 14,
+                            bottom: 14,
+                            child: Container(
+                              width: 42,
+                              decoration: BoxDecoration(
+                                color: AppTheme.interstateGreen,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: widget.isGoalComplete
+                                      ? Color.lerp(
+                                          Colors.white,
+                                          AppTheme.interstateGreenBright,
+                                          0.35,
+                                        )!
+                                      : Colors.white.withValues(alpha: 0.85),
+                                  width: widget.isGoalComplete ? 1.4 : 1.1,
+                                ),
+                                boxShadow: widget.isGoalComplete
+                                    ? [
+                                        BoxShadow(
+                                          color: AppTheme.interstateGreenBright
+                                              .withValues(
+                                            alpha: 0.30 + 0.45 * glowBoost,
+                                          ),
+                                          blurRadius: 8 + 8 * glowBoost,
+                                          spreadRadius: 0.5 + 1.5 * glowBoost,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(5),
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          context.l10n.highwayRoadTop,
+                                          style: const TextStyle(
+                                            fontSize: 7.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: Colors.white,
+                                            letterSpacing: 0.5,
+                                            height: 1.05,
+                                          ),
+                                        ),
+                                        Text(
+                                          context.l10n.highwayRoadBottom,
+                                          style: const TextStyle(
+                                            fontSize: 8,
+                                            fontWeight: FontWeight.w900,
+                                            color: Colors.white,
+                                            letterSpacing: 0.5,
+                                            height: 1.05,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    if (shimmer != null)
+                                      Positioned.fill(
+                                        child: CustomPaint(
+                                          painter: _SignShimmerPainter(
+                                            progress: shimmer,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Subtle completed checkmark badge on the ROAD TEST sign
+                          if (widget.isGoalComplete)
+                            Positioned(
+                              right: 4,
+                              top: 9,
+                              child: Container(
+                                width: 14,
+                                height: 14,
+                                decoration: BoxDecoration(
+                                  color: AppTheme.interstateGreenBright,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppTheme.asphaltDeep,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.check,
+                                  size: 9,
+                                  color: AppTheme.asphaltDeep,
+                                ),
+                              ),
+                            ),
+
+                          // Vector vehicle tracking the S-curve tangent
+                          Positioned(
+                            left: vehicleCenter.dx - vehicleWidth / 2.0,
+                            top: vehicleCenter.dy - vehicleHeight / 2.0 - 2.0,
+                            child: Transform.rotate(
+                              angle: tiltAngle,
+                              child: VectorVehicleIcon(
+                                vehicleId: widget.vehicleId,
+                                paintColor: paintColor,
+                                width: vehicleWidth,
+                                height: vehicleHeight,
+                                showHeadlightGlow: true,
+                                headlightBoost: flashBoost,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   );
                 },
               ),
@@ -638,57 +690,161 @@ class _SignShimmerPainter extends CustomPainter {
   }
 }
 
-class _HighwayRoadPainter extends CustomPainter {
-  final double progressEndX;
+/// Builds the shared 180°-symmetric C1 cubic Bézier S-curve centerline so the
+/// road painter and moving vehicle stay in exact geometric lockstep.
+Path _buildCurvedTrackPath(Size size) {
+  const startX = 24.0;
+  final endX = (size.width - 52.0).clamp(startX + 1.0, size.width);
+  final midX = (startX + endX) / 2.0;
+  final spanX = endX - startX;
+  final centerY = size.height * 0.52;
+  const amp = 14.0;
 
-  _HighwayRoadPainter({required this.progressEndX});
+  return Path()
+    ..moveTo(startX, centerY + 6.0)
+    ..cubicTo(
+      startX + spanX * 0.16,
+      centerY - amp * 1.45,
+      midX - spanX * 0.14,
+      centerY - amp * 0.85,
+      midX,
+      centerY,
+    )
+    ..cubicTo(
+      midX + spanX * 0.14,
+      centerY + amp * 0.85,
+      endX - spanX * 0.16,
+      centerY + amp * 1.45,
+      endX,
+      centerY - 6.0,
+    );
+}
+
+class _HighwayRoadPainter extends CustomPainter {
+  final Path path;
+  final double trailDistance;
+
+  _HighwayRoadPainter({
+    required this.path,
+    required this.trailDistance,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Subtle green progress glow behind the vehicle
-    if (progressEndX > 0) {
-      final trailPaint = Paint()
+    // 1. Subtle warm amber ambient wash tying into the warning-sign motif
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
         ..shader = LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
           colors: [
-            AppTheme.interstateGreen.withValues(alpha: 0.08),
-            AppTheme.interstateGreen.withValues(alpha: 0.28),
+            AppTheme.halogenAmber.withValues(alpha: 0.08),
+            AppTheme.halogenAmber.withValues(alpha: 0.04),
+            AppTheme.interstateGreen.withValues(alpha: 0.05),
           ],
-        ).createShader(Rect.fromLTWH(0, 6, progressEndX, size.height - 12));
-      canvas.drawRect(
-          Rect.fromLTWH(0, 6, progressEndX, size.height - 12), trailPaint);
+        ).createShader(Offset.zero & size),
+    );
+
+    final metrics = path.computeMetrics().toList();
+    if (metrics.isEmpty) return;
+    final metric = metrics.first;
+    final clampedTrail = trailDistance.clamp(0.0, metric.length);
+    final Path? trailPath =
+        clampedTrail > 0.5 ? metric.extractPath(0.0, clampedTrail) : null;
+
+    const roadWidth = 26.0;
+    const borderWidth = roadWidth + 3.2;
+
+    // 2. MUTCD Amber outer road border
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = AppTheme.halogenAmber.withValues(alpha: 0.58)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = borderWidth
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // 3. Traveled shoulder highlight
+    if (trailPath != null) {
+      canvas.drawPath(
+        trailPath,
+        Paint()
+          ..color = AppTheme.interstateGreenBright.withValues(alpha: 0.65)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = borderWidth
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
     }
 
-    // Top and bottom shoulder stripes
-    final shoulderPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.16)
-      ..strokeWidth = 1.4;
-    canvas.drawLine(Offset(0, 7), Offset(size.width, 7), shoulderPaint);
-    canvas.drawLine(Offset(0, size.height - 7),
-        Offset(size.width, size.height - 7), shoulderPaint);
+    // 4. Asphalt S-curve road body
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = AppTheme.asphaltDeep
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = roadWidth
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
 
-    // Dashed yellow/amber center lane markings
-    final dashPaint = Paint()
-      ..color = AppTheme.halogenAmber.withValues(alpha: 0.45)
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round;
-
-    const dashWidth = 12.0;
-    const dashGap = 10.0;
-    double x = 8;
-    final centerY = size.height / 2;
-    while (x < size.width - 56) {
-      canvas.drawLine(
-        Offset(x, centerY),
-        Offset((x + dashWidth).clamp(0, size.width - 56), centerY),
-        dashPaint,
+    // 5. Interstate Green progress fill inside the road
+    if (trailPath != null) {
+      canvas.drawPath(
+        trailPath,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [
+              AppTheme.interstateGreen.withValues(alpha: 0.14),
+              AppTheme.interstateGreen.withValues(alpha: 0.42),
+            ],
+          ).createShader(Offset.zero & size)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = roadWidth - 2.4
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
       );
-      x += dashWidth + dashGap;
+    }
+
+    // 6. Crisp off-white flat-capped center dashes matching the logo
+    const dashLen = 10.0;
+    const dashGap = 9.0;
+    final aheadDashPaint = Paint()
+      ..color = AppTheme.textPrimary.withValues(alpha: 0.78)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.butt
+      ..strokeJoin = StrokeJoin.round;
+    final traveledDashPaint = Paint()
+      ..color = AppTheme.textPrimary.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.butt
+      ..strokeJoin = StrokeJoin.round;
+
+    double d = 8.0;
+    final limit = metric.length - 6.0;
+    while (d < limit) {
+      final end = math.min(d + dashLen, limit);
+      if (end > d) {
+        canvas.drawPath(
+          metric.extractPath(d, end),
+          d < clampedTrail ? traveledDashPaint : aheadDashPaint,
+        );
+      }
+      d += dashLen + dashGap;
     }
   }
 
   @override
   bool shouldRepaint(covariant _HighwayRoadPainter oldDelegate) {
-    return oldDelegate.progressEndX != progressEndX;
+    return oldDelegate.trailDistance != trailDistance ||
+        oldDelegate.path != path;
   }
 }
 
@@ -700,7 +856,9 @@ Future<void> showVehicleGarageSheet({
   required String currentColorHex,
   required Future<void> Function(String vehicleId, String colorHex) onSave,
 }) async {
-  String selectedVehicle = currentVehicleId;
+  String selectedVehicle = vehicleOptions.any((o) => o.id == currentVehicleId)
+      ? currentVehicleId
+      : 'sedan';
   String selectedColor = currentColorHex;
 
   await showModalBottomSheet(
