@@ -216,8 +216,8 @@ class DriveLogListScreen extends StatelessWidget {
   Widget _buildSummaryStrip(
       BuildContext context, DriveHoursProvider provider, int count) {
     final l10n = context.l10n;
-    final dayHrs = (provider.totalDayMinutes / 60).toStringAsFixed(1);
-    final nightHrs = (provider.totalNightMinutes / 60).toStringAsFixed(1);
+    final dayHrs = TimeUtils.formatDecimalHours(provider.totalDayMinutes);
+    final nightHrs = TimeUtils.formatDecimalHours(provider.totalNightMinutes);
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
@@ -377,9 +377,19 @@ class DriveLogListScreen extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   if (log.dayMinutes > 0)
-                    _pill(l10n.homeDayMinutes(log.dayMinutes), AppTheme.interstateGreenBright),
+                    _pill(
+                      l10n.homeDayHours(
+                        TimeUtils.formatDecimalHours(log.dayMinutes),
+                      ),
+                      AppTheme.interstateGreenBright,
+                    ),
                   if (log.nightMinutes > 0)
-                    _pill(l10n.homeNightMinutes(log.nightMinutes), AppTheme.halogenAmber),
+                    _pill(
+                      l10n.homeNightHours(
+                        TimeUtils.formatDecimalHours(log.nightMinutes),
+                      ),
+                      AppTheme.halogenAmber,
+                    ),
                   if (roadStr.isNotEmpty) _pill(roadStr, AppTheme.textSecondary),
                   if (weatherStr.isNotEmpty)
                     _pill(weatherStr, AppTheme.plateBlue),

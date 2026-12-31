@@ -81,11 +81,116 @@ class TimeUtils {
     );
   }
 
+  /// Rounds [minutes] up to the nearest quarter-hour (15-minute) increment.
+  ///
+  /// When [minimumQuarter] is true, values `<= 0` round up to `15` minutes.
+  static int roundUpToQuarterHourMinutes(
+    int minutes, {
+    bool minimumQuarter = false,
+  }) {
+    if (minutes <= 0) {
+      return minimumQuarter ? 15 : 0;
+    }
+    return ((minutes + 14) ~/ 15) * 15;
+  }
+
+  /// Rounds [actualMinutes] up to the nearest 1/4 hour first, then allocates
+  /// 15-minute blocks proportionally to Day and Night based on `[startTime, endTime]`.
+  static DayNightSplit splitDayNightQuarterHours({
+    required DateTime startTime,
+    required DateTime endTime,
+    required TimeOfDay nightStart,
+    required TimeOfDay nightEnd,
+    required int actualMinutes,
+    bool minimumQuarter = true,
+  }) {
+    final roundedTotal = roundUpToQuarterHourMinutes(
+      actualMinutes,
+      minimumQuarter: minimumQuarter,
+    );
+    if (roundedTotal <= 0) {
+      return const DayNightSplit(dayMinutes: 0, nightMinutes: 0);
+    }
+
+    final totalQuarters = roundedTotal ~/ 15;
+    final raw = splitDayNightMinutes(
+      startTime: startTime,
+      endTime: endTime,
+      nightStart: nightStart,
+      nightEnd: nightEnd,
+    );
+    final double nightRatio = raw.totalMinutes > 0
+        ? raw.nightMinutes / raw.totalMinutes
+        : (isNightTime(startTime, nightStart, nightEnd) ? 1.0 : 0.0);
+    final nightQuarters =
+        (nightRatio * totalQuarters).round().clamp(0, totalQuarters);
+    final dayQuarters = totalQuarters - nightQuarters;
+    return DayNightSplit(
+      dayMinutes: dayQuarters * 15,
+      nightMinutes: nightQuarters * 15,
+    );
+  }
+
+  /// Rounds a legacy non-15-minute Day/Night split up to quarter-hour blocks.
+  /// Returns existing values unchanged when both are already multiples of 15.
+  static DayNightSplit roundLegacySplitToQuarterHours({
+    required int dayMinutes,
+    required int nightMinutes,
+  }) {
+    final d = dayMinutes < 0 ? 0 : dayMinutes;
+    final n = nightMinutes < 0 ? 0 : nightMinutes;
+    if (d == 0 && n == 0) {
+      return const DayNightSplit(dayMinutes: 0, nightMinutes: 0);
+    }
+    if (d % 15 == 0 && n % 15 == 0) {
+      return DayNightSplit(dayMinutes: d, nightMinutes: n);
+    }
+    final total = d + n;
+    final roundedTotal = roundUpToQuarterHourMinutes(total);
+    final totalQuarters = roundedTotal ~/ 15;
+    final nightQuarters =
+        ((n / total) * totalQuarters).round().clamp(0, totalQuarters);
+    return DayNightSplit(
+      dayMinutes: (totalQuarters - nightQuarters) * 15,
+      nightMinutes: nightQuarters * 15,
+    );
+  }
+
+  /// Formats an hours value with up to 2 decimal places, trimming trailing zeros
+  /// and normalizing negative zero to `"0"`.
+  static String formatHoursNumber(double hours) {
+    final normalized = hours.abs() < 0.005 ? 0.0 : hours;
+    final fixed = normalized.toStringAsFixed(2);
+    final trimmed = fixed
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
+    return trimmed.isEmpty ? '0' : trimmed;
+  }
+
+  static String formatDecimalHours(int totalMinutes) {
+    return formatHoursNumber(totalMinutes / 60.0);
+  }
+
   static String formatDuration(int totalMinutes) {
-    if (totalMinutes < 60) return '${totalMinutes}m';
-    final hours = totalMinutes ~/ 60;
-    final mins = totalMinutes % 60;
-    if (mins == 0) return '${hours}h';
-    return '${hours}h ${mins}m';
+    return '${formatDecimalHours(totalMinutes)}h';
+  }
+
+  /// Formats a duration as clean ASCII quarter-hour fractions for PDF export
+  /// (e.g., `0`, `1/4`, `1/2`, `3/4`, `1`, `1 1/4`).
+  static String formatQuarterHourFraction(int totalMinutes) {
+    if (totalMinutes <= 0) return '0';
+    final rounded = roundUpToQuarterHourMinutes(totalMinutes);
+    final quarters = rounded ~/ 15;
+    final whole = quarters ~/ 4;
+    final rem = quarters % 4;
+    final frac = switch (rem) {
+      1 => '1/4',
+      2 => '1/2',
+      3 => '3/4',
+      _ => '',
+    };
+    if (rem == 0) return '$whole';
+    if (whole == 0) return frac;
+    return '$whole $frac';
   }
 }

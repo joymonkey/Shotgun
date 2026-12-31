@@ -176,6 +176,14 @@
   "@homeNightMinutes": {
     "placeholders": { "minutes": { "type": "int" } }
   },
+  "homeDayHours": "Day {hours}h",
+  "@homeDayHours": {
+    "placeholders": { "hours": { "type": "String" } }
+  },
+  "homeNightHours": "Night {hours}h",
+  "@homeNightHours": {
+    "placeholders": { "hours": { "type": "String" } }
+  },
 
   "plateStateLearner": "{stateName} Learner",
   "@plateStateLearner": {
@@ -286,6 +294,17 @@
   "summaryTimeSplitHelper": "Auto-split from your drive's start & stop times using your Settings Night Window (zero GPS).",
   "summaryDayMinutes": "Day Minutes",
   "summaryNightMinutes": "Night Minutes",
+  "summaryActualDriveMinutes": "Actual drive: {minutes} min",
+  "@summaryActualDriveMinutes": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "summaryActualDriveUnderOneMin": "Actual drive: < 1 min",
+  "summaryLoggedHours": "Logged: {hours} hrs",
+  "@summaryLoggedHours": {
+    "placeholders": { "hours": { "type": "String" } }
+  },
+  "summaryDayHours": "Day Hours",
+  "summaryNightHours": "Night Hours",
   "summaryLocationLabel": "Location",
   "summaryLocationHint": "e.g., Highway, Parking Lot",
   "summaryRoadEnvironments": "Road Environments Practiced",
@@ -318,6 +337,18 @@
   "manualDateLabel": "Date",
   "manualStartTimeLabel": "Start Time",
   "manualDurationLabel": "Duration (Minutes)",
+  "manualDurationHoursLabel": "Duration (Hours)",
+  "manualLegacyRoundedNote": "Originally logged as {minutes} min — rounded up to {hours}h",
+  "@manualLegacyRoundedNote": {
+    "placeholders": {
+      "minutes": { "type": "int" },
+      "hours": { "type": "String" }
+    }
+  },
+  "quarterHourTotalLabel": "Total: {hours} hrs",
+  "@quarterHourTotalLabel": {
+    "placeholders": { "hours": { "type": "String" } }
+  },
   "manualSkillsPracticed": "Skills Practiced",
   "manualAddTagSkills": "Add / Tag Skills",
   "manualTagPracticedSkills": "Tag Practiced Skills",

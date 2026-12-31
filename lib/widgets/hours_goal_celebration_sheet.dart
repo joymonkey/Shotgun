@@ -8,6 +8,7 @@ import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/pdf_export_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/time_utils.dart';
 
 /// Returns true when the learner has met both the state's total supervised
 /// driving hours requirement and (if mandated) its night-driving hours quota.
@@ -309,7 +310,7 @@ class _HoursGoalCelebrationContentState
                       iconColor: AppTheme.interstateGreenBright,
                       label: l10n.goalReachedTotalLabel,
                       value:
-                          '${widget.totalHours.toStringAsFixed(1)} / ${rules.totalHoursRequired}h',
+                          '${TimeUtils.formatHoursNumber(widget.totalHours)} / ${rules.totalHoursRequired}h',
                     ),
                   ),
                   Container(
@@ -324,7 +325,7 @@ class _HoursGoalCelebrationContentState
                             iconColor: AppTheme.halogenAmber,
                             label: l10n.goalReachedNightLabel,
                             value:
-                                '${widget.nightHours.toStringAsFixed(1)} / ${rules.nightHoursRequired}h',
+                                '${TimeUtils.formatHoursNumber(widget.nightHours)} / ${rules.nightHoursRequired}h',
                           )
                         : _StatCell(
                             icon: Icons.directions_car_outlined,

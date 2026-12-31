@@ -9,6 +9,7 @@ import '../config/weather_options.dart';
 import '../config/road_type_options.dart';
 import '../l10n/l10n_ext.dart';
 import '../providers/drive_hours_provider.dart';
+import '../utils/time_utils.dart';
 import 'manual_add_log_screen.dart';
 
 class DriveLogDetailScreen extends StatefulWidget {
@@ -148,21 +149,21 @@ class _DriveLogDetailScreenState extends State<DriveLogDetailScreen> {
                           _buildTimeStat(
                             context,
                             label: l10n.detailTotalTime,
-                            value: '$totalMinutes m',
+                            value: TimeUtils.formatDuration(totalMinutes),
                             icon: Icons.timer_outlined,
                             color: Theme.of(context).colorScheme.primary,
                           ),
                           _buildTimeStat(
                             context,
                             label: l10n.detailDayTime,
-                            value: '${log.dayMinutes} m',
+                            value: TimeUtils.formatDuration(log.dayMinutes),
                             icon: Icons.wb_sunny_outlined,
                             color: Colors.amberAccent,
                           ),
                           _buildTimeStat(
                             context,
                             label: l10n.detailNightTime,
-                            value: '${log.nightMinutes} m',
+                            value: TimeUtils.formatDuration(log.nightMinutes),
                             icon: Icons.nightlight_outlined,
                             color: Colors.lightBlueAccent,
                           ),

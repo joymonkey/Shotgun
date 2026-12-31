@@ -442,7 +442,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      totalHoursCurrent.toStringAsFixed(1),
+                      TimeUtils.formatDecimalHours(provider.totalMinutes),
                       style: AppTheme.tabularStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
@@ -509,8 +509,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     iconColor: AppTheme.halogenAmber,
                     label: context.l10n.homeNightLabel,
                     valueText: nightHoursReq > 0
-                        ? '${nightHoursCurrent.toStringAsFixed(1)}/${nightHoursReq}h'
-                        : '${nightHoursCurrent.toStringAsFixed(1)}h',
+                        ? '${TimeUtils.formatDecimalHours(provider.totalNightMinutes)}/${nightHoursReq}h'
+                        : '${TimeUtils.formatDecimalHours(provider.totalNightMinutes)}h',
                     progress: nightProgress,
                     barColor: AppTheme.halogenAmber,
                   ),
@@ -599,10 +599,10 @@ class _HomeScreenState extends State<HomeScreen> {
         totalHoursCurrent >= totalHoursReq &&
         nightHoursReq > 0 &&
         nightHoursCurrent < nightHoursReq) {
-      final remainingNight = (nightHoursReq - nightHoursCurrent).clamp(0.1, 999.0);
+      final remainingNight = (nightHoursReq - nightHoursCurrent).clamp(0.01, 999.0);
       items.add((
         Icons.nightlight_round,
-        l10n.homeTotalMetNightRemaining(remainingNight.toStringAsFixed(1)),
+        l10n.homeTotalMetNightRemaining(TimeUtils.formatHoursNumber(remainingNight)),
         AppTheme.halogenAmber,
         null,
       ));
@@ -978,12 +978,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         if (log.dayMinutes > 0)
                           _miniTag(
-                            l10n.homeDayMinutes(log.dayMinutes),
+                            l10n.homeDayHours(
+                              TimeUtils.formatDecimalHours(log.dayMinutes),
+                            ),
                             AppTheme.interstateGreenBright,
                           ),
                         if (log.nightMinutes > 0)
                           _miniTag(
-                            l10n.homeNightMinutes(log.nightMinutes),
+                            l10n.homeNightHours(
+                              TimeUtils.formatDecimalHours(log.nightMinutes),
+                            ),
                             AppTheme.halogenAmber,
                           ),
                         if (roadLabel.isNotEmpty)

@@ -4,6 +4,7 @@ import 'package:shotgun/models/drive_log.dart';
 import 'package:shotgun/models/learner_profile.dart';
 import 'package:shotgun/models/supervisor_profile.dart';
 import 'package:shotgun/services/pdf_export_service.dart';
+import 'package:shotgun/utils/time_utils.dart';
 
 void main() {
   group('StateRules .gov Compliance & Coaching Goals', () {
@@ -97,6 +98,90 @@ void main() {
         PdfExportService.sanitizePdfText('MA — Parking Lot • Mom’s Car\u202FPM'),
         equals("MA - Parking Lot | Mom's Car PM"),
       );
+    });
+
+    test('computePdfDisplayRows rounds legacy non-15m logs up and sums displayed rows', () async {
+      final learner = LearnerProfile(
+        learnerId: 'learner-pdf-legacy',
+        name: 'Alex',
+        learnerCode: 'SHTG-2002',
+        createdBy: 'sup-1',
+        totalDayMinutes: 23 + 45, // raw DB totals differ from rounded PDF totals
+        totalNightMinutes: 5 + 30,
+        latestDriveNumber: 3,
+        createdTimestamp: DateTime(2026, 6, 1),
+      );
+
+      final logs = [
+        DriveLog(
+          logId: 'legacy-1',
+          learnerId: learner.learnerId,
+          driveNumber: 1,
+          supervisorUid: 'sup-1',
+          supervisorName: 'Mom',
+          startTime: DateTime(2026, 7, 1, 14, 0),
+          endTime: DateTime(2026, 7, 1, 14, 23),
+          dayMinutes: 23,
+          nightMinutes: 0,
+        ),
+        DriveLog(
+          logId: 'legacy-2',
+          learnerId: learner.learnerId,
+          driveNumber: 2,
+          supervisorUid: 'sup-1',
+          supervisorName: 'Mom',
+          startTime: DateTime(2026, 7, 2, 19, 40),
+          endTime: DateTime(2026, 7, 2, 20, 5),
+          dayMinutes: 20,
+          nightMinutes: 5,
+        ),
+        DriveLog(
+          logId: 'quarter-1',
+          learnerId: learner.learnerId,
+          driveNumber: 3,
+          supervisorUid: 'sup-1',
+          supervisorName: 'Mom',
+          startTime: DateTime(2026, 7, 3, 18, 0),
+          endTime: DateTime(2026, 7, 3, 19, 15),
+          dayMinutes: 45,
+          nightMinutes: 30,
+        ),
+      ];
+
+      final summary = PdfExportService.computePdfDisplayRows(logs);
+      expect(summary.rows.length, equals(3));
+
+      // Row 1: 23m day -> 30m (1/2)
+      expect(summary.rows[0].dayMinutes, equals(30));
+      expect(summary.rows[0].nightMinutes, equals(0));
+      expect(TimeUtils.formatQuarterHourFraction(summary.rows[0].dayMinutes), equals('1/2'));
+
+      // Row 2: 20m day + 5m night = 25m -> 30m day / 0m night (1/2)
+      expect(summary.rows[1].dayMinutes, equals(30));
+      expect(summary.rows[1].nightMinutes, equals(0));
+      expect(TimeUtils.formatQuarterHourFraction(summary.rows[1].dayMinutes), equals('1/2'));
+
+      // Row 3: 45m day (3/4) + 30m night (1/2) unchanged
+      expect(summary.rows[2].dayMinutes, equals(45));
+      expect(summary.rows[2].nightMinutes, equals(30));
+      expect(TimeUtils.formatQuarterHourFraction(summary.rows[2].dayMinutes), equals('3/4'));
+      expect(TimeUtils.formatQuarterHourFraction(summary.rows[2].nightMinutes), equals('1/2'));
+
+      // Totals match sum of displayed rounded rows (105m day = 1 3/4, 30m night = 1/2, 135m total = 2 1/4)
+      expect(summary.totalDayMinutes, equals(105));
+      expect(summary.totalNightMinutes, equals(30));
+      expect(summary.totalMinutes, equals(135));
+      expect(TimeUtils.formatQuarterHourFraction(summary.totalDayMinutes), equals('1 3/4'));
+      expect(TimeUtils.formatQuarterHourFraction(summary.totalNightMinutes), equals('1/2'));
+      expect(TimeUtils.formatQuarterHourFraction(summary.totalMinutes), equals('2 1/4'));
+
+      final pdfBytes = await PdfExportService.buildPdfBytes(
+        learner: learner,
+        logs: logs,
+        stateRules: supportedStates['MA'],
+      );
+      expect(pdfBytes, isNotEmpty);
+      expect(String.fromCharCodes(pdfBytes.sublist(0, 5)), equals('%PDF-'));
     });
   });
 }

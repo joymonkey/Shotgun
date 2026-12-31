@@ -146,10 +146,6 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
       }
 
       if (shouldStop == true && mounted) {
-        final wasPaused = trackingProvider.isPaused;
-        if (!wasPaused) {
-          await trackingProvider.pauseTracking();
-        }
         final result = trackingProvider.snapshotCurrentDrive();
         if (result != null && mounted) {
           final evaluations = Map<String, int>.from(
@@ -160,13 +156,11 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                 startTime: result.startTime,
                 endTime: result.endTime,
                 durationMinutes: result.durationMinutes,
+                elapsedSeconds: result.elapsedSeconds,
                 initialEvaluations: evaluations,
               ),
             ),
           );
-          if (mounted && trackingProvider.isTracking && !wasPaused) {
-            await trackingProvider.resumeTracking();
-          }
         }
         return false;
       }

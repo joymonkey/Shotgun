@@ -12,6 +12,35 @@ import '../config/weather_options.dart';
 import '../models/drive_log.dart';
 import '../models/learner_profile.dart';
 import '../models/supervisor_profile.dart';
+import '../utils/time_utils.dart';
+
+class PdfDisplayRow {
+  final DriveLog log;
+  final int dayMinutes;
+  final int nightMinutes;
+
+  const PdfDisplayRow({
+    required this.log,
+    required this.dayMinutes,
+    required this.nightMinutes,
+  });
+
+  int get totalMinutes => dayMinutes + nightMinutes;
+}
+
+class PdfDisplaySummary {
+  final List<PdfDisplayRow> rows;
+  final int totalDayMinutes;
+  final int totalNightMinutes;
+
+  const PdfDisplaySummary({
+    required this.rows,
+    required this.totalDayMinutes,
+    required this.totalNightMinutes,
+  });
+
+  int get totalMinutes => totalDayMinutes + totalNightMinutes;
+}
 
 class PdfExportService {
   /// Normalizes common Unicode punctuation (em/en-dashes, smart quotes, bullets,
@@ -36,6 +65,36 @@ class PdfExportService {
     return match.isNotEmpty ? match.first.label : weatherId;
   }
 
+  /// Rounds any legacy non-15-minute row up to quarter-hour blocks and sums
+  /// the displayed rows so the PDF summary table matches the log table exactly.
+  static PdfDisplaySummary computePdfDisplayRows(List<DriveLog> sortedLogs) {
+    final rows = <PdfDisplayRow>[];
+    int sumDay = 0;
+    int sumNight = 0;
+
+    for (final log in sortedLogs) {
+      final split = TimeUtils.roundLegacySplitToQuarterHours(
+        dayMinutes: log.dayMinutes,
+        nightMinutes: log.nightMinutes,
+      );
+      rows.add(
+        PdfDisplayRow(
+          log: log,
+          dayMinutes: split.dayMinutes,
+          nightMinutes: split.nightMinutes,
+        ),
+      );
+      sumDay += split.dayMinutes;
+      sumNight += split.nightMinutes;
+    }
+
+    return PdfDisplaySummary(
+      rows: rows,
+      totalDayMinutes: sumDay,
+      totalNightMinutes: sumNight,
+    );
+  }
+
   /// Generates the US-Letter (`8.5" x 11"`) printable driving log PDF bytes.
   /// Pure byte builder so it can also be unit-tested headlessly.
   static Future<Uint8List> buildPdfBytes({
@@ -47,6 +106,7 @@ class PdfExportService {
     final pdf = pw.Document();
     final sortedLogs = List<DriveLog>.from(logs)
       ..sort((a, b) => a.startTime.compareTo(b.startTime));
+    final displaySummary = computePdfDisplayRows(sortedLogs);
 
     final supervisorInitialsById = <String, String>{
       for (final s in supervisors)
@@ -95,10 +155,10 @@ class PdfExportService {
           return [
             _buildHeader(learner, stateRules),
             pw.SizedBox(height: 12),
-            _buildSummaryTable(learner, sortedLogs.length, stateRules),
+            _buildSummaryTable(displaySummary, stateRules),
             pw.SizedBox(height: 14),
             _buildLogsTable(
-              sortedLogs,
+              displaySummary.rows,
               supervisorInitialsById,
               supervisorInitialsByName,
             ),
@@ -616,15 +676,16 @@ class PdfExportService {
   }
 
   static pw.Widget _buildSummaryTable(
-    LearnerProfile learner,
-    int sessionCount,
+    PdfDisplaySummary summary,
     StateRules? rules,
   ) {
-    final totalDayHours = (learner.totalDayMinutes / 60).toStringAsFixed(1);
-    final totalNightHours = (learner.totalNightMinutes / 60).toStringAsFixed(1);
+    final sessionCount = summary.rows.length;
+    final totalDayHours =
+        TimeUtils.formatQuarterHourFraction(summary.totalDayMinutes);
+    final totalNightHours =
+        TimeUtils.formatQuarterHourFraction(summary.totalNightMinutes);
     final totalHours =
-        ((learner.totalDayMinutes + learner.totalNightMinutes) / 60)
-            .toStringAsFixed(1);
+        TimeUtils.formatQuarterHourFraction(summary.totalMinutes);
 
     final totalTargetSuffix =
         (rules != null && rules.totalHoursRequired > 0)
@@ -659,7 +720,7 @@ class PdfExportService {
   }
 
   static pw.Widget _buildLogsTable(
-    List<DriveLog> logs,
+    List<PdfDisplayRow> rows,
     Map<String, String> initialsById,
     Map<String, String> initialsByName,
   ) {
@@ -667,14 +728,15 @@ class PdfExportService {
       '#',
       'Date',
       'Start',
-      'Day',
-      'Night',
+      'Day (hrs)',
+      'Night (hrs)',
       'Road Types, Route & Conditions',
       'Supervising Driver',
       'Initials',
     ];
 
-    final data = logs.map((log) {
+    final data = rows.map((row) {
+      final log = row.log;
       final dateStr = DateFormat('MM/dd/yyyy').format(log.startTime);
       final timeStr = sanitizePdfText(DateFormat.jm().format(log.startTime));
 
@@ -701,8 +763,12 @@ class PdfExportService {
         log.driveNumber.toString(),
         dateStr,
         timeStr,
-        log.dayMinutes > 0 ? '${log.dayMinutes}m' : '-',
-        log.nightMinutes > 0 ? '${log.nightMinutes}m' : '-',
+        row.dayMinutes > 0
+            ? TimeUtils.formatQuarterHourFraction(row.dayMinutes)
+            : '-',
+        row.nightMinutes > 0
+            ? TimeUtils.formatQuarterHourFraction(row.nightMinutes)
+            : '-',
         conditionParts.isEmpty
             ? '-'
             : sanitizePdfText(conditionParts.join(' | ')),
@@ -739,8 +805,8 @@ class PdfExportService {
         0: const pw.FixedColumnWidth(22),
         1: const pw.FixedColumnWidth(58),
         2: const pw.FixedColumnWidth(50),
-        3: const pw.FixedColumnWidth(34),
-        4: const pw.FixedColumnWidth(36),
+        3: const pw.FixedColumnWidth(44),
+        4: const pw.FixedColumnWidth(44),
         5: const pw.FlexColumnWidth(3.2),
         6: const pw.FlexColumnWidth(1.6),
         7: const pw.FixedColumnWidth(44),

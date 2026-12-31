@@ -720,6 +720,18 @@ abstract class AppLocalizations {
   /// **'Night {minutes}m'**
   String homeNightMinutes(int minutes);
 
+  /// No description provided for @homeDayHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {hours}h'**
+  String homeDayHours(String hours);
+
+  /// No description provided for @homeNightHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Night {hours}h'**
+  String homeNightHours(String hours);
+
   /// No description provided for @plateStateLearner.
   ///
   /// In en, this message translates to:
@@ -1068,6 +1080,36 @@ abstract class AppLocalizations {
   /// **'Night Minutes'**
   String get summaryNightMinutes;
 
+  /// No description provided for @summaryActualDriveMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual drive: {minutes} min'**
+  String summaryActualDriveMinutes(int minutes);
+
+  /// No description provided for @summaryActualDriveUnderOneMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual drive: < 1 min'**
+  String get summaryActualDriveUnderOneMin;
+
+  /// No description provided for @summaryLoggedHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged: {hours} hrs'**
+  String summaryLoggedHours(String hours);
+
+  /// No description provided for @summaryDayHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Day Hours'**
+  String get summaryDayHours;
+
+  /// No description provided for @summaryNightHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Night Hours'**
+  String get summaryNightHours;
+
   /// No description provided for @summaryLocationLabel.
   ///
   /// In en, this message translates to:
@@ -1235,6 +1277,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Duration (Minutes)'**
   String get manualDurationLabel;
+
+  /// No description provided for @manualDurationHoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (Hours)'**
+  String get manualDurationHoursLabel;
+
+  /// No description provided for @manualLegacyRoundedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Originally logged as {minutes} min — rounded up to {hours}h'**
+  String manualLegacyRoundedNote(int minutes, String hours);
+
+  /// No description provided for @quarterHourTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {hours} hrs'**
+  String quarterHourTotalLabel(String hours);
 
   /// No description provided for @manualSkillsPracticed.
   ///

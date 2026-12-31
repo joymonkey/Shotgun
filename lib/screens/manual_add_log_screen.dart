@@ -10,7 +10,9 @@ import '../providers/curriculum_provider.dart';
 import '../providers/settings_provider.dart';
 import '../config/weather_options.dart';
 import '../config/road_type_options.dart';
+import '../utils/time_utils.dart';
 import '../widgets/hours_goal_celebration_sheet.dart';
+import '../widgets/quarter_hour_duration_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 
@@ -37,6 +39,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
   TimeOfDay _startTime = TimeOfDay.now();
   int _dayMinutes = 0;
   int _nightMinutes = 0;
+  int? _legacyOriginalMinutes;
   String _selectedWeatherId = 'clear';
   final Set<String> _selectedRoadTypes = {};
   String? _selectedSupervisorId;
@@ -55,8 +58,18 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
       _selectedDate = log.startTime;
       _startTime =
           TimeOfDay(hour: log.startTime.hour, minute: log.startTime.minute);
-      _dayMinutes = log.dayMinutes;
-      _nightMinutes = log.nightMinutes;
+      if (log.dayMinutes % 15 != 0 || log.nightMinutes % 15 != 0) {
+        final rounded = TimeUtils.roundLegacySplitToQuarterHours(
+          dayMinutes: log.dayMinutes,
+          nightMinutes: log.nightMinutes,
+        );
+        _dayMinutes = rounded.dayMinutes;
+        _nightMinutes = rounded.nightMinutes;
+        _legacyOriginalMinutes = log.dayMinutes + log.nightMinutes;
+      } else {
+        _dayMinutes = log.dayMinutes;
+        _nightMinutes = log.nightMinutes;
+      }
       _locationController.text = log.location;
       _notesController.text = log.notes;
       _selectedRoadTypes.addAll(log.roadTypes);
@@ -432,39 +445,16 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                Text(l10n.manualDurationLabel,
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        initialValue:
-                            _dayMinutes == 0 ? '' : _dayMinutes.toString(),
-                        decoration: InputDecoration(
-                            labelText: l10n.summaryDayMinutes,
-                            border: const OutlineInputBorder()),
-                        keyboardType: TextInputType.number,
-                        onChanged: (val) {
-                          _dayMinutes = int.tryParse(val) ?? 0;
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: TextFormField(
-                        initialValue:
-                            _nightMinutes == 0 ? '' : _nightMinutes.toString(),
-                        decoration: InputDecoration(
-                            labelText: l10n.summaryNightMinutes,
-                            border: const OutlineInputBorder()),
-                        keyboardType: TextInputType.number,
-                        onChanged: (val) {
-                          _nightMinutes = int.tryParse(val) ?? 0;
-                        },
-                      ),
-                    ),
-                  ],
+                QuarterHourDurationPicker(
+                  dayMinutes: _dayMinutes,
+                  nightMinutes: _nightMinutes,
+                  legacyOriginalMinutes: _legacyOriginalMinutes,
+                  onChanged: (dayMins, nightMins) {
+                    setState(() {
+                      _dayMinutes = dayMins;
+                      _nightMinutes = nightMins;
+                    });
+                  },
                 ),
                 const SizedBox(height: 24),
                 Autocomplete<String>(

@@ -15,11 +15,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config/weather_options.dart';
 import '../config/road_type_options.dart';
 import '../widgets/hours_goal_celebration_sheet.dart';
+import '../widgets/quarter_hour_duration_picker.dart';
 
 class DriveSummaryScreen extends StatefulWidget {
   final DateTime startTime;
   final DateTime endTime;
   final int durationMinutes;
+  final int? elapsedSeconds;
   final Map<String, int>? initialEvaluations;
 
   const DriveSummaryScreen({
@@ -27,6 +29,7 @@ class DriveSummaryScreen extends StatefulWidget {
     required this.startTime,
     required this.endTime,
     required this.durationMinutes,
+    this.elapsedSeconds,
     this.initialEvaluations,
   });
 
@@ -68,12 +71,13 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
 
   void _calculateInitialSplit() {
     final settings = context.read<SettingsProvider>();
-    final split = TimeUtils.splitDayNightMinutes(
+    final split = TimeUtils.splitDayNightQuarterHours(
       startTime: widget.startTime,
       endTime: widget.endTime,
       nightStart: settings.nightTimeStart,
       nightEnd: settings.nightTimeEnd,
-      activeTotalMinutes: widget.durationMinutes,
+      actualMinutes: widget.durationMinutes,
+      minimumQuarter: (widget.elapsedSeconds ?? widget.durationMinutes * 60) > 0,
     );
     _dayMinutes = split.dayMinutes;
     _nightMinutes = split.nightMinutes;
@@ -216,6 +220,13 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
 
   Future<void> _saveLog() async {
     if (!_formKey.currentState!.validate()) return;
+
+    if (_dayMinutes == 0 && _nightMinutes == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.manualEnterDurationError)),
+      );
+      return;
+    }
 
     final driveHoursProvider = context.read<DriveHoursProvider>();
     final curriculumProvider = context.read<CurriculumProvider>();
@@ -401,66 +412,17 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l10n.summaryTotalTimeMinutes(widget.durationMinutes),
-                  style:
-                      const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-
-                // Time Split
-                Text(l10n.summaryTimeSplit,
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.summaryTimeSplitHelper,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey.shade400,
-                    height: 1.3,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        initialValue: _dayMinutes.toString(),
-                        decoration: InputDecoration(
-                            labelText: l10n.summaryDayMinutes,
-                            border: const OutlineInputBorder()),
-                        keyboardType: TextInputType.number,
-                        onChanged: (val) {
-                          int dm = int.tryParse(val) ?? 0;
-                          setState(() {
-                            _dayMinutes = dm;
-                            _nightMinutes = widget.durationMinutes - dm;
-                            if (_nightMinutes < 0) _nightMinutes = 0;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: TextFormField(
-                        key: ValueKey(_nightMinutes),
-                        initialValue: _nightMinutes.toString(),
-                        decoration: InputDecoration(
-                            labelText: l10n.summaryNightMinutes,
-                            border: const OutlineInputBorder()),
-                        keyboardType: TextInputType.number,
-                        onChanged: (val) {
-                          int nm = int.tryParse(val) ?? 0;
-                          setState(() {
-                            _nightMinutes = nm;
-                            _dayMinutes = widget.durationMinutes - nm;
-                            if (_dayMinutes < 0) _dayMinutes = 0;
-                          });
-                        },
-                      ),
-                    ),
-                  ],
+                QuarterHourDurationPicker(
+                  dayMinutes: _dayMinutes,
+                  nightMinutes: _nightMinutes,
+                  actualMinutes: widget.durationMinutes,
+                  actualElapsedSeconds: widget.elapsedSeconds,
+                  onChanged: (dayMins, nightMins) {
+                    setState(() {
+                      _dayMinutes = dayMins;
+                      _nightMinutes = nightMins;
+                    });
+                  },
                 ),
                 const SizedBox(height: 24),
 

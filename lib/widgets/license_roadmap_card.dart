@@ -5,6 +5,7 @@ import '../config/license_path.dart';
 import '../config/state_rules.dart';
 import '../l10n/l10n_ext.dart';
 import '../theme/app_theme.dart';
+import '../utils/time_utils.dart';
 
 /// Vertical stepper showing the state's permit-to-license path and where the
 /// learner currently is.
@@ -56,8 +57,12 @@ class LicenseRoadmapCard extends StatelessWidget {
     if (rules.nightHoursRequired > 0 &&
         nightHoursLogged < rules.nightHoursRequired) {
       final remainingNight =
-          (rules.nightHoursRequired - nightHoursLogged).clamp(0.1, 999.0);
-      parts.add(l10n.roadmapNightRemainingLower(remainingNight.toStringAsFixed(1)));
+          (rules.nightHoursRequired - nightHoursLogged).clamp(0.01, 999.0);
+      parts.add(
+        l10n.roadmapNightRemainingLower(
+          TimeUtils.formatHoursNumber(remainingNight),
+        ),
+      );
     }
     final date = _eligibleDate;
     if (date != null) {

@@ -105,5 +105,28 @@ void main() {
       provider.dispose();
       restored.dispose();
     });
+
+    test('snapshotCurrentDrive leaves unpaused drive running and advances elapsed time', () async {
+      final backdatedStart = DateTime.now().subtract(const Duration(minutes: 5));
+      final provider = ActiveDriveProvider();
+      await provider.startTracking(
+        learnerId: 'learner-1',
+        customStartTime: backdatedStart,
+      );
+
+      final snap1 = provider.snapshotCurrentDrive();
+      expect(snap1, isNotNull);
+      expect(provider.isTracking, isTrue);
+      expect(provider.isPaused, isFalse);
+
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      expect(provider.elapsedSeconds, greaterThan(snap1!.elapsedSeconds));
+      expect(provider.isTracking, isTrue);
+      expect(provider.isPaused, isFalse);
+
+      await provider.stopTracking();
+      expect(provider.isTracking, isFalse);
+      provider.dispose();
+    });
   });
 }

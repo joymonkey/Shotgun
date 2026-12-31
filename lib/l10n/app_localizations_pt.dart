@@ -364,6 +364,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String homeDayHours(String hours) {
+    return 'Dia ${hours}h';
+  }
+
+  @override
+  String homeNightHours(String hours) {
+    return 'Noite ${hours}h';
+  }
+
+  @override
   String plateStateLearner(String stateName) {
     return 'Aprendiz de $stateName';
   }
@@ -569,6 +579,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get summaryNightMinutes => 'Minutos de Noite';
 
   @override
+  String summaryActualDriveMinutes(int minutes) {
+    return 'Direção real: $minutes min';
+  }
+
+  @override
+  String get summaryActualDriveUnderOneMin => 'Direção real: < 1 min';
+
+  @override
+  String summaryLoggedHours(String hours) {
+    return 'Registrado: $hours h';
+  }
+
+  @override
+  String get summaryDayHours => 'Horas de Dia';
+
+  @override
+  String get summaryNightHours => 'Horas de Noite';
+
+  @override
   String get summaryLocationLabel => 'Local';
 
   @override
@@ -657,6 +686,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get manualDurationLabel => 'Duração (Minutos)';
+
+  @override
+  String get manualDurationHoursLabel => 'Duração (Horas)';
+
+  @override
+  String manualLegacyRoundedNote(int minutes, String hours) {
+    return 'Registrado originalmente como $minutes min — arredondado para ${hours}h';
+  }
+
+  @override
+  String quarterHourTotalLabel(String hours) {
+    return 'Total: $hours h';
+  }
 
   @override
   String get manualSkillsPracticed => 'Habilidades Praticadas';
