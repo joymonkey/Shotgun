@@ -16,7 +16,7 @@ class AppConfig {
       'https://shotgun.joymonkey.com/privacy.html';
   static const String supportEmail = 'joymonkey@gmail.com';
   static const String stateRulesLastVerified = 'Dec 2026';
-  static const String appVersion = 'v261217';
+  static const String appVersion = 'v261231';
 
   /// Backward-compatible alias for default short name.
   static const String defaultAppName = defaultShortName;
