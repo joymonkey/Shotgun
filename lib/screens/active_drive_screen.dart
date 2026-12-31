@@ -7,6 +7,7 @@ import '../providers/settings_provider.dart';
 import '../data/curriculum_data.dart';
 import '../l10n/l10n_ext.dart';
 import '../models/curriculum.dart';
+import '../services/active_drive_notification_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/time_utils.dart';
 import '../widgets/shotgun_logo.dart';
@@ -28,15 +29,19 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
   @override
   void initState() {
     super.initState();
+    ActiveDriveNotificationService.markSessionScreenVisible();
     _scrollController.addListener(_handleScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final learnerId = context.read<DriveHoursProvider>().currentLearner?.learnerId;
       context.read<ActiveDriveProvider>().startTracking(learnerId: learnerId);
+      ActiveDriveNotificationService.requestPermissionOnceIfNeeded();
     });
   }
 
   @override
   void dispose() {
+    ActiveDriveNotificationService.markSessionScreenHidden();
     _scrollController.removeListener(_handleScroll);
     _scrollController.dispose();
     super.dispose();

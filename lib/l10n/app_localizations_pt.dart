@@ -1343,4 +1343,27 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pdfExportClearDateTooltip => 'Limpar data';
+
+  @override
+  String get activeDriveNotifChannelName => 'Cronômetro de sessão ativa';
+
+  @override
+  String get activeDriveNotifChannelDesc =>
+      'Mostra um cronômetro ao vivo na barra de status e tela de bloqueio ao sair do app durante uma sessão ativa.';
+
+  @override
+  String get activeDriveNotifRunningTitle => 'Sessão ativa';
+
+  @override
+  String activeDriveNotifRunningBody(String appName) {
+    return 'Cronômetro em andamento — toque para voltar ao $appName';
+  }
+
+  @override
+  String get activeDriveNotifPausedTitle => 'Sessão pausada';
+
+  @override
+  String activeDriveNotifPausedBody(String time, String appName) {
+    return 'Pausado em $time — toque para voltar ao $appName';
+  }
 }

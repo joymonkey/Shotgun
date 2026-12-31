@@ -661,5 +661,23 @@
   "pdfExportConfirmButton": "Export PDF",
   "pdfExportPermitDateLabel": "Permit Issue Date (Optional)",
   "pdfExportPermitDateBlankHint": "Leave blank to write in after printing",
-  "pdfExportClearDateTooltip": "Clear date"
+  "pdfExportClearDateTooltip": "Clear date",
+
+  "activeDriveNotifChannelName": "Active Drive Timer",
+  "activeDriveNotifChannelDesc": "Shows a live timer in the status bar and lock screen when you leave the app during an active drive.",
+  "activeDriveNotifRunningTitle": "Active Drive",
+  "activeDriveNotifRunningBody": "Drive timer running — tap to return to {appName}",
+  "@activeDriveNotifRunningBody": {
+    "placeholders": {
+      "appName": { "type": "String" }
+    }
+  },
+  "activeDriveNotifPausedTitle": "Drive Paused",
+  "activeDriveNotifPausedBody": "Paused at {time} — tap to return to {appName}",
+  "@activeDriveNotifPausedBody": {
+    "placeholders": {
+      "time": { "type": "String" },
+      "appName": { "type": "String" }
+    }
+  }
 }

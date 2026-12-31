@@ -47,6 +47,13 @@ class ActiveDriveProvider with ChangeNotifier {
   DateTime? get startTime => _startTime;
   String? get activeLearnerId => _activeLearnerId;
 
+  /// Wall-clock epoch ms representing the effective start of an active
+  /// (unpaused) drive: `startTime + accumulatedPausedMs`.
+  int? get effectiveStartEpochMs {
+    if (!_isTracking || _startTime == null) return null;
+    return _startTime!.millisecondsSinceEpoch + _accumulatedPausedMs;
+  }
+
   /// Computes exact active elapsed seconds from wall-clock timestamps,
   /// immune to screen lock, app backgrounding, or OS process eviction.
   int get elapsedSeconds {

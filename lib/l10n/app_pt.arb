@@ -395,5 +395,11 @@
   "pdfExportConfirmButton": "Exportar PDF",
   "pdfExportPermitDateLabel": "Data de emissão da permissão (opcional)",
   "pdfExportPermitDateBlankHint": "Deixar em branco para preencher após imprimir",
-  "pdfExportClearDateTooltip": "Limpar data"
+  "pdfExportClearDateTooltip": "Limpar data",
+  "activeDriveNotifChannelName": "Cronômetro de sessão ativa",
+  "activeDriveNotifChannelDesc": "Mostra um cronômetro ao vivo na barra de status e tela de bloqueio ao sair do app durante uma sessão ativa.",
+  "activeDriveNotifRunningTitle": "Sessão ativa",
+  "activeDriveNotifRunningBody": "Cronômetro em andamento — toque para voltar ao {appName}",
+  "activeDriveNotifPausedTitle": "Sessão pausada",
+  "activeDriveNotifPausedBody": "Pausado em {time} — toque para voltar ao {appName}"
 }

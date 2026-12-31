@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shotgun/providers/active_drive_provider.dart';
+import 'package:shotgun/services/active_drive_notification_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -127,6 +130,173 @@ void main() {
       await provider.stopTracking();
       expect(provider.isTracking, isFalse);
       provider.dispose();
+    });
+
+    test('effectiveStartEpochMs is null when idle and shifts by accumulated pause duration', () async {
+      final start = DateTime.now().subtract(const Duration(minutes: 10));
+      final provider = ActiveDriveProvider();
+      await provider.restoreActiveDrive();
+
+      expect(provider.effectiveStartEpochMs, isNull);
+
+      await provider.startTracking(
+        learnerId: 'learner-1',
+        customStartTime: start,
+      );
+      final initialEffective = provider.effectiveStartEpochMs!;
+      expect(initialEffective, equals(start.millisecondsSinceEpoch));
+
+      await provider.pauseTracking();
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      await provider.resumeTracking();
+
+      final shiftedEffective = provider.effectiveStartEpochMs!;
+      expect(shiftedEffective, greaterThanOrEqualTo(initialEffective + 200));
+
+      await provider.stopTracking();
+      expect(provider.effectiveStartEpochMs, isNull);
+      provider.dispose();
+    });
+  });
+
+  group('ActiveDriveNotificationService', () {
+    const channel = MethodChannel('com.joymonkey.shotgun/active_drive_notification');
+    late List<MethodCall> calls;
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      ActiveDriveNotificationService.resetForTesting();
+      calls = [];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        if (call.method == 'requestPermissionIfNeeded') {
+          return false;
+        }
+        if (call.method == 'consumePendingOpenActiveDrive') {
+          return true;
+        }
+        return null;
+      });
+    });
+
+    tearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      ActiveDriveNotificationService.resetForTesting();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    test('syncState sends transitions and deduplicates identical running ticks on Android', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+
+      Future<void> sync({
+        required bool isTracking,
+        required bool isPaused,
+        required int? effectiveStartEpochMs,
+        String pausedBody = 'Paused at 01:00 — tap to return to Shotgun',
+      }) {
+        return ActiveDriveNotificationService.syncState(
+          isTracking: isTracking,
+          isPaused: isPaused,
+          effectiveStartEpochMs: effectiveStartEpochMs,
+          channelName: 'Active Drive Timer',
+          channelDescription: 'Desc',
+          runningTitle: 'Active Drive',
+          runningBody: 'Running — tap to return to Shotgun',
+          pausedTitle: 'Drive Paused',
+          pausedBody: pausedBody,
+        );
+      }
+
+      // Idle repeated calls send once
+      await sync(isTracking: false, isPaused: false, effectiveStartEpochMs: null);
+      await sync(isTracking: false, isPaused: false, effectiveStartEpochMs: null);
+      expect(calls.length, equals(1));
+      expect(calls.first.method, equals('syncState'));
+      expect((calls.first.arguments as Map)['isTracking'], isFalse);
+
+      // Start running, then repeat (simulating 1-second UI rebuilds)
+      await sync(isTracking: true, isPaused: false, effectiveStartEpochMs: 100000);
+      await sync(isTracking: true, isPaused: false, effectiveStartEpochMs: 100000);
+      await sync(isTracking: true, isPaused: false, effectiveStartEpochMs: 100000);
+      expect(calls.length, equals(2));
+      final runningArgs = calls[1].arguments as Map;
+      expect(runningArgs['isTracking'], isTrue);
+      expect(runningArgs['isPaused'], isFalse);
+      expect(runningArgs['effectiveStartEpochMs'], equals(100000));
+
+      // Pause sends updated state once
+      await sync(isTracking: true, isPaused: true, effectiveStartEpochMs: 100000);
+      await sync(isTracking: true, isPaused: true, effectiveStartEpochMs: 100000);
+      expect(calls.length, equals(3));
+      expect((calls[2].arguments as Map)['isPaused'], isTrue);
+
+      // Resume with shifted effective start sends once
+      await sync(isTracking: true, isPaused: false, effectiveStartEpochMs: 105000);
+      expect(calls.length, equals(4));
+      expect((calls[3].arguments as Map)['effectiveStartEpochMs'], equals(105000));
+
+      // Stop returns to idle once
+      await sync(isTracking: false, isPaused: false, effectiveStartEpochMs: null);
+      await sync(isTracking: false, isPaused: false, effectiveStartEpochMs: null);
+      expect(calls.length, equals(5));
+      expect((calls[4].arguments as Map)['isTracking'], isFalse);
+    });
+
+    test('syncState and permission prompt are no-ops on non-Android platforms', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+
+      await ActiveDriveNotificationService.syncState(
+        isTracking: true,
+        isPaused: false,
+        effectiveStartEpochMs: 100000,
+        channelName: 'Active Drive Timer',
+        channelDescription: 'Desc',
+        runningTitle: 'Active Drive',
+        runningBody: 'Running',
+        pausedTitle: 'Drive Paused',
+        pausedBody: 'Paused',
+      );
+      final granted =
+          await ActiveDriveNotificationService.requestPermissionOnceIfNeeded();
+
+      expect(granted, isFalse);
+      expect(calls, isEmpty);
+    });
+
+    test('requestPermissionOnceIfNeeded only prompts once even when declined', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+
+      final first =
+          await ActiveDriveNotificationService.requestPermissionOnceIfNeeded();
+      final second =
+          await ActiveDriveNotificationService.requestPermissionOnceIfNeeded();
+
+      expect(first, isFalse);
+      expect(second, isFalse);
+      expect(calls.where((c) => c.method == 'requestPermissionIfNeeded').length,
+          equals(1));
+    });
+
+    test('isSessionScreenVisible ref-counts nested session routes', () {
+      expect(ActiveDriveNotificationService.isSessionScreenVisible, isFalse);
+
+      ActiveDriveNotificationService.markSessionScreenVisible();
+      expect(ActiveDriveNotificationService.isSessionScreenVisible, isTrue);
+
+      ActiveDriveNotificationService.markSessionScreenVisible();
+      expect(ActiveDriveNotificationService.isSessionScreenVisible, isTrue);
+
+      ActiveDriveNotificationService.markSessionScreenHidden();
+      expect(ActiveDriveNotificationService.isSessionScreenVisible, isTrue);
+
+      ActiveDriveNotificationService.markSessionScreenHidden();
+      expect(ActiveDriveNotificationService.isSessionScreenVisible, isFalse);
+
+      // Extra hidden calls stay clamped at 0
+      ActiveDriveNotificationService.markSessionScreenHidden();
+      expect(ActiveDriveNotificationService.isSessionScreenVisible, isFalse);
     });
   });
 }

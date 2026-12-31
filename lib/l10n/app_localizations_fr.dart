@@ -1347,4 +1347,27 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pdfExportClearDateTooltip => 'Effacer la date';
+
+  @override
+  String get activeDriveNotifChannelName => 'Minuteur de conduite active';
+
+  @override
+  String get activeDriveNotifChannelDesc =>
+      'Affiche un minuteur en direct dans la barre d\'état et l\'écran de verrouillage lorsque vous quittez l\'app pendant une conduite active.';
+
+  @override
+  String get activeDriveNotifRunningTitle => 'Conduite active';
+
+  @override
+  String activeDriveNotifRunningBody(String appName) {
+    return 'Minuteur en cours — touchez pour revenir à $appName';
+  }
+
+  @override
+  String get activeDriveNotifPausedTitle => 'Conduite en pause';
+
+  @override
+  String activeDriveNotifPausedBody(String time, String appName) {
+    return 'En pause à $time — touchez pour revenir à $appName';
+  }
 }

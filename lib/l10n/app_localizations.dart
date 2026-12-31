@@ -2372,6 +2372,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear date'**
   String get pdfExportClearDateTooltip;
+
+  /// No description provided for @activeDriveNotifChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Drive Timer'**
+  String get activeDriveNotifChannelName;
+
+  /// No description provided for @activeDriveNotifChannelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a live timer in the status bar and lock screen when you leave the app during an active drive.'**
+  String get activeDriveNotifChannelDesc;
+
+  /// No description provided for @activeDriveNotifRunningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Drive'**
+  String get activeDriveNotifRunningTitle;
+
+  /// No description provided for @activeDriveNotifRunningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive timer running — tap to return to {appName}'**
+  String activeDriveNotifRunningBody(String appName);
+
+  /// No description provided for @activeDriveNotifPausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive Paused'**
+  String get activeDriveNotifPausedTitle;
+
+  /// No description provided for @activeDriveNotifPausedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused at {time} — tap to return to {appName}'**
+  String activeDriveNotifPausedBody(String time, String appName);
 }
 
 class _AppLocalizationsDelegate

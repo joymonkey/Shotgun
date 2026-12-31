@@ -10,6 +10,7 @@ import '../providers/active_drive_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
+import '../services/active_drive_notification_service.dart';
 import '../utils/time_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/weather_options.dart';
@@ -55,6 +56,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
   @override
   void initState() {
     super.initState();
+    ActiveDriveNotificationService.markSessionScreenVisible();
     _calculateInitialSplit();
     _loadPreviousLocations();
     _evaluations = Map<String, int>.from(widget.initialEvaluations ?? {});
@@ -64,6 +66,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
 
   @override
   void dispose() {
+    ActiveDriveNotificationService.markSessionScreenHidden();
     _locationController.dispose();
     _notesController.dispose();
     super.dispose();

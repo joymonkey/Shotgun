@@ -1345,4 +1345,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pdfExportClearDateTooltip => 'Borrar fecha';
+
+  @override
+  String get activeDriveNotifChannelName => 'Temporizador de manejo activo';
+
+  @override
+  String get activeDriveNotifChannelDesc =>
+      'Muestra un temporizador en vivo en la barra de estado y pantalla de bloqueo al salir de la app durante un manejo activo.';
+
+  @override
+  String get activeDriveNotifRunningTitle => 'Manejo activo';
+
+  @override
+  String activeDriveNotifRunningBody(String appName) {
+    return 'Temporizador en marcha — toca para volver a $appName';
+  }
+
+  @override
+  String get activeDriveNotifPausedTitle => 'Manejo en pausa';
+
+  @override
+  String activeDriveNotifPausedBody(String time, String appName) {
+    return 'En pausa en $time — toca para volver a $appName';
+  }
 }

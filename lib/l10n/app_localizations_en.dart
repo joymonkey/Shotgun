@@ -1332,4 +1332,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfExportClearDateTooltip => 'Clear date';
+
+  @override
+  String get activeDriveNotifChannelName => 'Active Drive Timer';
+
+  @override
+  String get activeDriveNotifChannelDesc =>
+      'Shows a live timer in the status bar and lock screen when you leave the app during an active drive.';
+
+  @override
+  String get activeDriveNotifRunningTitle => 'Active Drive';
+
+  @override
+  String activeDriveNotifRunningBody(String appName) {
+    return 'Drive timer running — tap to return to $appName';
+  }
+
+  @override
+  String get activeDriveNotifPausedTitle => 'Drive Paused';
+
+  @override
+  String activeDriveNotifPausedBody(String time, String appName) {
+    return 'Paused at $time — tap to return to $appName';
+  }
 }

@@ -395,5 +395,11 @@
   "pdfExportConfirmButton": "Exporter en PDF",
   "pdfExportPermitDateLabel": "Date de délivrance du permis (facultatif)",
   "pdfExportPermitDateBlankHint": "Laisser vide pour écrire après impression",
-  "pdfExportClearDateTooltip": "Effacer la date"
+  "pdfExportClearDateTooltip": "Effacer la date",
+  "activeDriveNotifChannelName": "Minuteur de conduite active",
+  "activeDriveNotifChannelDesc": "Affiche un minuteur en direct dans la barre d'état et l'écran de verrouillage lorsque vous quittez l'app pendant une conduite active.",
+  "activeDriveNotifRunningTitle": "Conduite active",
+  "activeDriveNotifRunningBody": "Minuteur en cours — touchez pour revenir à {appName}",
+  "activeDriveNotifPausedTitle": "Conduite en pause",
+  "activeDriveNotifPausedBody": "En pause à {time} — touchez pour revenir à {appName}"
 }

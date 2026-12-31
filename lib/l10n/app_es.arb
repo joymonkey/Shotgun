@@ -395,5 +395,11 @@
   "pdfExportConfirmButton": "Exportar PDF",
   "pdfExportPermitDateLabel": "Fecha de emisión del permiso (opcional)",
   "pdfExportPermitDateBlankHint": "Dejar en blanco para escribir tras imprimir",
-  "pdfExportClearDateTooltip": "Borrar fecha"
+  "pdfExportClearDateTooltip": "Borrar fecha",
+  "activeDriveNotifChannelName": "Temporizador de manejo activo",
+  "activeDriveNotifChannelDesc": "Muestra un temporizador en vivo en la barra de estado y pantalla de bloqueo al salir de la app durante un manejo activo.",
+  "activeDriveNotifRunningTitle": "Manejo activo",
+  "activeDriveNotifRunningBody": "Temporizador en marcha — toca para volver a {appName}",
+  "activeDriveNotifPausedTitle": "Manejo en pausa",
+  "activeDriveNotifPausedBody": "En pausa en {time} — toca para volver a {appName}"
 }
