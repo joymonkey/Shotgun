@@ -1306,4 +1306,45 @@ class AppLocalizationsFr extends AppLocalizations {
   String roadmapNightRemainingLower(String hours) {
     return '$hours h de nuit restantes';
   }
+
+  @override
+  String get pdfExportDialogTitle => 'Exporter le carnet imprimable';
+
+  @override
+  String get pdfExportLearnerNameLabel => 'Nom complet de l\'apprenti';
+
+  @override
+  String get pdfExportLearnerNameHelper =>
+      'Vérifiez que ce nom correspond à celui du permis d\'apprentissage.';
+
+  @override
+  String get pdfExportIncludeInitialsTitle => 'Colonne vierge d\'initiales';
+
+  @override
+  String pdfExportInitialsStateRequired(String stateName) {
+    return 'Activé par défaut pour $stateName (initiales ou signature par séance).';
+  }
+
+  @override
+  String pdfExportInitialsStateOptional(String stateName) {
+    return 'Facultatif — non requis par séance en $stateName.';
+  }
+
+  @override
+  String get pdfExportEditReminder =>
+      'Besoin de corriger une date, une durée ou une condition ? Vous pouvez modifier chaque séance dans le Carnet avant d\'exporter.';
+
+  @override
+  String get pdfExportConfirmButton => 'Exporter en PDF';
+
+  @override
+  String get pdfExportPermitDateLabel =>
+      'Date de délivrance du permis (facultatif)';
+
+  @override
+  String get pdfExportPermitDateBlankHint =>
+      'Laisser vide pour écrire après impression';
+
+  @override
+  String get pdfExportClearDateTooltip => 'Effacer la date';
 }

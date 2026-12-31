@@ -359,7 +359,7 @@ class DatabaseHelper {
     );
 
     await recalculateLearnerTaskProgress(log.learnerId);
-    await recalculateLearnerTotals(log.learnerId);
+    await reindexDriveNumbersChronologically(log.learnerId);
   }
 
   Future<List<DriveLog>> getDriveLogsForLearner(String learnerId) async {

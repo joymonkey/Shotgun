@@ -15,12 +15,12 @@ import '../providers/active_drive_provider.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
-import '../services/pdf_export_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/time_utils.dart';
 import '../widgets/highway_progress_track.dart';
 import '../widgets/hours_goal_celebration_sheet.dart';
 import '../widgets/license_plate_header.dart';
+import '../widgets/pdf_export_dialog.dart';
 import '../widgets/pre_drive_checklist_sheet.dart';
 import '../widgets/shotgun_logo.dart';
 import 'active_drive_screen.dart';
@@ -72,19 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _exportPdfFromHome(BuildContext context) async {
-    final provider = context.read<DriveHoursProvider>();
-    final settings = context.read<SettingsProvider>();
-    final learner = provider.currentLearner;
-    final logs = provider.logs;
-    if (learner == null || logs.isEmpty) return;
-    await PdfExportService.exportLogsToPdf(
-      learner: learner,
-      logs: logs,
-      context: context,
-      stateRules: settings.activeStateRules,
-      supervisors: provider.supervisors,
-      isOfflineMode: settings.isOfflineMode,
-    );
+    await confirmAndExportPdf(context);
   }
 
   void _openVehicleGarage(BuildContext context, LearnerProfile learner) {

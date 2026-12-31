@@ -384,5 +384,16 @@
   "goalReachedExportPdf": "Exportar bitácora oficial en PDF",
   "homeHoursCompleteReady": "Horas requeridas completas · Exportar PDF",
   "homeTotalMetNightRemaining": "Horas totales listas · faltan {hours} h nocturnas",
-  "roadmapNightRemainingLower": "faltan {hours} h nocturnas"
+  "roadmapNightRemainingLower": "faltan {hours} h nocturnas",
+  "pdfExportDialogTitle": "Exportar bitácora imprimible",
+  "pdfExportLearnerNameLabel": "Nombre completo del aprendiz",
+  "pdfExportLearnerNameHelper": "Confirma que coincida con el nombre en el permiso de aprendizaje.",
+  "pdfExportIncludeInitialsTitle": "Columna en blanco de iniciales",
+  "pdfExportInitialsStateRequired": "Activado por defecto para {stateName} (iniciales o firma por sesión).",
+  "pdfExportInitialsStateOptional": "Opcional: no se exige por sesión en {stateName}.",
+  "pdfExportEditReminder": "¿Necesitas corregir una fecha, duración o condición? Puedes editar sesiones individuales en la Bitácora antes de exportar.",
+  "pdfExportConfirmButton": "Exportar PDF",
+  "pdfExportPermitDateLabel": "Fecha de emisión del permiso (opcional)",
+  "pdfExportPermitDateBlankHint": "Dejar en blanco para escribir tras imprimir",
+  "pdfExportClearDateTooltip": "Borrar fecha"
 }

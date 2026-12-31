@@ -10,6 +10,7 @@ class StateRules {
   final int nightHoursRequired;
   final bool hasWeatherRequirement;
   final bool requiresParentCourse;
+  final bool requiresPerDriveInitials;
   final String notes;
 
   const StateRules({
@@ -19,6 +20,7 @@ class StateRules {
     required this.nightHoursRequired,
     required this.hasWeatherRequirement,
     required this.requiresParentCourse,
+    this.requiresPerDriveInitials = false,
     required this.notes,
   });
 
@@ -94,6 +96,7 @@ const caRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: 'Requires 6 hours of professional behind-the-wheel training in addition to parent hours.',
 );
 
@@ -104,6 +107,7 @@ const coRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: 'Requires 50 hours regardless of driver education status.',
 );
 
@@ -164,6 +168,7 @@ const hiRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: 'Requires behind-the-wheel completion certificate alongside logged hours.',
 );
 
@@ -174,6 +179,7 @@ const idRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: 'Must hold permit for 6 months minimum.',
 );
 
@@ -224,6 +230,7 @@ const kyRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: 'Requires 60 supervised hours prior to road test.',
 );
 
@@ -275,6 +282,7 @@ const miRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: 'Completed in two segments alongside driver education.',
 );
 
@@ -315,6 +323,7 @@ const mtRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: true,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: 'Must be logged across varied weather and road conditions.',
 );
 
@@ -325,6 +334,7 @@ const neRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: 'Can be waived if student completes approved driver education course.',
 );
 
@@ -345,6 +355,7 @@ const nhRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: 'Supervised practice required under parent/licensed adult supervision.',
 );
 
@@ -415,6 +426,7 @@ const okRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: '55 total hours required (10 at night).',
 );
 
@@ -425,6 +437,7 @@ const orRules = StateRules(
   nightHoursRequired: 0,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: '50 hours required if taking approved Driver\'s Ed; 100 hours required without Driver\'s Ed.',
 );
 
@@ -435,6 +448,7 @@ const paRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: true,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: 'Requires 65 total hours, including 10 night hours and 5 explicit inclement weather hours.',
 );
 
@@ -455,6 +469,7 @@ const scRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: '40 total hours required (10 at night).',
 );
 
@@ -485,6 +500,7 @@ const txRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: '30 hours of parent-taught practice in addition to 14 hours of behind-the-wheel instruction.',
 );
 
@@ -505,6 +521,7 @@ const vtRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: 'Must hold permit for 1 year minimum.',
 );
 
@@ -515,6 +532,7 @@ const vaRules = StateRules(
   nightHoursRequired: 15,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: '45 total hours (15 at night).',
 );
 
@@ -535,6 +553,7 @@ const wvRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: '50 hours required (10 at night) unless waived by certified school program.',
 );
 
@@ -545,6 +564,7 @@ const wiRules = StateRules(
   nightHoursRequired: 10,
   hasWeatherRequirement: false,
   requiresParentCourse: false,
+  requiresPerDriveInitials: true,
   notes: '50 total hours required (10 at night).',
 );
 

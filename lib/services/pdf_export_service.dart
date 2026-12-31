@@ -102,22 +102,14 @@ class PdfExportService {
     required List<DriveLog> logs,
     StateRules? stateRules,
     List<SupervisorProfile> supervisors = const [],
+    bool? includeInitialsColumn,
   }) async {
     final pdf = pw.Document();
     final sortedLogs = List<DriveLog>.from(logs)
       ..sort((a, b) => a.startTime.compareTo(b.startTime));
     final displaySummary = computePdfDisplayRows(sortedLogs);
-
-    final supervisorInitialsById = <String, String>{
-      for (final s in supervisors)
-        if (s.initials.trim().isNotEmpty)
-          s.supervisorId: s.initials.trim().toUpperCase(),
-    };
-    final supervisorInitialsByName = <String, String>{
-      for (final s in supervisors)
-        if (s.initials.trim().isNotEmpty)
-          s.name.trim().toLowerCase(): s.initials.trim().toUpperCase(),
-    };
+    final showInitials =
+        includeInitialsColumn ?? stateRules?.requiresPerDriveInitials ?? false;
 
     pdf.addPage(
       pw.MultiPage(
@@ -159,8 +151,7 @@ class PdfExportService {
             pw.SizedBox(height: 14),
             _buildLogsTable(
               displaySummary.rows,
-              supervisorInitialsById,
-              supervisorInitialsByName,
+              includeInitialsColumn: showInitials,
             ),
             pw.SizedBox(height: 18),
             _buildCertificationBlock(stateRules),
@@ -179,12 +170,14 @@ class PdfExportService {
     StateRules? stateRules,
     List<SupervisorProfile> supervisors = const [],
     bool isOfflineMode = false,
+    bool? includeInitialsColumn,
   }) async {
     final bytes = await buildPdfBytes(
       learner: learner,
       logs: logs,
       stateRules: stateRules,
       supervisors: supervisors,
+      includeInitialsColumn: includeInitialsColumn,
     );
 
     await Printing.layoutPdf(
@@ -719,23 +712,31 @@ class PdfExportService {
     );
   }
 
-  static pw.Widget _buildLogsTable(
-    List<PdfDisplayRow> rows,
-    Map<String, String> initialsById,
-    Map<String, String> initialsByName,
-  ) {
-    const headers = [
-      '#',
+  /// Builds the column headers for the printable driving log table.
+  /// Omits the sequential `#` column and optionally appends a blank write-in
+  /// `Initials` column for states that require per-drive verification.
+  static List<String> buildLogTableHeaders({
+    required bool includeInitialsColumn,
+  }) {
+    return [
       'Date',
       'Start',
       'Day (hrs)',
       'Night (hrs)',
       'Road Types, Route & Conditions',
       'Supervising Driver',
-      'Initials',
+      if (includeInitialsColumn) 'Initials',
     ];
+  }
 
-    final data = rows.map((row) {
+  /// Builds the row cells for the printable driving log table.
+  /// When [includeInitialsColumn] is true, the trailing cell is left blank so
+  /// the supervising adult can hand-write initials after printing.
+  static List<List<String>> buildLogTableData(
+    List<PdfDisplayRow> rows, {
+    required bool includeInitialsColumn,
+  }) {
+    return rows.map((row) {
       final log = row.log;
       final dateStr = DateFormat('MM/dd/yyyy').format(log.startTime);
       final timeStr = sanitizePdfText(DateFormat.jm().format(log.startTime));
@@ -749,18 +750,7 @@ class PdfExportService {
       final weatherStr = _weatherDisplay(log.weather);
       if (weatherStr.isNotEmpty) conditionParts.add(weatherStr);
 
-      final initials = initialsById[log.supervisorUid] ??
-          initialsByName[log.supervisorName.trim().toLowerCase()] ??
-          // Supervisor from a merged backup (not a local profile): derive
-          // initials from the name stored on the drive.
-          SupervisorProfile(
-            supervisorId: '',
-            name: log.supervisorName,
-            createdTimestamp: DateTime.now(),
-          ).displayInitials;
-
       return [
-        log.driveNumber.toString(),
         dateStr,
         timeStr,
         row.dayMinutes > 0
@@ -775,9 +765,60 @@ class PdfExportService {
         log.supervisorName.trim().isEmpty
             ? 'Supervisor'
             : sanitizePdfText(log.supervisorName),
-        sanitizePdfText(initials),
+        if (includeInitialsColumn) '',
       ];
     }).toList();
+  }
+
+  static pw.Widget _buildLogsTable(
+    List<PdfDisplayRow> rows, {
+    required bool includeInitialsColumn,
+  }) {
+    final headers = buildLogTableHeaders(
+      includeInitialsColumn: includeInitialsColumn,
+    );
+    final data = buildLogTableData(
+      rows,
+      includeInitialsColumn: includeInitialsColumn,
+    );
+
+    final cellAlignments = includeInitialsColumn
+        ? {
+            0: pw.Alignment.centerLeft,
+            1: pw.Alignment.centerLeft,
+            2: pw.Alignment.centerRight,
+            3: pw.Alignment.centerRight,
+            4: pw.Alignment.centerLeft,
+            5: pw.Alignment.centerLeft,
+            6: pw.Alignment.center,
+          }
+        : {
+            0: pw.Alignment.centerLeft,
+            1: pw.Alignment.centerLeft,
+            2: pw.Alignment.centerRight,
+            3: pw.Alignment.centerRight,
+            4: pw.Alignment.centerLeft,
+            5: pw.Alignment.centerLeft,
+          };
+
+    final columnWidths = includeInitialsColumn
+        ? {
+            0: const pw.FixedColumnWidth(58),
+            1: const pw.FixedColumnWidth(50),
+            2: const pw.FixedColumnWidth(44),
+            3: const pw.FixedColumnWidth(44),
+            4: const pw.FlexColumnWidth(3.1),
+            5: const pw.FlexColumnWidth(1.5),
+            6: const pw.FixedColumnWidth(48),
+          }
+        : {
+            0: const pw.FixedColumnWidth(58),
+            1: const pw.FixedColumnWidth(50),
+            2: const pw.FixedColumnWidth(44),
+            3: const pw.FixedColumnWidth(44),
+            4: const pw.FlexColumnWidth(3.4),
+            5: const pw.FlexColumnWidth(1.6),
+          };
 
     return pw.TableHelper.fromTextArray(
       headers: headers,
@@ -791,26 +832,8 @@ class PdfExportService {
         ),
       ),
       cellPadding: const pw.EdgeInsets.symmetric(vertical: 4.5, horizontal: 5),
-      cellAlignments: {
-        0: pw.Alignment.center,
-        1: pw.Alignment.centerLeft,
-        2: pw.Alignment.centerLeft,
-        3: pw.Alignment.centerRight,
-        4: pw.Alignment.centerRight,
-        5: pw.Alignment.centerLeft,
-        6: pw.Alignment.centerLeft,
-        7: pw.Alignment.center,
-      },
-      columnWidths: {
-        0: const pw.FixedColumnWidth(22),
-        1: const pw.FixedColumnWidth(58),
-        2: const pw.FixedColumnWidth(50),
-        3: const pw.FixedColumnWidth(44),
-        4: const pw.FixedColumnWidth(44),
-        5: const pw.FlexColumnWidth(3.2),
-        6: const pw.FlexColumnWidth(1.6),
-        7: const pw.FixedColumnWidth(44),
-      },
+      cellAlignments: cellAlignments,
+      columnWidths: columnWidths,
     );
   }
 

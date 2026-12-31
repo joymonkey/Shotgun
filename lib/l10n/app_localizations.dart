@@ -2306,6 +2306,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{hours} night hrs left'**
   String roadmapNightRemainingLower(String hours);
+
+  /// No description provided for @pdfExportDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Printable Driving Log'**
+  String get pdfExportDialogTitle;
+
+  /// No description provided for @pdfExportLearnerNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Learner Full Name'**
+  String get pdfExportLearnerNameLabel;
+
+  /// No description provided for @pdfExportLearnerNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm this matches the name on the learner\'s permit.'**
+  String get pdfExportLearnerNameHelper;
+
+  /// No description provided for @pdfExportIncludeInitialsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank Initials column'**
+  String get pdfExportIncludeInitialsTitle;
+
+  /// No description provided for @pdfExportInitialsStateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'On by default for {stateName} (per-drive initials/signature).'**
+  String pdfExportInitialsStateRequired(String stateName);
+
+  /// No description provided for @pdfExportInitialsStateOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — not required per drive in {stateName}.'**
+  String pdfExportInitialsStateOptional(String stateName);
+
+  /// No description provided for @pdfExportEditReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Need to fix a date, duration, or condition? You can edit individual drive sessions in the Logbook before exporting.'**
+  String get pdfExportEditReminder;
+
+  /// No description provided for @pdfExportConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get pdfExportConfirmButton;
+
+  /// No description provided for @pdfExportPermitDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Permit Issue Date (Optional)'**
+  String get pdfExportPermitDateLabel;
+
+  /// No description provided for @pdfExportPermitDateBlankHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to write in after printing'**
+  String get pdfExportPermitDateBlankHint;
+
+  /// No description provided for @pdfExportClearDateTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get pdfExportClearDateTooltip;
 }
 
 class _AppLocalizationsDelegate

@@ -34,6 +34,7 @@ class SettingsProvider with ChangeNotifier {
       nightHoursRequired: _customNightHours ?? baseRules.nightHoursRequired,
       hasWeatherRequirement: baseRules.hasWeatherRequirement,
       requiresParentCourse: baseRules.requiresParentCourse,
+      requiresPerDriveInitials: baseRules.requiresPerDriveInitials,
       notes: baseRules.notes,
     );
   }

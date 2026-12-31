@@ -10,11 +10,10 @@ import '../models/curriculum.dart';
 import '../models/drive_log.dart';
 import '../providers/curriculum_provider.dart';
 import '../providers/drive_hours_provider.dart';
-import '../providers/settings_provider.dart';
-import '../services/pdf_export_service.dart';
 import '../services/shotgun_backup_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/time_utils.dart';
+import '../widgets/pdf_export_dialog.dart';
 import '../widgets/shotgun_logo.dart';
 import 'drive_log_detail_screen.dart';
 import 'manual_add_log_screen.dart';
@@ -35,7 +34,6 @@ class DriveLogListScreen extends StatelessWidget {
     final provider = context.watch<DriveHoursProvider>();
     final logs = provider.logs;
     final learner = provider.currentLearner;
-    final isOfflineMode = context.watch<SettingsProvider>().isOfflineMode;
 
     return Scaffold(
       appBar: AppBar(
@@ -114,21 +112,9 @@ class DriveLogListScreen extends StatelessWidget {
                     );
                   }
                 } else if (value == 'pdf') {
-                  if (logs.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.logbookNoLogsExport)),
-                    );
-                    return;
-                  }
-                  final rules =
-                      context.read<SettingsProvider>().activeStateRules;
-                  await PdfExportService.exportLogsToPdf(
-                    learner: learner,
-                    logs: logs,
-                    context: context,
-                    stateRules: rules,
-                    supervisors: provider.supervisors,
-                    isOfflineMode: isOfflineMode,
+                  await confirmAndExportPdf(
+                    context,
+                    emptyLogsMessage: l10n.logbookNoLogsExport,
                   );
                 }
               },

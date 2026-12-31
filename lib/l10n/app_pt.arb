@@ -384,5 +384,16 @@
   "goalReachedExportPdf": "Exportar diário oficial em PDF",
   "homeHoursCompleteReady": "Horas exigidas concluídas · Exportar PDF",
   "homeTotalMetNightRemaining": "Total concluído · faltam {hours} h noturnas",
-  "roadmapNightRemainingLower": "faltam {hours} h noturnas"
+  "roadmapNightRemainingLower": "faltam {hours} h noturnas",
+  "pdfExportDialogTitle": "Exportar diário imprimível",
+  "pdfExportLearnerNameLabel": "Nome completo do aprendiz",
+  "pdfExportLearnerNameHelper": "Confirme se corresponde ao nome na permissão de aprendizagem.",
+  "pdfExportIncludeInitialsTitle": "Coluna em branco de iniciais",
+  "pdfExportInitialsStateRequired": "Ativado por padrão para {stateName} (iniciais ou assinatura por sessão).",
+  "pdfExportInitialsStateOptional": "Opcional — não exigido por sessão em {stateName}.",
+  "pdfExportEditReminder": "Precisa corrigir uma data, duração ou condição? Você pode editar sessões individuais no Diário antes de exportar.",
+  "pdfExportConfirmButton": "Exportar PDF",
+  "pdfExportPermitDateLabel": "Data de emissão da permissão (opcional)",
+  "pdfExportPermitDateBlankHint": "Deixar em branco para preencher após imprimir",
+  "pdfExportClearDateTooltip": "Limpar data"
 }

@@ -1292,4 +1292,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String roadmapNightRemainingLower(String hours) {
     return '$hours night hrs left';
   }
+
+  @override
+  String get pdfExportDialogTitle => 'Export Printable Driving Log';
+
+  @override
+  String get pdfExportLearnerNameLabel => 'Learner Full Name';
+
+  @override
+  String get pdfExportLearnerNameHelper =>
+      'Confirm this matches the name on the learner\'s permit.';
+
+  @override
+  String get pdfExportIncludeInitialsTitle => 'Blank Initials column';
+
+  @override
+  String pdfExportInitialsStateRequired(String stateName) {
+    return 'On by default for $stateName (per-drive initials/signature).';
+  }
+
+  @override
+  String pdfExportInitialsStateOptional(String stateName) {
+    return 'Optional — not required per drive in $stateName.';
+  }
+
+  @override
+  String get pdfExportEditReminder =>
+      'Need to fix a date, duration, or condition? You can edit individual drive sessions in the Logbook before exporting.';
+
+  @override
+  String get pdfExportConfirmButton => 'Export PDF';
+
+  @override
+  String get pdfExportPermitDateLabel => 'Permit Issue Date (Optional)';
+
+  @override
+  String get pdfExportPermitDateBlankHint =>
+      'Leave blank to write in after printing';
+
+  @override
+  String get pdfExportClearDateTooltip => 'Clear date';
 }

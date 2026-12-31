@@ -640,5 +640,26 @@
     "placeholders": {
       "hours": { "type": "String" }
     }
-  }
+  },
+  "pdfExportDialogTitle": "Export Printable Driving Log",
+  "pdfExportLearnerNameLabel": "Learner Full Name",
+  "pdfExportLearnerNameHelper": "Confirm this matches the name on the learner's permit.",
+  "pdfExportIncludeInitialsTitle": "Blank Initials column",
+  "pdfExportInitialsStateRequired": "On by default for {stateName} (per-drive initials/signature).",
+  "@pdfExportInitialsStateRequired": {
+    "placeholders": {
+      "stateName": { "type": "String" }
+    }
+  },
+  "pdfExportInitialsStateOptional": "Optional — not required per drive in {stateName}.",
+  "@pdfExportInitialsStateOptional": {
+    "placeholders": {
+      "stateName": { "type": "String" }
+    }
+  },
+  "pdfExportEditReminder": "Need to fix a date, duration, or condition? You can edit individual drive sessions in the Logbook before exporting.",
+  "pdfExportConfirmButton": "Export PDF",
+  "pdfExportPermitDateLabel": "Permit Issue Date (Optional)",
+  "pdfExportPermitDateBlankHint": "Leave blank to write in after printing",
+  "pdfExportClearDateTooltip": "Clear date"
 }

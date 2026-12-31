@@ -6,9 +6,9 @@ import '../config/state_rules.dart';
 import '../l10n/l10n_ext.dart';
 import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
-import '../services/pdf_export_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/time_utils.dart';
+import 'pdf_export_dialog.dart';
 
 /// Returns true when the learner has met both the state's total supervised
 /// driving hours requirement and (if mandated) its night-driving hours quota.
@@ -51,16 +51,7 @@ Future<void> showHoursGoalCelebrationSheet(BuildContext context) async {
       nightHours: nightHours,
       drivesCount: drivesCount,
       onExportPdf: () async {
-        final logs = provider.logs;
-        if (logs.isEmpty) return;
-        await PdfExportService.exportLogsToPdf(
-          learner: learner,
-          logs: logs,
-          context: sheetContext,
-          stateRules: rules,
-          supervisors: provider.supervisors,
-          isOfflineMode: settings.isOfflineMode,
-        );
+        await confirmAndExportPdf(sheetContext);
       },
     ),
   );

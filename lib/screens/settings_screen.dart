@@ -13,8 +13,8 @@ import '../providers/drive_hours_provider.dart';
 import '../providers/settings_provider.dart';
 import '../config/state_rules.dart';
 import '../data/curriculum_data.dart';
-import '../services/pdf_export_service.dart';
 import '../services/shotgun_backup_service.dart';
+import '../widgets/pdf_export_dialog.dart';
 import '../widgets/pre_drive_checklist_sheet.dart';
 import '../widgets/shotgun_intro_splash.dart';
 import '../widgets/shotgun_logo.dart';
@@ -373,36 +373,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final provider = context.read<DriveHoursProvider>();
     final current = provider.defaultSupervisor;
     final nameController = TextEditingController(text: current?.name ?? '');
-    final initialsController =
-        TextEditingController(text: current?.initials ?? '');
 
     final l10n = context.l10n;
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.settingsYourNameTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              decoration: InputDecoration(
-                labelText: l10n.settingsNameLabel,
-                hintText: l10n.settingsNameHint,
-              ),
-              textCapitalization: TextCapitalization.words,
-              autofocus: true,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: initialsController,
-              decoration: InputDecoration(
-                labelText: l10n.settingsInitialsLabel,
-                hintText: l10n.settingsInitialsHint,
-              ),
-              textCapitalization: TextCapitalization.characters,
-            ),
-          ],
+        content: TextField(
+          controller: nameController,
+          decoration: InputDecoration(
+            labelText: l10n.settingsNameLabel,
+            hintText: l10n.settingsNameHint,
+          ),
+          textCapitalization: TextCapitalization.words,
+          autofocus: true,
         ),
         actions: [
           TextButton(
@@ -417,21 +401,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
 
-    // Controllers are intentionally not disposed here: the dialog's exit
-    // animation is still running and disposing them now triggers a
+    // Controller is intentionally not disposed here: the dialog's exit
+    // animation is still running and disposing it now triggers a
     // '_dependents.isEmpty' framework assertion.
     final name = nameController.text.trim();
-    final initials = initialsController.text.trim();
     if (saved != true || name.isEmpty) return;
 
     if (current != null) {
       await provider.updateSupervisor(
-        current.copyWith(name: name, initials: initials),
+        current.copyWith(name: name),
       );
     } else {
       await provider.addSupervisor(
         name: name,
-        initials: initials,
         makeDefault: true,
       );
     }
@@ -455,25 +437,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _exportPdf() async {
-    final driveProvider = context.read<DriveHoursProvider>();
-    final settings = context.read<SettingsProvider>();
-    final learner = driveProvider.currentLearner;
-    final logs = driveProvider.logs;
-
-    if (learner == null || logs.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.settingsNoLogsPdf)),
-      );
-      return;
-    }
-
-    await PdfExportService.exportLogsToPdf(
-      learner: learner,
-      logs: logs,
-      context: context,
-      stateRules: settings.activeStateRules,
-      supervisors: driveProvider.supervisors,
-      isOfflineMode: settings.isOfflineMode,
+    await confirmAndExportPdf(
+      context,
+      emptyLogsMessage: context.l10n.settingsNoLogsPdf,
     );
   }
 

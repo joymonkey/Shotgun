@@ -1304,4 +1304,45 @@ class AppLocalizationsEs extends AppLocalizations {
   String roadmapNightRemainingLower(String hours) {
     return 'faltan $hours h nocturnas';
   }
+
+  @override
+  String get pdfExportDialogTitle => 'Exportar bitácora imprimible';
+
+  @override
+  String get pdfExportLearnerNameLabel => 'Nombre completo del aprendiz';
+
+  @override
+  String get pdfExportLearnerNameHelper =>
+      'Confirma que coincida con el nombre en el permiso de aprendizaje.';
+
+  @override
+  String get pdfExportIncludeInitialsTitle => 'Columna en blanco de iniciales';
+
+  @override
+  String pdfExportInitialsStateRequired(String stateName) {
+    return 'Activado por defecto para $stateName (iniciales o firma por sesión).';
+  }
+
+  @override
+  String pdfExportInitialsStateOptional(String stateName) {
+    return 'Opcional: no se exige por sesión en $stateName.';
+  }
+
+  @override
+  String get pdfExportEditReminder =>
+      '¿Necesitas corregir una fecha, duración o condición? Puedes editar sesiones individuales en la Bitácora antes de exportar.';
+
+  @override
+  String get pdfExportConfirmButton => 'Exportar PDF';
+
+  @override
+  String get pdfExportPermitDateLabel =>
+      'Fecha de emisión del permiso (opcional)';
+
+  @override
+  String get pdfExportPermitDateBlankHint =>
+      'Dejar en blanco para escribir tras imprimir';
+
+  @override
+  String get pdfExportClearDateTooltip => 'Borrar fecha';
 }

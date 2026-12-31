@@ -1302,4 +1302,45 @@ class AppLocalizationsPt extends AppLocalizations {
   String roadmapNightRemainingLower(String hours) {
     return 'faltam $hours h noturnas';
   }
+
+  @override
+  String get pdfExportDialogTitle => 'Exportar diário imprimível';
+
+  @override
+  String get pdfExportLearnerNameLabel => 'Nome completo do aprendiz';
+
+  @override
+  String get pdfExportLearnerNameHelper =>
+      'Confirme se corresponde ao nome na permissão de aprendizagem.';
+
+  @override
+  String get pdfExportIncludeInitialsTitle => 'Coluna em branco de iniciais';
+
+  @override
+  String pdfExportInitialsStateRequired(String stateName) {
+    return 'Ativado por padrão para $stateName (iniciais ou assinatura por sessão).';
+  }
+
+  @override
+  String pdfExportInitialsStateOptional(String stateName) {
+    return 'Opcional — não exigido por sessão em $stateName.';
+  }
+
+  @override
+  String get pdfExportEditReminder =>
+      'Precisa corrigir uma data, duração ou condição? Você pode editar sessões individuais no Diário antes de exportar.';
+
+  @override
+  String get pdfExportConfirmButton => 'Exportar PDF';
+
+  @override
+  String get pdfExportPermitDateLabel =>
+      'Data de emissão da permissão (opcional)';
+
+  @override
+  String get pdfExportPermitDateBlankHint =>
+      'Deixar em branco para preencher após imprimir';
+
+  @override
+  String get pdfExportClearDateTooltip => 'Limpar data';
 }

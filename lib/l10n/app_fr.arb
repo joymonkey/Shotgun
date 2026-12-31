@@ -384,5 +384,16 @@
   "goalReachedExportPdf": "Exporter le carnet officiel PDF",
   "homeHoursCompleteReady": "Heures requises complètes · Exporter PDF",
   "homeTotalMetNightRemaining": "Total atteint · {hours} h de nuit restantes",
-  "roadmapNightRemainingLower": "{hours} h de nuit restantes"
+  "roadmapNightRemainingLower": "{hours} h de nuit restantes",
+  "pdfExportDialogTitle": "Exporter le carnet imprimable",
+  "pdfExportLearnerNameLabel": "Nom complet de l'apprenti",
+  "pdfExportLearnerNameHelper": "Vérifiez que ce nom correspond à celui du permis d'apprentissage.",
+  "pdfExportIncludeInitialsTitle": "Colonne vierge d'initiales",
+  "pdfExportInitialsStateRequired": "Activé par défaut pour {stateName} (initiales ou signature par séance).",
+  "pdfExportInitialsStateOptional": "Facultatif — non requis par séance en {stateName}.",
+  "pdfExportEditReminder": "Besoin de corriger une date, une durée ou une condition ? Vous pouvez modifier chaque séance dans le Carnet avant d'exporter.",
+  "pdfExportConfirmButton": "Exporter en PDF",
+  "pdfExportPermitDateLabel": "Date de délivrance du permis (facultatif)",
+  "pdfExportPermitDateBlankHint": "Laisser vide pour écrire après impression",
+  "pdfExportClearDateTooltip": "Effacer la date"
 }

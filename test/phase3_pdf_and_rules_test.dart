@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shotgun/config/state_rules.dart';
 import 'package:shotgun/models/drive_log.dart';
 import 'package:shotgun/models/learner_profile.dart';
 import 'package:shotgun/models/supervisor_profile.dart';
+import 'package:shotgun/providers/settings_provider.dart';
 import 'package:shotgun/services/pdf_export_service.dart';
 import 'package:shotgun/utils/time_utils.dart';
 
@@ -25,9 +27,157 @@ void main() {
       expect(ma.recommendedNightHours, equals(6));
       expect(ma.notes, contains('Driver Skills Development Program'));
     });
+
+    test('requiresPerDriveInitials matches state log requirements', () {
+      const noInitialsStates = [
+        'MA',
+        'NY',
+        'FL',
+        'GA',
+        'IL',
+        'ME',
+        'CT',
+        'NJ',
+      ];
+      for (final code in noInitialsStates) {
+        expect(
+          supportedStates[code]!.requiresPerDriveInitials,
+          isFalse,
+          reason: '$code should default to no per-drive initials column',
+        );
+      }
+
+      const initialsStates = [
+        'CA',
+        'CO',
+        'NH',
+        'VA',
+        'TX',
+        'MI',
+        'VT',
+        'WI',
+        'PA',
+        'OR',
+        'SC',
+        'WV',
+      ];
+      for (final code in initialsStates) {
+        expect(
+          supportedStates[code]!.requiresPerDriveInitials,
+          isTrue,
+          reason: '$code should default to blank per-drive initials column',
+        );
+      }
+    });
+
+    test('SettingsProvider preserves requiresPerDriveInitials across overrides', () async {
+      SharedPreferences.setMockInitialValues({});
+      final provider = SettingsProvider();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(provider.activeStateRules.stateCode, equals('MA'));
+      expect(provider.activeStateRules.requiresPerDriveInitials, isFalse);
+
+      await provider.updateStateCode('VA');
+      expect(provider.activeStateRules.requiresPerDriveInitials, isTrue);
+
+      await provider.updateTargetHours(50, 12);
+      expect(provider.activeStateRules.totalHoursRequired, equals(50));
+      expect(provider.activeStateRules.nightHoursRequired, equals(12));
+      expect(provider.activeStateRules.requiresPerDriveInitials, isTrue);
+    });
   });
 
   group('US-Letter Printable PDF Generation', () {
+    test('Table helpers omit # column and leave optional Initials column blank', () {
+      final headersNoInitials = PdfExportService.buildLogTableHeaders(
+        includeInitialsColumn: false,
+      );
+      expect(headersNoInitials, isNot(contains('#')));
+      expect(headersNoInitials, isNot(contains('Initials')));
+      expect(headersNoInitials.length, equals(6));
+
+      final headersWithInitials = PdfExportService.buildLogTableHeaders(
+        includeInitialsColumn: true,
+      );
+      expect(headersWithInitials, isNot(contains('#')));
+      expect(headersWithInitials.length, equals(7));
+      expect(headersWithInitials.last, equals('Initials'));
+
+      final rows = PdfExportService.computePdfDisplayRows([
+        DriveLog(
+          logId: 'log-tbl-1',
+          learnerId: 'learner-1',
+          driveNumber: 7,
+          supervisorUid: 'sup-1',
+          supervisorName: 'Paul Smith',
+          startTime: DateTime(2026, 7, 10, 14, 0),
+          endTime: DateTime(2026, 7, 10, 15, 0),
+          dayMinutes: 60,
+          nightMinutes: 0,
+          weather: 'clear',
+          roadTypes: const ['residential'],
+          location: 'Main St',
+        ),
+      ]).rows;
+
+      final dataNoInitials = PdfExportService.buildLogTableData(
+        rows,
+        includeInitialsColumn: false,
+      );
+      expect(dataNoInitials.single.length, equals(6));
+      expect(dataNoInitials.single.first, equals('07/10/2026'));
+
+      final dataWithInitials = PdfExportService.buildLogTableData(
+        rows,
+        includeInitialsColumn: true,
+      );
+      expect(dataWithInitials.single.length, equals(7));
+      expect(dataWithInitials.single.last, equals(''));
+    });
+
+    test('Generates valid PDF bytes for MA, VA, and explicit initials overrides', () async {
+      final learner = LearnerProfile(
+        learnerId: 'learner-pdf-states',
+        name: 'Niamh',
+        learnerCode: 'SHTG-1001',
+        createdBy: 'sup-1',
+        totalDayMinutes: 60,
+        totalNightMinutes: 0,
+        latestDriveNumber: 1,
+        createdTimestamp: DateTime(2026, 6, 1),
+      );
+      final logs = [
+        DriveLog(
+          logId: 'log-s1',
+          learnerId: learner.learnerId,
+          driveNumber: 1,
+          supervisorUid: 'sup-1',
+          supervisorName: 'Paul',
+          startTime: DateTime(2026, 7, 10, 14, 0),
+          endTime: DateTime(2026, 7, 10, 15, 0),
+          dayMinutes: 60,
+          nightMinutes: 0,
+        ),
+      ];
+
+      for (final (rules, override) in [
+        (supportedStates['MA']!, null),
+        (supportedStates['VA']!, null),
+        (supportedStates['MA']!, true),
+        (supportedStates['VA']!, false),
+      ]) {
+        final bytes = await PdfExportService.buildPdfBytes(
+          learner: learner,
+          logs: logs,
+          stateRules: rules,
+          includeInitialsColumn: override,
+        );
+        expect(bytes, isNotEmpty);
+        expect(String.fromCharCodes(bytes.sublist(0, 5)), equals('%PDF-'));
+      }
+    });
+
     test('Generates valid PDF document bytes with road types and supervisor initials', () async {
       final learner = LearnerProfile(
         learnerId: 'learner-pdf-1',
