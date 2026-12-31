@@ -210,12 +210,15 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              context.l10n.coachBadgesTitle,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                context.l10n.coachBadgesTitle,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
             ),
+            const SizedBox(width: 8),
             Text(
               context.l10n.coachBadgesUnlockedCount(earnedCount),
               style: TextStyle(
@@ -773,9 +776,11 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
             children: [
               const Icon(Icons.verified_outlined, size: 18, color: Colors.blueAccent),
               const SizedBox(width: 8),
-              Text(
-                context.l10n.coachAttributionsTitle,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  context.l10n.coachAttributionsTitle,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
@@ -988,15 +993,17 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
               children: [
                 Icon(icon, color: color, size: 20),
                 const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: color,
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   '${tasks.length}',
                   style: TextStyle(fontWeight: FontWeight.bold, color: color),
@@ -1184,45 +1191,52 @@ class _CurriculumHubScreenState extends State<CurriculumHubScreen>
                   label: Text(l10n.coachOfficialDmvButton(rules.stateName)),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      l10n.coachRulesLastVerified(AppConfig.stateRulesLastVerified),
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        color: AppTheme.textMuted,
-                      ),
-                    ),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        l10n.coachRulesLastVerified(
+                            AppConfig.stateRulesLastVerified),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: AppTheme.textMuted,
                         ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      onPressed: () async {
-                        final uri = Uri(
-                          scheme: 'mailto',
-                          path: AppConfig.supportEmail,
-                          queryParameters: {
-                            'subject':
-                                '${AppConfig.defaultShortName}: ${rules.stateName} (${rules.stateCode}) rule update',
-                          },
-                        );
-                        await launchUrl(
-                          uri,
-                          mode: LaunchMode.externalApplication,
-                        );
-                      },
-                      child: Text(
-                        l10n.coachReportError,
-                        style: const TextStyle(fontSize: 11.5),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () async {
+                          final uri = Uri(
+                            scheme: 'mailto',
+                            path: AppConfig.supportEmail,
+                            queryParameters: {
+                              'subject':
+                                  '${AppConfig.defaultShortName}: ${rules.stateName} (${rules.stateCode}) rule update',
+                            },
+                          );
+                          await launchUrl(
+                            uri,
+                            mode: LaunchMode.externalApplication,
+                          );
+                        },
+                        child: Text(
+                          l10n.coachReportError,
+                          style: const TextStyle(fontSize: 11.5),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),

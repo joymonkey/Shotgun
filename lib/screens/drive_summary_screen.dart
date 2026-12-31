@@ -131,13 +131,15 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            context.l10n.summarySelectPracticedSkills,
-                            style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.bold),
+                          Expanded(
+                            child: Text(
+                              context.l10n.summarySelectPracticedSkills,
+                              style: const TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
                           ),
+                          const SizedBox(width: 8),
                           TextButton(
                             onPressed: () => Navigator.pop(context),
                             child: Text(context.l10n.commonDone),
@@ -501,6 +503,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 16.0),
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: effectiveId,
                         decoration: InputDecoration(
                           labelText: l10n.summarySupervisingDriver,
@@ -509,7 +512,10 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                         items: supervisors.map((s) {
                           return DropdownMenuItem<String>(
                             value: s.supervisorId,
-                            child: Text(s.name),
+                            child: Text(
+                              s.name,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           );
                         }).toList(),
                         onChanged: (val) {
@@ -524,6 +530,7 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
 
                 // Weather Dropdown
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _selectedWeatherId,
                   decoration: InputDecoration(
                     labelText: l10n.summaryWeather,
@@ -532,7 +539,10 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
                   items: weatherOptions.map((option) {
                     return DropdownMenuItem<String>(
                       value: option.id,
-                      child: Text(localizedWeatherLabel(context, option.id)),
+                      child: Text(
+                        localizedWeatherLabel(context, option.id),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     );
                   }).toList(),
                   onChanged: (val) {
@@ -600,23 +610,37 @@ class _DriveSummaryScreenState extends State<DriveSummaryScreen> {
   Widget _buildSkillsSection(BuildContext context) {
     final l10n = context.l10n;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
           children: [
             Text(
               l10n.summarySkillsPracticedGraded,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             TextButton.icon(
+              style: TextButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               onPressed: () => _showAddSkillsModal(context),
               icon: const Icon(Icons.add, size: 18),
               label: Text(
-                  _evaluations.isEmpty ? l10n.summaryTagSkills : l10n.summaryEditSkills),
+                _evaluations.isEmpty
+                    ? l10n.summaryTagSkills
+                    : l10n.summaryEditSkills,
+              ),
             ),
           ],
         ),
+        const SizedBox(height: 6),
         if (_evaluations.isEmpty)
           Container(
             padding: const EdgeInsets.all(16),

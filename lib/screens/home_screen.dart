@@ -245,12 +245,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   // Recent Drives Header
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        context.l10n.homeRecentDrives,
-                        style: AppTheme.sectionLabelStyle,
+                      Expanded(
+                        child: Text(
+                          context.l10n.homeRecentDrives,
+                          style: AppTheme.sectionLabelStyle,
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       TextButton(
                         onPressed: () {
                           if (widget.onSwitchTab != null) {
@@ -420,11 +422,13 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  context.l10n.homeSupervisedHours,
-                  style: AppTheme.sectionLabelStyle,
+                Expanded(
+                  child: Text(
+                    context.l10n.homeSupervisedHours,
+                    style: AppTheme.sectionLabelStyle,
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
@@ -794,16 +798,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   showSCurve: true,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  context.l10n.homePracticeTodayPhase(phase.phaseNumber),
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.0,
-                    color: AppTheme.halogenAmber,
+                Expanded(
+                  child: Text(
+                    context.l10n.homePracticeTodayPhase(phase.phaseNumber),
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.0,
+                      color: AppTheme.halogenAmber,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 6),
                 const Icon(
                   Icons.arrow_forward_ios,
                   size: 12,

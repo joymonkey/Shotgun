@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 
 import 'package:shotgun/config/license_path.dart';
 import 'package:shotgun/config/license_path_es.dart';
@@ -13,8 +15,39 @@ import 'package:shotgun/config/state_rules_fr.dart';
 import 'package:shotgun/config/state_rules_pt.dart';
 import 'package:shotgun/config/weather_options.dart';
 import 'package:shotgun/data/curriculum_data.dart';
+import 'package:shotgun/data/database_helper.dart';
 import 'package:shotgun/l10n/app_localizations.dart';
+import 'package:shotgun/providers/active_drive_provider.dart';
+import 'package:shotgun/providers/curriculum_provider.dart';
+import 'package:shotgun/providers/drive_hours_provider.dart';
 import 'package:shotgun/providers/settings_provider.dart';
+import 'package:shotgun/screens/drive_summary_screen.dart';
+import 'package:shotgun/screens/manual_add_log_screen.dart';
+import 'package:shotgun/theme/app_theme.dart';
+
+class _EmptyDatabase extends Fake implements Database {
+  @override
+  Future<List<Map<String, Object?>>> rawQuery(
+    String sql, [
+    List<Object?>? arguments,
+  ]) async =>
+      const [];
+
+  @override
+  Future<List<Map<String, Object?>>> query(
+    String table, {
+    bool? distinct,
+    List<String>? columns,
+    String? where,
+    List<Object?>? whereArgs,
+    String? groupBy,
+    String? having,
+    String? orderBy,
+    int? limit,
+    int? offset,
+  }) async =>
+      const [];
+}
 
 void main() {
   const translatedLocales = [
@@ -152,6 +185,115 @@ void main() {
         expect(startDrive, equals(expectedStart));
         expect(find.text(expectedStart), findsOneWidget);
       });
+    }
+  });
+
+  group('Localized Screen Layouts (Zero RenderFlex Overflow on 360px Phone)', () {
+    setUpAll(() {
+      DatabaseHelper.setDatabaseForTesting(_EmptyDatabase());
+    });
+
+    tearDownAll(() {
+      DatabaseHelper.setDatabaseForTesting(null);
+    });
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+    });
+
+    Widget buildLocalizedApp(String code, Widget home) {
+      return MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => SettingsProvider()),
+          ChangeNotifierProvider(create: (_) => DriveHoursProvider()),
+          ChangeNotifierProvider(create: (_) => ActiveDriveProvider()),
+          ChangeNotifierProvider(create: (_) => CurriculumProvider()),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.darkTheme,
+          locale: Locale(code),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: home,
+        ),
+      );
+    }
+
+    for (final code in ['en', 'es', 'pt', 'fr']) {
+      testWidgets(
+        'DriveSummaryScreen ($code) renders without overflow (empty & graded skills + modal)',
+        (tester) async {
+          await tester.binding.setSurfaceSize(const Size(360, 800));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+
+          final firstTaskId =
+              CurriculumData.phasesForLocale(Locale(code)).first.lessons.first.tasks.first.id;
+          final start = DateTime(2026, 6, 15, 14, 0);
+          final end = DateTime(2026, 6, 15, 14, 45);
+
+          // 1. Without initial evaluations ("+ Tag Skills" / "+ Agregar habilidades" / "+ Noter des compétences")
+          await tester.pumpWidget(
+            buildLocalizedApp(
+              code,
+              DriveSummaryScreen(
+                startTime: start,
+                endTime: end,
+                durationMinutes: 45,
+                elapsedSeconds: 45 * 60,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          // 2. With graded evaluation ("+ Edit Skills" / "+ Editar habilidades") + open skills modal
+          await tester.pumpWidget(
+            buildLocalizedApp(
+              code,
+              DriveSummaryScreen(
+                startTime: start,
+                endTime: end,
+                durationMinutes: 45,
+                elapsedSeconds: 45 * 60,
+                initialEvaluations: {firstTaskId: 2},
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          final addIconFinder = find.byIcon(Icons.add).last;
+          await tester.ensureVisible(addIconFinder);
+          await tester.pumpAndSettle();
+          await tester.tap(addIconFinder);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        },
+      );
+
+      testWidgets(
+        'ManualAddLogScreen ($code) renders without overflow (+ skills modal)',
+        (tester) async {
+          await tester.binding.setSurfaceSize(const Size(360, 800));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+
+          await tester.pumpWidget(
+            buildLocalizedApp(
+              code,
+              const ManualAddLogScreen(learnerId: 'learner_1'),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          final addIconFinder = find.byIcon(Icons.add).last;
+          await tester.ensureVisible(addIconFinder);
+          await tester.pumpAndSettle();
+          await tester.tap(addIconFinder);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        },
+      );
     }
   });
 }

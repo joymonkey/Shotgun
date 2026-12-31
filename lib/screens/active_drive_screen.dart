@@ -204,12 +204,13 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        context.l10n.activeDriveCurriculumTitle,
-                        style: const TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.bold),
+                      Expanded(
+                        child: Text(
+                          context.l10n.activeDriveCurriculumTitle,
+                          style: const TextStyle(
+                              fontSize: 20, fontWeight: FontWeight.bold),
+                        ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close),
@@ -651,22 +652,26 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
             child: Column(
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        ScrollingShotgunLogo(
-                          isActive: state.isRunning,
-                          size: 24,
-                          detail: ShotgunLogoDetail.compact,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          context.l10n.activeDriveTimeLabel,
-                          style: AppTheme.sectionLabelStyle,
-                        ),
-                      ],
+                    Expanded(
+                      child: Row(
+                        children: [
+                          ScrollingShotgunLogo(
+                            isActive: state.isRunning,
+                            size: 24,
+                            detail: ShotgunLogoDetail.compact,
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              context.l10n.activeDriveTimeLabel,
+                              style: AppTheme.sectionLabelStyle,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -995,12 +1000,15 @@ class _ActiveDriveScreenState extends State<ActiveDriveScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              context.l10n.activeDriveTasksForLesson(lesson.lessonNumber),
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                context.l10n.activeDriveTasksForLesson(lesson.lessonNumber),
+                style:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
             ),
+            const SizedBox(width: 8),
             Text(
               context.l10n.activeDriveTasksMarked(
                 markedCount,

@@ -172,13 +172,15 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            context.l10n.manualTagPracticedSkills,
-                            style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.bold),
+                          Expanded(
+                            child: Text(
+                              context.l10n.manualTagPracticedSkills,
+                              style: const TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
                           ),
+                          const SizedBox(width: 8),
                           TextButton(
                             onPressed: () => Navigator.pop(context),
                             child: Text(context.l10n.commonDone),
@@ -524,6 +526,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 16.0),
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: effectiveId,
                         decoration: InputDecoration(
                           labelText: l10n.summarySupervisingDriver,
@@ -532,7 +535,10 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                         items: supervisors.map((s) {
                           return DropdownMenuItem<String>(
                             value: s.supervisorId,
-                            child: Text(s.name),
+                            child: Text(
+                              s.name,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           );
                         }).toList(),
                         onChanged: (val) {
@@ -545,6 +551,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                   },
                 ),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _selectedWeatherId,
                   decoration: InputDecoration(
                     labelText: l10n.summaryWeather,
@@ -553,7 +560,10 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                   items: weatherOptions.map((option) {
                     return DropdownMenuItem<String>(
                       value: option.id,
-                      child: Text(localizedWeatherLabel(context, option.id)),
+                      child: Text(
+                        localizedWeatherLabel(context, option.id),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     );
                   }).toList(),
                   onChanged: (val) {
@@ -575,15 +585,24 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                 const SizedBox(height: 24),
 
                 // Tagged Skills in this manual drive
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     Text(
                       l10n.manualSkillsPracticed,
-                      style:
-                          const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     TextButton.icon(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 6),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                       onPressed: () => _showAddSkillsModal(context),
                       icon: const Icon(Icons.add, size: 18),
                       label: Text(_evaluations.isEmpty
@@ -592,6 +611,7 @@ class _ManualAddLogScreenState extends State<ManualAddLogScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 6),
                 if (_evaluations.isNotEmpty) ...[
                   ..._evaluations.entries.map((entry) {
                     final locale = context.activeLocale;

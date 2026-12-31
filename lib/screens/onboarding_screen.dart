@@ -315,6 +315,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _selectedStateCode,
             decoration: InputDecoration(
               labelText: l10n.onboardingStateRulesLabel,
@@ -323,7 +324,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             items: supportedStates.keys.map((code) {
               return DropdownMenuItem(
                 value: code,
-                child: Text('${supportedStates[code]!.stateName} ($code)'),
+                child: Text(
+                  '${supportedStates[code]!.stateName} ($code)',
+                  overflow: TextOverflow.ellipsis,
+                ),
               );
             }).toList(),
             onChanged: (val) {
